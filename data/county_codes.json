@@ -1,0 +1,92 @@
+{
+  "jsonArray": [
+    {
+      "Budget": "https://www.bentoncountywa.gov/pView.aspx?id=741&catid=45",
+      "CodeLink": "https://www.bentoncountywa.gov/pView.aspx?id=1541&catID=45",
+      "CodeLink2": null,
+      "CodePublisher": "Self-published",
+      "CodeTitle": "County Code",
+      "CodeTitle2": null,
+      "ComprehensivePlan": "https://www.bentoncountywa.gov/pView.aspx?id=1425&catid=45",
+      "CountyID": 3,
+      "CountyName": "Benton County",
+      "Officials": "https://www.countyofficials.org/Directory.aspx?DID=15",
+      "Population": 217850,
+      "Website": "https://www.bentoncountywa.gov/"
+    },
+    {
+      "Budget": "https://www.co.chelan.wa.us/auditor/pages/county-budget",
+      "CodeLink": "https://www.codepublishing.com/WA/ChelanCounty/",
+      "CodeLink2": null,
+      "CodePublisher": "General Code",
+      "CodeTitle": "County Code",
+      "CodeTitle2": null,
+      "ComprehensivePlan": "http://www.co.chelan.wa.us/community-development/pages/long-range-planning",
+      "CountyID": 4,
+      "CountyName": "Chelan County",
+      "Officials": "https://www.countyofficials.org/Directory.aspx?DID=15",
+      "Population": 82300,
+      "Website": "https://www.co.chelan.wa.us/"
+    }
+  ],
+  "keyedJSON": {
+    "3": {
+      "Budget": "https://www.bentoncountywa.gov/pView.aspx?id=741&catid=45",
+      "CodeLink": "https://www.bentoncountywa.gov/pView.aspx?id=1541&catID=45",
+      "CodeLink2": null,
+      "CodePublisher": "Self-published",
+      "CodeTitle": "County Code",
+      "CodeTitle2": null,
+      "ComprehensivePlan": "https://www.bentoncountywa.gov/pView.aspx?id=1425&catid=45",
+      "CountyID": 3,
+      "CountyName": "Benton County",
+      "Officials": "https://www.countyofficials.org/Directory.aspx?DID=15",
+      "Population": 217850,
+      "Website": "https://www.bentoncountywa.gov/"
+    },
+    "4": {
+      "Budget": "https://www.co.chelan.wa.us/auditor/pages/county-budget",
+      "CodeLink": "https://www.codepublishing.com/WA/ChelanCounty/",
+      "CodeLink2": null,
+      "CodePublisher": "General Code",
+      "CodeTitle": "County Code",
+      "CodeTitle2": null,
+      "ComprehensivePlan": "http://www.co.chelan.wa.us/community-development/pages/long-range-planning",
+      "CountyID": 4,
+      "CountyName": "Chelan County",
+      "Officials": "https://www.countyofficials.org/Directory.aspx?DID=15",
+      "Population": 82300,
+      "Website": "https://www.co.chelan.wa.us/"
+    }
+  },
+  "standardJSON": [
+    {
+      "Budget": "https://www.bentoncountywa.gov/pView.aspx?id=741&catid=45",
+      "CodeLink": "https://www.bentoncountywa.gov/pView.aspx?id=1541&catID=45",
+      "CodeLink2": null,
+      "CodePublisher": "Self-published",
+      "CodeTitle": "County Code",
+      "CodeTitle2": null,
+      "ComprehensivePlan": "https://www.bentoncountywa.gov/pView.aspx?id=1425&catid=45",
+      "CountyID": 3,
+      "CountyName": "Benton County",
+      "Officials": "https://www.countyofficials.org/Directory.aspx?DID=15",
+      "Population": 217850,
+      "Website": "https://www.bentoncountywa.gov/"
+    },
+    {
+      "Budget": "https://www.co.chelan.wa.us/auditor/pages/county-budget",
+      "CodeLink": "https://www.codepublishing.com/WA/ChelanCounty/",
+      "CodeLink2": null,
+      "CodePublisher": "General Code",
+      "CodeTitle": "County Code",
+      "CodeTitle2": null,
+      "ComprehensivePlan": "http://www.co.chelan.wa.us/community-development/pages/long-range-planning",
+      "CountyID": 4,
+      "CountyName": "Chelan County",
+      "Officials": "https://www.countyofficials.org/Directory.aspx?DID=15",
+      "Population": 82300,
+      "Website": "https://www.co.chelan.wa.us/"
+    }
+  ]
+} 

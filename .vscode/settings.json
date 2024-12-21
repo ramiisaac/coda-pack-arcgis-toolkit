@@ -1,0 +1,78 @@
+{
+    "editor.tabCompletion": "on",
+    "files.exclude": {
+        "**/.git": true,
+        "**/.svn": true,
+        "**/.hg": true,
+        "**/CVS": true,
+        "**/.DS_Store": true,
+        "**/Thumbs.db": true,
+        "**/.retool_types/**": true,
+        ".cache": true,
+        "renovate.json": true,
+        "dist/": true,
+        "node_modules/": true,
+        "coda_sdk_docs/": true
+    },
+    "files.autoSave": "afterDelay",
+    "files.autoSaveDelay": 1000,
+    "editor.codeActionsOnSave": {
+        "source.fixAll.eslint": "always",
+        "source.organizeImports": "always"
+    },
+    "editor.formatOnSave": true,
+    "breadcrumbs.enabled": true,
+    "editor.quickSuggestions": {
+        "other": true,
+        "comments": true,
+        "strings": true
+    },
+    "editor.defaultFormatter": "dbaeumer.vscode-eslint",
+    "editor.formatOnPaste": true,
+    "editor.formatOnType": true,
+    "editor.formatOnSaveMode": "file",
+    "files.associations": {
+        "*.ts": "typescript",
+        "*.json": "jsonc"
+    },
+    "typescript.tsdk": "node_modules/typescript/lib",
+    "typescript.enablePromptUseWorkspaceTsdk": true,
+    "typescript.preferences.importModuleSpecifier": "relative",
+    "eslint.validate": ["javascript", "typescript", "json"],
+    "typescript.suggest.autoImports": true,
+    "typescript.suggest.paths": true,
+    "search.exclude": {
+        "**/node_modules": true,
+        "**/dist": true,
+        "**/coda_sdk_docs": true,
+        "**/.git": true
+    },
+    "[typescript]": {
+        "editor.defaultFormatter": "rvest.vs-code-prettier-eslint",
+        "editor.codeActionsOnSave": {
+            "source.fixAll.eslint": "always",
+            "source.organizeImports": "always"
+        }
+    },
+    "[json]": {
+        "editor.defaultFormatter": "rvest.vs-code-prettier-eslint"
+    },
+    "[markdown]": {
+        "editor.defaultFormatter": "DavidAnson.vscode-markdownlint"
+    },
+    "eslint.workingDirectories": [
+        {
+            "mode": "auto"
+        }
+    ],
+    "eslint.options": {
+        "configFile": "../eslint.config.js"
+    },
+    "hide-files.files": [],
+    "typescript.tsserver.watchOptions": {
+        "watchDirectory": "useFsEvents",
+        "watchFile": "useFsEvents",
+        "excludeDirectories": ["**/node_modules"]
+    },
+    "javascript.validate.enable": false
+}

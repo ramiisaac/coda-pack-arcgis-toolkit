@@ -1,0 +1,46 @@
+import * as coda from '@codahq/packs-sdk';
+
+export const GisFeatureLayerFeaturesSchema = coda.makeObjectSchema({
+  properties: {
+    id: { type: coda.ValueType.String, fromKey: 'id', required: true },
+    objectId: { type: coda.ValueType.Number, fromKey: 'objectId', required: true },
+    globalId: { type: coda.ValueType.String, fromKey: 'globalId' },
+    geometryType: { type: coda.ValueType.String, fromKey: 'geometryType' },
+    geometry: { type: coda.ValueType.String, fromKey: 'geometry' },
+    attributes: { type: coda.ValueType.String, fromKey: 'attributes' },
+    hasAttachments: { type: coda.ValueType.Boolean, fromKey: 'hasAttachments' },
+    attachments: { 
+      type: coda.ValueType.Array, 
+      items: coda.makeObjectSchema({
+        properties: {
+          id: { type: coda.ValueType.Number },
+          name: { type: coda.ValueType.String },
+          contentType: { type: coda.ValueType.String },
+          size: { type: coda.ValueType.Number },
+          url: { type: coda.ValueType.String },
+        },
+      }),
+    },
+    parentFeatureId: { type: coda.ValueType.Number, fromKey: 'parentFeatureId' },
+    parentGlobalId: { type: coda.ValueType.String, fromKey: 'parentGlobalId' },
+    displayFieldName: { type: coda.ValueType.String, fromKey: 'displayFieldName' },
+    displayValue: { type: coda.ValueType.String, fromKey: 'displayValue' },
+    editFieldsInfo: { type: coda.ValueType.String, fromKey: 'editFieldsInfo' },
+    relationships: { type: coda.ValueType.String, fromKey: 'relationships' },
+    timeInfo: { type: coda.ValueType.String, fromKey: 'timeInfo' },
+    creationDate: { type: coda.ValueType.String, fromKey: 'creationDate' },
+    creator: { type: coda.ValueType.String, fromKey: 'creator' },
+    editDate: { type: coda.ValueType.String, fromKey: 'editDate' },
+    editor: { type: coda.ValueType.String, fromKey: 'editor' },
+    isNew: { type: coda.ValueType.Boolean, fromKey: 'isNew' },
+    isModified: { type: coda.ValueType.Boolean, fromKey: 'isModified' },
+    isDeleted: { type: coda.ValueType.Boolean, fromKey: 'isDeleted' },
+    isSelectedForEdit: { type: coda.ValueType.Boolean, fromKey: 'isSelectedForEdit' },
+    isEditable: { type: coda.ValueType.Boolean, fromKey: 'isEditable' },
+    canDelete: { type: coda.ValueType.Boolean, fromKey: 'canDelete' },
+    canUpdateGeometry: { type: coda.ValueType.Boolean, fromKey: 'canUpdateGeometry' },
+  },
+  displayProperty: 'displayValue',
+  idProperty: 'id',
+  featuredProperties: ['objectId', 'displayValue', 'geometryType', 'attributes'],
+}); 

@@ -1,0 +1,58 @@
+{
+  "1": {
+    "Budget": null,
+    "CodeLink": "https://www.codepublishing.com/WA/AdamsCounty/",
+    "CodeLink2": null,
+    "CodePublisher": "General Code",
+    "CodeTitle": "County Code",
+    "CodeTitle2": null,
+    "ComprehensivePlan": null,
+    "CountyID": 1,
+    "CountyName": "Adams County",
+    "Officials": "https://www.countyofficials.org/Directory.aspx?DID=15",
+    "Population": 21475,
+    "Website": "https://www.co.adams.wa.us/"
+  },
+  "2": {
+    "Budget": "https://www.co.asotin.wa.us/226/Finance",
+    "CodeLink": null,
+    "CodeLink2": null,
+    "CodePublisher": null,
+    "CodeTitle": null,
+    "CodeTitle2": null,
+    "ComprehensivePlan": null,
+    "CountyID": 2,
+    "CountyName": "Asotin County",
+    "Officials": "https://www.countyofficials.org/Directory.aspx?DID=15",
+    "Population": 22725,
+    "Website": "https://www.asotincountywa.gov/"
+  },
+  "3": {
+    "Budget": "https://www.bentoncountywa.gov/pView.aspx?id=741&catid=45",
+    "CodeLink": "https://www.bentoncountywa.gov/pView.aspx?id=1541&catID=45",
+    "CodeLink2": null,
+    "CodePublisher": "Self-published",
+    "CodeTitle": "County Code",
+    "CodeTitle2": null,
+    "ComprehensivePlan": "https://www.bentoncountywa.gov/pView.aspx?id=1425&catid=45",
+    "CountyID": 3,
+    "CountyName": "Benton County",
+    "Officials": "https://www.countyofficials.org/Directory.aspx?DID=15",
+    "Population": 217850,
+    "Website": "https://www.bentoncountywa.gov/"
+  },
+  "4": {
+    "Budget": "https://www.co.chelan.wa.us/auditor/pages/county-budget",
+    "CodeLink": "https://www.codepublishing.com/WA/ChelanCounty/",
+    "CodeLink2": null,
+    "CodePublisher": "General Code",
+    "CodeTitle": "County Code",
+    "CodeTitle2": null,
+    "ComprehensivePlan": "http://www.co.chelan.wa.us/community-development/pages/long-range-planning",
+    "CountyID": 4,
+    "CountyName": "Chelan County",
+    "Officials": "https://www.countyofficials.org/Directory.aspx?DID=15",
+    "Population": 82300,
+    "Website": "https://www.co.chelan.wa.us/"
+  }
+} 

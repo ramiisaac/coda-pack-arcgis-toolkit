@@ -1,0 +1,33 @@
+import * as coda from '@codahq/packs-sdk';
+
+export const GisFeatureLayerFeatureAttributesSchema = coda.makeObjectSchema({
+  properties: {
+    id: { type: coda.ValueType.String, fromKey: 'id', required: true },
+    featureId: { type: coda.ValueType.Number, fromKey: 'featureId', required: true },
+    fieldName: { type: coda.ValueType.String, fromKey: 'fieldName', required: true },
+    fieldAlias: { type: coda.ValueType.String, fromKey: 'fieldAlias' },
+    fieldType: { type: coda.ValueType.String, fromKey: 'fieldType' },
+    fieldValue: { type: coda.ValueType.String, fromKey: 'fieldValue' },
+    domain: { type: coda.ValueType.String, fromKey: 'domain' },
+    isNullable: { type: coda.ValueType.Boolean, fromKey: 'isNullable' },
+    isEditable: { type: coda.ValueType.Boolean, fromKey: 'isEditable' },
+    length: { type: coda.ValueType.Number, fromKey: 'length' },
+    precision: { type: coda.ValueType.Number, fromKey: 'precision' },
+    scale: { type: coda.ValueType.Number, fromKey: 'scale' },
+    defaultValue: { type: coda.ValueType.String, fromKey: 'defaultValue' },
+    validationRule: { type: coda.ValueType.String, fromKey: 'validationRule' },
+    validationMessage: { type: coda.ValueType.String, fromKey: 'validationMessage' },
+    isSystemMaintained: { type: coda.ValueType.Boolean, fromKey: 'isSystemMaintained' },
+    isRequired: { type: coda.ValueType.Boolean, fromKey: 'isRequired' },
+    isVisible: { type: coda.ValueType.Boolean, fromKey: 'isVisible' },
+    modelName: { type: coda.ValueType.String, fromKey: 'modelName' },
+    hasGlobalID: { type: coda.ValueType.Boolean, fromKey: 'hasGlobalID' },
+    globalIDField: { type: coda.ValueType.String, fromKey: 'globalIDField' },
+    typeIDField: { type: coda.ValueType.String, fromKey: 'typeIDField' },
+    relationships: { type: coda.ValueType.String, fromKey: 'relationships' },
+    subtypes: { type: coda.ValueType.String, fromKey: 'subtypes' },
+  },
+  displayProperty: 'fieldName',
+  idProperty: 'id',
+  featuredProperties: ['featureId', 'fieldName', 'fieldAlias', 'fieldValue'],
+}); 

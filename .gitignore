@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.eslintrc
+.prettierrc
+pack.code-snippets
+coda_sdk_docs/ 

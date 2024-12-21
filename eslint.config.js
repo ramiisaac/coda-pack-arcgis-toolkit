@@ -1,0 +1,48 @@
+module.exports = [{
+    env: {
+        es2022: true,
+        node: true,
+    },
+    files: ['src/**/*.ts'],
+    extends: [
+        'eslint:recommended',
+        'plugin:@typescript-eslint/recommended',
+    ],
+    parser: '@typescript-eslint/parser',
+    parserOptions: {
+        ecmaVersion: 2022,
+        sourceType: 'module',
+        project: './tsconfig.json',
+        tsconfigRootDir: __dirname,
+    },
+    plugins: ['@typescript-eslint'],
+    ignores: [
+        'node_modules/**',
+        'dist/**',
+        '_upload_build/**',
+        '*.js',
+        '*.json',
+        '*.md'
+    ],
+    rules: {
+        'no-console': 'warn',
+        'no-debugger': 'warn',
+        'no-var': 'error',
+        '@typescript-eslint/no-explicit-any': 'warn',
+        '@typescript-eslint/explicit-function-return-type': 'warn',
+        '@typescript-eslint/no-unused-vars': 'warn',
+        'indent': ['error', 2],
+        'linebreak-style': ['error', 'unix'],
+        'quotes': ['error', 'single'],
+        'semi': ['error', 'always'],
+        'comma-dangle': ['error', 'always-multiline'],
+        'arrow-parens': ['error', 'always'],
+        'max-len': ['error', { 'code': 100 }],
+        'object-curly-spacing': ['error', 'always'],
+        'array-bracket-spacing': ['error', 'never'],
+        'computed-property-spacing': ['error', 'never'],
+        'space-in-parens': ['error', 'never'],
+        'no-trailing-spaces': 'error',
+        'eol-last': 'error',
+    },
+}]; 
