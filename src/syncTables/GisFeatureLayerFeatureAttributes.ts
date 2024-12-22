@@ -1,15 +1,182 @@
 import * as coda from '@codahq/packs-sdk';
-import { fetchAllPages, handleArcGISError, normalizeServiceUrl } from '../helpers';
+import { IFeature } from '@esri/arcgis-rest-request';
+import { ArcGISHelper } from '../helpers/arcgis';
 import { GisFeatureLayerFeatureAttributesSchema } from '../schemas/GisFeatureLayerFeatureAttributesSchema';
 
-export const GisFeatureLayerFeatureAttributes = coda.makeSyncTable({
+interface GisFeatureLayerFeatureAttribute {
+  id: string;
+  featureId: number;
+  fieldName: string;
+  fieldAlias: string;
+  fieldType: string;
+  fieldValue: any;
+  domain: string;
+  isNullable: boolean;
+  isEditable: boolean;
+  length?: number;
+  precision?: number;
+  scale?: number;
+  defaultValue?: any;
+  validationRule: string;
+  validationMessage: string;
+  isSystemMaintained: boolean;
+  isRequired: boolean;
+  isVisible: boolean;
+  modelName: string;
+  hasGlobalID: boolean;
+  globalIDField: string;
+  typeIDField: string;
+  relationships: string;
+  subtypes: string;
+  objectId: number;
+}
+
+interface ArcGISField {
+  name: string;
+  alias?: string;
+  type: string;
+  domain?: Record<string, any>;
+  nullable?: boolean;
+  editable?: boolean;
+  length?: number;
+  precision?: number;
+  scale?: number;
+  defaultValue?: any;
+  validationRule?: string;
+  validationMessage?: string;
+  isSystemMaintained?: boolean;
+  visible?: boolean;
+  modelName?: string;
+  hasGlobalID?: boolean;
+  globalIDField?: string;
+  typeIDField?: string;
+  relationships?: any[];
+  subtypes?: any[];
+}
+
+function formatFieldAttribute(field: ArcGISField, featureId: number, value: any): GisFeatureLayerFeatureAttribute {
+  const {
+    name,
+    alias = name,
+    type,
+    domain = {},
+    nullable = false,
+    editable = false,
+    length,
+    precision,
+    scale,
+    defaultValue,
+    validationRule = '',
+    validationMessage = '',
+    isSystemMaintained = false,
+    visible = true,
+    modelName = '',
+    hasGlobalID = false,
+    globalIDField = '',
+    typeIDField = '',
+    relationships = '{}',
+    subtypes = '{}',
+  } = field;
+
+  return {
+    id: `${featureId}_${name}`,
+    featureId,
+    fieldName: name,
+    fieldAlias: alias,
+    fieldType: type,
+    fieldValue: value,
+    domain: JSON.stringify(domain),
+    isNullable: nullable,
+    isEditable: editable,
+    length,
+    precision,
+    scale,
+    defaultValue,
+    validationRule,
+    validationMessage,
+    isSystemMaintained,
+    isRequired: false,
+    isVisible: visible,
+    modelName,
+    hasGlobalID,
+    globalIDField,
+    typeIDField,
+    relationships: JSON.stringify(relationships),
+    subtypes: JSON.stringify(subtypes),
+    objectId: featureId,
+  };
+}
+
+async function syncGisFeatureLayerFeatureAttributes(
+  params: [string, string | undefined],
+  context: coda.SyncExecutionContext,
+): Promise<coda.SyncFormulaResult<string, string, typeof GisFeatureLayerFeatureAttributesSchema>> {
+  const [layerUrl, whereClause] = params;
+  const normalizedUrl = ArcGISHelper.validateUrl(layerUrl);
+
+  try {
+    const layerInfoResponse = await context.fetcher.fetch({
+      method: 'GET',
+      url: `${normalizedUrl}?f=json`,
+    });
+
+    const layerInfo = layerInfoResponse.body;
+
+    const response = await ArcGISHelper.fetchAllPages<IFeature>(
+      context,
+      `${normalizedUrl}/query`,
+      {
+        f: 'json',
+        where: whereClause || '1=1',
+        outFields: '*',
+        returnGeometry: false,
+      },
+      1000,
+    );
+
+    if (!response || response.length === 0) {
+      throw new coda.UserVisibleError('No features found in this layer.');
+    }
+
+    // Create a flat list of all attributes
+    const attributes: GisFeatureLayerFeatureAttribute[] = [];
+    response.forEach(feature => {
+      const featureId = feature.attributes?.OBJECTID;
+      if (featureId) {
+        layerInfo.fields?.forEach((field: ArcGISField) => {
+          attributes.push({
+            ...formatFieldAttribute(field, featureId, feature.attributes?.[field.name]),
+            objectId: featureId,
+          });
+        });
+      }
+    });
+
+    return {
+      result: attributes,
+    };
+  } catch (error) {
+    if (error instanceof coda.UserVisibleError) {
+      throw error;
+    }
+    throw new coda.UserVisibleError('Failed to fetch layer attributes.');
+  }
+}
+
+export const GisFeatureLayerFeatureAttributes: coda.SyncTableOptions<
+  string,
+  string,
+  coda.ParamDefs,
+  typeof GisFeatureLayerFeatureAttributesSchema,
+  coda.SyncExecutionContext
+> = {
   name: 'GisFeatureLayerFeatureAttributes',
   description: 'Lists all attributes of features in the specified feature layer.',
-  identityName: 'GisFeatureLayerFeatureAttributes',
+  identityName: 'id',
   schema: GisFeatureLayerFeatureAttributesSchema,
   formula: {
     name: 'SyncGisFeatureLayerFeatureAttributes',
-    description: 'Syncs the GIS feature layer feature attributes.',
+    description: 'Syncs all feature attributes from the specified layer.',
     parameters: [
       coda.makeParameter({
         type: coda.ParameterType.String,
@@ -24,67 +191,11 @@ export const GisFeatureLayerFeatureAttributes = coda.makeSyncTable({
         required: false,
       }),
     ],
-    execute: async function ([layerUrl, whereClause], context) {
-      try {
-        const normalizedUrl = normalizeServiceUrl(layerUrl);
-        
-        // First, get the field information
-        const fieldsResponse = await context.fetcher.fetch({
-          method: 'GET',
-          url: coda.withQueryParams(normalizedUrl, { f: 'json' }),
-        });
-        const fields = fieldsResponse.body.fields || [];
-        
-        // Then, get the features
-        const params = {
-          f: 'json',
-          where: whereClause || '1=1',
-          outFields: '*',
-          returnGeometry: false,
-        };
-
-        const features = await fetchAllPages(context, `${normalizedUrl}/query`, params);
-        
-        // Create a flat list of all attributes
-        const attributes: any[] = [];
-        features.forEach((feature: any) => {
-          const featureId = feature.attributes.OBJECTID;
-          fields.forEach((field: any) => {
-            attributes.push({
-              id: `${featureId}_${field.name}`,
-              featureId: featureId,
-              fieldName: field.name,
-              fieldAlias: field.alias || field.name,
-              fieldType: field.type,
-              fieldValue: feature.attributes[field.name],
-              domain: JSON.stringify(field.domain || {}),
-              isNullable: field.nullable || false,
-              isEditable: field.editable || false,
-              length: field.length,
-              precision: field.precision,
-              scale: field.scale,
-              defaultValue: field.defaultValue,
-              validationRule: field.validationRule || '',
-              validationMessage: field.validationMessage || '',
-              isSystemMaintained: field.isSystemMaintained || false,
-              isRequired: !field.nullable,
-              isVisible: field.visible !== false,
-              modelName: field.modelName || '',
-              hasGlobalID: field.hasGlobalID || false,
-              globalIDField: field.globalIDField || '',
-              typeIDField: field.typeIDField || '',
-              relationships: JSON.stringify(field.relationships || []),
-              subtypes: JSON.stringify(field.subtypes || []),
-            });
-          });
-        });
-
-        return {
-          result: attributes
-        };
-      } catch (error) {
-        handleArcGISError(error);
-      }
+    execute: async (params, context) => {
+      const layerUrl = params[0] as string;
+      const whereClause = params[1] as string | undefined;
+      return syncGisFeatureLayerFeatureAttributes([layerUrl, whereClause], context);
     },
   },
-}); 
+  connectionRequirement: coda.ConnectionRequirement.Optional,
+};

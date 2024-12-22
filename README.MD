@@ -6,10 +6,12 @@ This Coda Pack provides a powerful integration with ArcGIS REST Services, enabli
 
 ## Data Source
 
+The default REST endpoint for an ArcGIS Server site is as follows:
+https://<host>:/arcgis/rest/services
+This works well with Coda, as Coda currently supports only one network domain per pack. Therefore, in order to add an ArcGIS endpoint for any GIS REST Service, you must find a given municipality's `<host>` domain and add it to the pack.
+
 - **Network Domain:** `arcgis.com`
   - `pack.addNetworkDomain('arcgis.com');`
-
-**Note:** Coda currently supports only one network domain per pack. Therefore, all ArcGIS REST Services used in this pack must be hosted on the same domain (`arcgis.com`).
 
 ## Tables
 
@@ -183,3 +185,33 @@ Provides detailed information and analysis related to parcel data:
 - [x] **Add support for custom dashboards**
 - [x] **Implement a way to handle custom apps**
 - [x] **Add support for custom solutions**
+
+## Contributing
+
+We welcome contributions to this project! Please follow these guidelines:
+
+1. Fork the repository
+2. Create a new branch for your feature or bugfix
+3. Make your changes and commit with clear, descriptive messages
+4. Write tests for your changes
+5. Ensure all tests pass and code follows project style guidelines
+6. Submit a pull request with a detailed description of your changes
+7. Be responsive to feedback and willing to make further modifications8. Respect the project's code of conduct and maintain a collaborative, inclusive environment8
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
+
+## Acknowledgments
+
+- **ArcGIS REST API:** <https://developers.arcgis.com/rest/>
+
+## Sources
+
+- **ArcGIS REST API:** <https://developers.arcgis.com/rest/>
+
+## Bookmarks
+
+- **Socrata:** <https://dev.socrata.com/>
+- **District Conditions Report:** <https://district-conditions-report.kingcounty.gov/>
+-

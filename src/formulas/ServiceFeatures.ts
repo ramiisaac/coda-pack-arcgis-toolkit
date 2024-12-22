@@ -1,20 +1,12 @@
 import * as coda from '@codahq/packs-sdk';
-import { buildQueryParams, fetchAllPages, handleArcGISError } from '../helpers';
+import { fetchAllPages, handleArcGISError } from '../helpers/arcgis';
+import { ServiceFeatureSchema } from '../schemas/ServiceFeatureSchema';
+import { QueryParameters } from '../types/common';
 
 interface ServiceFeature {
   OBJECTID: number;
   ATTRIBUTES: Record<string, unknown>;
-  GEOMETRY: {
-    x?: number;
-    y?: number;
-    rings?: number[][][];
-    paths?: number[][][];
-    points?: number[][];
-    spatialReference?: {
-      wkid: number;
-      latestWkid?: number;
-    };
-  };
+  GEOMETRY: any;
 }
 
 interface ArcGISFeature {
@@ -22,134 +14,59 @@ interface ArcGISFeature {
     OBJECTID: number;
     [key: string]: unknown;
   };
-  geometry?: {
-    x?: number;
-    y?: number;
-    rings?: number[][][];
-    paths?: number[][][];
-    points?: number[][];
-    spatialReference?: {
-      wkid: number;
-      latestWkid?: number;
-    };
-  };
+  geometry?: any;
 }
 
-export const ServiceFeatures = coda.makeFormula({
-  name: 'ServiceFeatures',
-  description: 'Lists features from a specific ArcGIS service with detailed attributes.',
+export const GetServiceFeatures = coda.makeFormula({
+  name: 'GetServiceFeatures',
+  description: 'Retrieves features from an ArcGIS service.',
   parameters: [
     coda.makeParameter({
       type: coda.ParameterType.String,
-      name: 'Service Name',
-      description: 'Name of the ArcGIS service.',
+      name: 'layerUrl',
+      description: 'URL of the ArcGIS service layer.',
       required: true,
     }),
     coda.makeParameter({
       type: coda.ParameterType.String,
-      name: 'Layer Name',
-      description: 'Name of the layer within the service.',
-      required: true,
-    }),
-    coda.makeParameter({
-      type: coda.ParameterType.String,
-      name: 'Fields',
-      description: 'Comma-separated list of fields to return.',
+      name: 'whereClause',
+      description: 'SQL where clause to filter features.',
       required: false,
     }),
     coda.makeParameter({
-      type: coda.ParameterType.String,
-      name: 'Where Clause',
-      description: 'SQL WHERE clause to filter features.',
+      type: coda.ParameterType.StringArray,
+      name: 'outFields',
+      description: 'Array of fields to include in the output.',
       required: false,
     }),
   ],
-  resultType: coda.ValueType.Object,
-  schema: coda.makeSchema(
-    coda.makeObjectSchema({
-      properties: {
-        OBJECTID: { type: coda.ValueType.Number },
-        ATTRIBUTES: { 
-          type: coda.ValueType.Object,
-          properties: {},
-          allowAdditionalProperties: true,
-        },
-        GEOMETRY: {
-          type: coda.ValueType.Object,
-          properties: {
-            x: { type: coda.ValueType.Number, optional: true },
-            y: { type: coda.ValueType.Number, optional: true },
-            rings: {
-              type: coda.ValueType.Array,
-              items: {
-                type: coda.ValueType.Array,
-                items: {
-                  type: coda.ValueType.Array,
-                  items: { type: coda.ValueType.Number },
-                },
-              },
-              optional: true,
-            },
-            paths: {
-              type: coda.ValueType.Array,
-              items: {
-                type: coda.ValueType.Array,
-                items: {
-                  type: coda.ValueType.Array,
-                  items: { type: coda.ValueType.Number },
-                },
-              },
-              optional: true,
-            },
-            points: {
-              type: coda.ValueType.Array,
-              items: {
-                type: coda.ValueType.Array,
-                items: { type: coda.ValueType.Number },
-              },
-              optional: true,
-            },
-            spatialReference: {
-              type: coda.ValueType.Object,
-              properties: {
-                wkid: { type: coda.ValueType.Number },
-                latestWkid: { type: coda.ValueType.Number, optional: true },
-              },
-              optional: true,
-            },
-          },
-        },
-      },
-      displayProperty: 'OBJECTID',
-    })
-  ),
+  resultType: coda.ValueType.Array,
+  schema: ServiceFeatureSchema,
   execute: async function (
-    [serviceName, layerName, fields, whereClause]: [string, string, string | undefined, string | undefined],
-    context: coda.ExecutionContext
-  ): Promise<ServiceFeature[]> {
+    [layerUrl, whereClause, outFields]: [string, string | undefined, string[] | undefined],
+    context: coda.ExecutionContext,
+  ): Promise<coda.SchemaType<typeof ServiceFeatureSchema>[]> {
     try {
-      const url = `https://arcgis.com/arcgis/rest/services/${serviceName}/${layerName}/FeatureServer/0/query`;
-      const params = {
+      const params: QueryParameters = {
         f: 'json',
         where: whereClause || '1=1',
-        outFields: fields || '*',
+        outFields: outFields?.join(',') || '*',
         returnGeometry: true,
       };
 
-      const queryParams = buildQueryParams(params);
-      const features = await fetchAllPages(context, url, queryParams, 1000);
+      const features = await fetchAllPages<any>(context, `${layerUrl}/query`, params);
 
-      if (!Array.isArray(features)) {
-        throw new coda.UserVisibleError('Invalid response from ArcGIS service.');
+      if (!features.features) {
+        throw new coda.UserVisibleError('No features found in this layer.');
       }
 
-      return features.map((feature) => ({
-        OBJECTID: (feature as ArcGISFeature).attributes.OBJECTID,
-        ATTRIBUTES: (feature as ArcGISFeature).attributes,
-        GEOMETRY: (feature as ArcGISFeature).geometry || {},
+      return features.features.map((feature: any) => ({
+        OBJECTID: feature.attributes.OBJECTID,
+        ATTRIBUTES: feature.attributes,
+        GEOMETRY: feature.geometry,
       }));
     } catch (error) {
       return handleArcGISError(error);
     }
   },
-}); 
+});

@@ -1,11 +1,13 @@
 import * as coda from '@codahq/packs-sdk';
-import { buildQueryParams, handleArcGISError } from '../helpers';
+import { buildQueryParams, handleArcGISError, parseGeometry } from '../helpers/arcgis';
+import { SpatialFeatureSchema } from '../schemas/SpatialFeatureSchema';
+import { QueryParameters } from '../types/common';
 
 interface SpatialFeature {
   OBJECTID: number;
   DISTANCE: number;
   ATTRIBUTES: Record<string, unknown>;
-  GEOMETRY: Record<string, unknown>;
+  GEOMETRY: any;
 }
 
 interface SpatialResponse {
@@ -15,106 +17,117 @@ interface SpatialResponse {
       [key: string]: unknown;
     };
     distance?: number;
-    geometry?: Record<string, unknown>;
+    geometry?: any;
   }>;
+}
+
+function isDateValue(value: unknown): value is string | number | Date {
+  return typeof value === 'string' || typeof value === 'number' || value instanceof Date;
 }
 
 export const SpatialQuery = coda.makeFormula({
   name: 'SpatialQuery',
-  description: 'Performs a spatial query to find features within a specified distance of a point.',
+  description: 'Performs a spatial query on an ArcGIS feature layer.',
   parameters: [
     coda.makeParameter({
       type: coda.ParameterType.String,
-      name: 'Service Name',
-      description: 'Name of the ArcGIS service.',
-      required: true,
-    }),
-    coda.makeParameter({
-      type: coda.ParameterType.Number,
-      name: 'Latitude',
-      description: 'Latitude of the point.',
-      required: true,
-    }),
-    coda.makeParameter({
-      type: coda.ParameterType.Number,
-      name: 'Longitude',
-      description: 'Longitude of the point.',
-      required: true,
-    }),
-    coda.makeParameter({
-      type: coda.ParameterType.Number,
-      name: 'Distance',
-      description: 'Distance in miles to search.',
+      name: 'layerUrl',
+      description: 'URL of the ArcGIS feature layer.',
       required: true,
     }),
     coda.makeParameter({
       type: coda.ParameterType.String,
-      name: 'Fields',
-      description: 'Comma-separated list of fields to return.',
+      name: 'geometry',
+      description: 'JSON representation of the geometry to query against.',
+      required: true,
+    }),
+    coda.makeParameter({
+      type: coda.ParameterType.String,
+      name: 'spatialRel',
+      description: 'Spatial relationship (e.g., esriSpatialRelIntersects).',
+      required: true,
+    }),
+    coda.makeParameter({
+      type: coda.ParameterType.Number,
+      name: 'distance',
+      description: 'Distance for the spatial relationship.',
+      required: false,
+    }),
+    coda.makeParameter({
+      type: coda.ParameterType.String,
+      name: 'units',
+      description: 'Units for the distance (e.g., meters).',
+      required: false,
+    }),
+    coda.makeParameter({
+      type: coda.ParameterType.String,
+      name: 'outFields',
+      description: 'Comma-separated list of fields to include in the output.',
       required: false,
     }),
   ],
-  resultType: coda.ValueType.Object,
-  schema: coda.makeSchema(
-    coda.makeObjectSchema({
-      properties: {
-        OBJECTID: { type: coda.ValueType.Number },
-        DISTANCE: { type: coda.ValueType.Number },
-        ATTRIBUTES: { 
-          type: coda.ValueType.Object,
-          properties: {},
-          allowAdditionalProperties: true,
-        },
-        GEOMETRY: { 
-          type: coda.ValueType.Object,
-          properties: {},
-          allowAdditionalProperties: true,
-        },
-      },
-    })
-  ),
+  resultType: coda.ValueType.Array,
+  schema: SpatialFeatureSchema,
   execute: async function (
-    [serviceName, latitude, longitude, distance, fields]: [string, number, number, number, string | undefined],
+    [layerUrl, geometry, spatialRel, distance, units, outFields]: [
+      string,
+      string,
+      string,
+      number | undefined,
+      string | undefined,
+      string | undefined,
+    ],
     context: coda.ExecutionContext,
   ): Promise<SpatialFeature[]> {
     try {
-      const url = `https://arcgis.com/arcgis/rest/services/${serviceName}/FeatureServer/0/query`;
-      const params: Record<string, unknown> = {
+      const parsedGeometry = parseGeometry(geometry);
+
+      if (!parsedGeometry) {
+        throw new coda.UserVisibleError('Invalid geometry JSON.');
+      }
+
+      const params: QueryParameters = {
         f: 'json',
-        geometry: {
-          x: longitude,
-          y: latitude,
-          spatialReference: { wkid: 4326 },
-        },
-        geometryType: 'esriGeometryPoint',
-        spatialRel: 'esriSpatialRelIntersects',
-        distance: distance,
-        units: 'esriSRUnit_StatuteMile',
-        outFields: fields || '*',
+        geometry: JSON.stringify(parsedGeometry),
+        geometryType: parsedGeometry.type === 'Point' ? 'esriGeometryPoint' : 'esriGeometryPolygon',
+        spatialRel: spatialRel,
+        outFields: outFields?.split(',').map(f => f.trim()) || '*',
+        inSR: 4326,
+        outSR: 4326,
         returnGeometry: true,
-        returnDistance: true,
       };
+
+      if (distance) {
+        params.distance = distance;
+        params.units = units || 'meters';
+      }
+
       const queryParams = buildQueryParams(params);
+
       const response = await context.fetcher.fetch({
-        method: 'GET',
-        url: coda.withQueryParams(url, queryParams),
+        method: 'POST',
+        url: `${layerUrl}/query`,
+        body: queryParams,
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
       });
 
       const responseBody = response.body as SpatialResponse;
-      const features = responseBody.features || [];
+      handleArcGISError(responseBody);
 
-      if (!features.length) {
+      if (!responseBody.features || responseBody.features.length === 0) {
         throw new coda.UserVisibleError('No features found within the specified distance.');
       }
 
-      return features.map((feature) => ({
+      return responseBody.features.map(feature => ({
         OBJECTID: feature.attributes.OBJECTID,
         DISTANCE: feature.distance ?? 0,
         ATTRIBUTES: feature.attributes,
-        GEOMETRY: feature.geometry ?? {},
+        GEOMETRY: parseGeometry(feature.geometry) ?? {},
       }));
     } catch (error) {
-      handleArcGISError(error);
+      return handleArcGISError(error);
     }
   },
 });

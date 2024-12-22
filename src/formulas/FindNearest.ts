@@ -1,11 +1,6 @@
 import * as coda from '@codahq/packs-sdk';
-import { buildQueryParams, handleArcGISError } from '../helpers';
-
-interface NearestFeature {
-  OBJECTID: number;
-  DISTANCE: number;
-  ATTRIBUTES: string;
-}
+import { formatDate, handleArcGISError } from '../helpers/arcgis';
+import { QueryParameters } from '../types/common';
 
 interface FeatureAttributes {
   OBJECTID: number;
@@ -25,114 +20,80 @@ interface FeatureResponse {
   };
 }
 
-interface Point {
-  x: number;
-  y: number;
-  spatialReference: {
-    wkid: number;
-  };
+// Add type guard with proper formatting
+function isDateValue(value: unknown): value is string | number | Date {
+  return typeof value === 'string' || typeof value === 'number' || value instanceof Date;
 }
 
 export const FindNearest = coda.makeFormula({
   name: 'FindNearest',
-  description: 'Finds the nearest features to a given point.',
+  description: 'Finds the nearest parcel to a given location.',
   parameters: [
     coda.makeParameter({
-      type: coda.ParameterType.String,
-      name: 'Table Name',
-      description: 'Name of the table to query.',
+      type: coda.ParameterType.Number,
+      name: 'latitude',
+      description: 'Latitude of the location.',
       required: true,
     }),
     coda.makeParameter({
       type: coda.ParameterType.Number,
-      name: 'Latitude',
-      description: 'Latitude of the point (-90 to 90).',
-      required: true,
-    }),
-    coda.makeParameter({
-      type: coda.ParameterType.Number,
-      name: 'Longitude',
-      description: 'Longitude of the point (-180 to 180).',
-      required: true,
-    }),
-    coda.makeParameter({
-      type: coda.ParameterType.Number,
-      name: 'Number of Results',
-      description: 'Number of nearest features to return (1-100).',
+      name: 'longitude',
+      description: 'Longitude of the location.',
       required: true,
     }),
   ],
   resultType: coda.ValueType.Object,
-  schema: coda.makeSchema({
-    type: coda.ValueType.Array,
-    items: coda.makeObjectSchema({
-      properties: {
-        OBJECTID: { type: coda.ValueType.Number },
-        DISTANCE: { type: coda.ValueType.Number },
-        ATTRIBUTES: { type: coda.ValueType.String },
-      },
-      displayProperty: 'OBJECTID',
-    }),
+  schema: coda.makeObjectSchema({
+    properties: {
+      PARCEL_ID: { type: coda.ValueType.String },
+      ADDRESS: { type: coda.ValueType.String },
+      OWNER: { type: coda.ValueType.String },
+      VALUE: { type: coda.ValueType.Number },
+      ACRES: { type: coda.ValueType.Number },
+      ZONING: { type: coda.ValueType.String },
+      SALE_DATE: { type: coda.ValueType.String },
+      URL: { type: coda.ValueType.String },
+    },
   }),
-  execute: async function (
-    [tableName, latitude, longitude, numberOfResults]: [string, number, number, number],
-    context: coda.ExecutionContext,
-  ): Promise<NearestFeature[]> {
+  execute: async function ([latitude, longitude], context) {
     try {
-      // Validate input parameters
-      if (latitude < -90 || latitude > 90) {
-        throw new coda.UserVisibleError('Latitude must be between -90 and 90 degrees.');
-      }
-      if (longitude < -180 || longitude > 180) {
-        throw new coda.UserVisibleError('Longitude must be between -180 and 180 degrees.');
-      }
-      if (numberOfResults < 1 || numberOfResults > 100) {
-        throw new coda.UserVisibleError('Number of results must be between 1 and 100.');
-      }
-
-      const url = `https://arcgis.com/arcgis/rest/services/${tableName}/FeatureServer/0/query`;
-      const point: Point = {
-        x: longitude,
-        y: latitude,
-        spatialReference: { wkid: 4326 }, // WGS84
-      };
-
-      const params: Record<string, unknown> = {
+      const url = 'https://arcgis.com/arcgis/rest/services/Parcels/FeatureServer/0/query';
+      const params: QueryParameters = {
         f: 'json',
-        geometry: point,
+        geometry: `${longitude},${latitude}`,
         geometryType: 'esriGeometryPoint',
         spatialRel: 'esriSpatialRelIntersects',
-        outFields: '*',
+        outFields: ['*'],
         returnGeometry: false,
-        orderByFields: 'distance ASC',
-        resultRecordCount: numberOfResults,
-        distance: 100000, // 100km default search radius
-        units: 'esriSRUnit_Meter',
       };
 
-      const queryParams = buildQueryParams(params);
       const response = await context.fetcher.fetch({
         method: 'GET',
-        url: coda.withQueryParams(url, queryParams),
+        url: coda.withQueryParams(url, params),
       });
-
       const data = response.body as FeatureResponse;
-      
-      if (data.error) {
-        throw new coda.UserVisibleError(`ArcGIS Error: ${data.error.message}`);
-      }
+      handleArcGISError(data);
 
       if (!data.features || data.features.length === 0) {
-        throw new coda.UserVisibleError('No features found near the specified point.');
+        throw new coda.UserVisibleError('No parcel found near the specified coordinates.');
       }
 
-      return data.features.map((feature) => ({
-        OBJECTID: feature.attributes.OBJECTID,
-        DISTANCE: Number((feature.distance ?? 0).toFixed(2)),
-        ATTRIBUTES: JSON.stringify(feature.attributes),
-      }));
+      const feature = data.features[0];
+      const attributes = feature.attributes;
+      const parcelId = attributes.OBJECTID;
+
+      return {
+        PARCEL_ID: attributes.PARCEL_ID,
+        ADDRESS: attributes.ADDRESS,
+        OWNER: attributes.OWNER_NAME,
+        VALUE: attributes.VALUE,
+        ACRES: attributes.ACRES,
+        ZONING: attributes.ZONING,
+        SALE_DATE: isDateValue(attributes.SALE_DATE) ? formatDate(attributes.SALE_DATE) : 'N/A',
+        URL: `https://arcgis.com/apps/webappviewer/index.html?id=parcel&objectid=${parcelId}`,
+      };
     } catch (error) {
-      return handleArcGISError(error);
+      handleArcGISError(error);
     }
   },
-}); 
+});

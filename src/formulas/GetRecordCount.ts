@@ -1,49 +1,33 @@
 import * as coda from '@codahq/packs-sdk';
-import { buildQueryParams, handleArcGISError } from '../helpers';
-
-interface CountResponse {
-  count?: number;
-}
+import { buildQueryParams, handleArcGISError } from '../helpers/arcgis';
+import { CountResponseSchema } from '../schemas/CountResponseSchema';
+import { QueryParameters } from '../types/common';
 
 export const GetRecordCount = coda.makeFormula({
   name: 'GetRecordCount',
-  description: 'Gets the total number of records in a table.',
-  parameters: [
-    coda.makeParameter({
-      type: coda.ParameterType.String,
-      name: 'Table Name',
-      description: 'Name of the table to query.',
-      required: true,
-    }),
-    coda.makeParameter({
-      type: coda.ParameterType.String,
-      name: 'Where Clause',
-      description: 'Optional SQL WHERE clause to filter records.',
-      required: false,
-    }),
-  ],
+  description: 'Returns the total number of records in the parcel dataset.',
+  parameters: [],
   resultType: coda.ValueType.Number,
-  execute: async function (
-    [tableName, whereClause]: [string, string | undefined],
-    context: coda.ExecutionContext,
-  ): Promise<number> {
+  schema: CountResponseSchema,
+  execute: async function (_, context) {
     try {
-      const url = `https://arcgis.com/arcgis/rest/services/${tableName}/FeatureServer/0/query`;
-      const params: Record<string, unknown> = {
+      const url = 'https://sampleserver6.arcgisonline.com/arcgis/rest/services/Parcels/MapServer/0/query';
+      const params: QueryParameters = {
         f: 'json',
-        where: whereClause || '1=1',
         returnCountOnly: true,
       };
       const queryParams = buildQueryParams(params);
+
       const response = await context.fetcher.fetch({
         method: 'GET',
-        url: coda.withQueryParams(url, queryParams),
+        url: coda.withQueryParams(url, params),
       });
 
-      const responseBody = response.body as CountResponse;
-      return responseBody.count ?? 0;
+      const responseBody = response.body as { count: number };
+      const count = responseBody.count;
+      return count || 0;
     } catch (error) {
       handleArcGISError(error);
     }
   },
-}); 
+});

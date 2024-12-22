@@ -1,18 +1,19 @@
 import * as coda from '@codahq/packs-sdk';
 
 export const GisRestServicesAggregatorSchema = coda.makeObjectSchema({
+  type: coda.ValueType.Object,
   properties: {
-    id: { type: coda.ValueType.String, fromKey: 'id', required: true },
-    name: { type: coda.ValueType.String, fromKey: 'name', required: true },
-    type: { type: coda.ValueType.String, fromKey: 'type', required: true },
-    url: { type: coda.ValueType.String, fromKey: 'url', required: true },
-    provider: { type: coda.ValueType.String, fromKey: 'provider' },
-    description: { type: coda.ValueType.String, fromKey: 'description' },
-    status: { type: coda.ValueType.String, fromKey: 'status' },
-    lastUpdated: { type: coda.ValueType.String, fromKey: 'lastUpdated' },
-    totalServices: { type: coda.ValueType.Number, fromKey: 'totalServices' },
-    activeServices: { type: coda.ValueType.Number, fromKey: 'activeServices' },
-    inactiveServices: { type: coda.ValueType.Number, fromKey: 'inactiveServices' },
+    id: { type: coda.ValueType.String, required: true },
+    name: { type: coda.ValueType.String, required: true },
+    type: { type: coda.ValueType.String, required: true },
+    url: { type: coda.ValueType.String, required: true },
+    provider: { type: coda.ValueType.String },
+    description: { type: coda.ValueType.String },
+    status: { type: coda.ValueType.String },
+    lastUpdated: { type: coda.ValueType.String, codaType: coda.ValueHintType.DateTime },
+    totalServices: { type: coda.ValueType.Number },
+    activeServices: { type: coda.ValueType.Number },
+    inactiveServices: { type: coda.ValueType.Number },
     serviceTypes: {
       type: coda.ValueType.Array,
       items: { type: coda.ValueType.String },
@@ -25,7 +26,7 @@ export const GisRestServicesAggregatorSchema = coda.makeObjectSchema({
       type: coda.ValueType.Array,
       items: { type: coda.ValueType.String },
     },
-    metadata: { type: coda.ValueType.String, fromKey: 'metadata' },
+    metadata: { type: coda.ValueType.String },
     authentication: {
       type: coda.ValueType.Object,
       properties: {
@@ -42,7 +43,7 @@ export const GisRestServicesAggregatorSchema = coda.makeObjectSchema({
       properties: {
         totalRequests: { type: coda.ValueType.Number },
         averageResponseTime: { type: coda.ValueType.Number },
-        lastAccessDate: { type: coda.ValueType.String },
+        lastAccessDate: { type: coda.ValueType.String, codaType: coda.ValueHintType.DateTime },
         activeUsers: { type: coda.ValueType.Number },
       },
     },
@@ -71,5 +72,5 @@ export const GisRestServicesAggregatorSchema = coda.makeObjectSchema({
   },
   displayProperty: 'name',
   idProperty: 'id',
-  featuredProperties: ['name', 'type', 'url', 'status'],
-}); 
+  featuredProperties: ['name', 'type', 'url', 'status', 'totalServices', 'activeServices'],
+});

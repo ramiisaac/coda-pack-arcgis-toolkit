@@ -1,68 +1,69 @@
 import * as coda from '@codahq/packs-sdk';
-import { buildQueryParams, handleArcGISError } from '../helpers';
+import { buildQueryParams, handleArcGISError } from '../helpers/arcgis';
+import { makeStringParameter } from '../helpers/formula';
+
+interface ArcGISFeature {
+  attributes: Record<string, unknown>;
+}
+
+interface ArcGISResponse {
+  features?: ArcGISFeature[];
+  error?: {
+    code: number;
+    message: string;
+  };
+}
+
+// Create schema for the average result
+const AverageResultSchema = coda.makeObjectSchema({
+  type: coda.ValueType.Object,
+  properties: {
+    group: { type: coda.ValueType.String },
+    average: { type: coda.ValueType.Number },
+    count: { type: coda.ValueType.Number },
+  },
+  displayProperty: 'group',
+  identity: {
+    name: 'AverageResult',
+  },
+});
 
 export const CalculateAverage = coda.makeFormula({
   name: 'CalculateAverage',
-  description: 'Calculates the average property value by zoning.',
+  description: 'Calculate average values for a numeric field, optionally grouped by another field.',
   parameters: [
-    coda.makeParameter({
-      type: coda.ParameterType.String,
-      name: 'Table Name',
-      description: 'Name of the table to query.',
-      required: true,
-    }),
-    coda.makeParameter({
-      type: coda.ParameterType.String,
-      name: 'Value Field',
-      description: 'The field to average.',
-      required: true,
-    }),
-    coda.makeParameter({
-      type: coda.ParameterType.String,
-      name: 'Group By Field',
-      description: 'The field to group by.',
-      required: true,
-    }),
+    makeStringParameter('serviceName', 'Name of the ArcGIS service'),
+    makeStringParameter('fieldName', 'Name of the numeric field to average'),
   ],
-  resultType: coda.ValueType.Object,
-  schema: coda.makeSchema({
-    type: coda.ValueType.Array,
-    items: coda.makeObjectSchema({
-      properties: {
-        GROUP: { type: coda.ValueType.String },
-        AVERAGE_VALUE: { type: coda.ValueType.Number },
-        COUNT: { type: coda.ValueType.Number },
-        MIN_VALUE: { type: coda.ValueType.Number },
-        MAX_VALUE: { type: coda.ValueType.Number },
-      },
-      displayProperty: 'GROUP',
-    }),
-  }),
-  execute: async function ([tableName, valueField, groupByField], context) {
+  resultType: coda.ValueType.Number,
+  execute: async function ([serviceName, fieldName], context): Promise<number> {
     try {
-      const url = `https://arcgis.com/arcgis/rest/services/${tableName}/FeatureServer/0/query`;
-      const params = {
+      const url = `https://arcgis.com/arcgis/rest/services/${serviceName}/FeatureServer/0/query`;
+      const params = buildQueryParams({
         f: 'json',
-        where: '1=1',
-        outFields: `${groupByField},${valueField}`,
-        groupByFieldsForStatistics: groupByField,
-        statistics: `AVG(${valueField}) avg_${valueField}`,
-      };
-      const queryParams = buildQueryParams(params);
+        outStatistics: `[{"statisticType":"avg","onStatisticField":"${fieldName}","outStatisticFieldName":"average"}]`,
+        returnGeometry: false,
+      });
+
       const response = await context.fetcher.fetch({
         method: 'GET',
-        url: coda.withQueryParams(url, queryParams),
+        url: `${serviceName}/query?${params}`,
       });
-      const statistics = response.body.features;
-      return statistics.map((stat: any) => ({
-        GROUP: stat.attributes[groupByField],
-        AVERAGE_VALUE: stat.attributes[`avg_${valueField}`],
-        COUNT: stat.attributes[`count_${valueField}`],
-        MIN_VALUE: stat.attributes[`min_${valueField}`],
-        MAX_VALUE: stat.attributes[`max_${valueField}`],
-      }));
+
+      const data = response.body as ArcGISResponse;
+      handleArcGISError(data);
+
+      if (!data.features || data.features.length === 0) {
+        throw new coda.UserVisibleError('No data found to calculate average.');
+      }
+
+      const average = data.features[0].attributes.average as number;
+      return average;
     } catch (error) {
-      handleArcGISError(error);
+      if (error instanceof Error) {
+        throw new coda.UserVisibleError(error.message);
+      }
+      throw new coda.UserVisibleError('An unknown error occurred while calculating average.');
     }
   },
-}); 
+});

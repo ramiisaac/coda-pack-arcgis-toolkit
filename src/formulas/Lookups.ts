@@ -1,5 +1,25 @@
 import * as coda from '@codahq/packs-sdk';
-import { buildQueryParams, handleArcGISError } from '../helpers';
+import { buildQueryParams, handleArcGISError } from '../helpers/arcgis';
+import { QueryParameters } from '../types/common';
+
+// Add missing interfaces
+interface LookupFeature {
+  attributes: {
+    PARCEL_ID: string;
+    APN: string;
+    ADDRESS: string;
+    OWNER_NAME: string;
+    VALUE: number;
+    ACRES: number;
+    ZONING: string;
+  };
+}
+
+interface LookupResponse {
+  features: LookupFeature[];
+}
+
+declare const console: { log: (message: string) => void; error: (message: string) => void };
 
 export const LookupParcelByAPN = coda.makeFormula({
   name: 'LookupParcelByAPN',
@@ -26,18 +46,17 @@ export const LookupParcelByAPN = coda.makeFormula({
   execute: async function ([apn], context) {
     try {
       const url = 'https://arcgis.com/arcgis/rest/services/Parcels/FeatureServer/0/query';
-      const params = {
+      const params: QueryParameters = {
         f: 'json',
         where: `APN='${apn}'`,
-        outFields: '*',
+        outFields: ['*'],
         returnGeometry: false,
       };
-      const queryParams = buildQueryParams(params);
       const response = await context.fetcher.fetch({
         method: 'GET',
-        url: coda.withQueryParams(url, queryParams),
+        url: coda.withQueryParams(url, params),
       });
-      const features = response.body.features || [];
+      const features = (response.body as LookupResponse).features || [];
       if (features.length === 0) {
         throw new coda.UserVisibleError('No parcel found with the provided APN.');
       }
@@ -84,7 +103,7 @@ export const LookupParcelByAddress = coda.makeFormula({
       const params = {
         f: 'json',
         where: `ADDRESS='${address}'`,
-        outFields: '*',
+        outFields: ['*'],
         returnGeometry: false,
       };
       const queryParams = buildQueryParams(params);
@@ -143,7 +162,7 @@ export const LookupParcelByOwner = coda.makeFormula({
       const params = {
         f: 'json',
         where: `OWNER_NAME LIKE '%${ownerName}%'`,
-        outFields: '*',
+        outFields: ['*'],
         returnGeometry: false,
       };
       const queryParams = buildQueryParams(params);
@@ -155,7 +174,7 @@ export const LookupParcelByOwner = coda.makeFormula({
       if (features.length === 0) {
         throw new coda.UserVisibleError('No parcels found for the provided owner name.');
       }
-      return features.map((feature: any) => ({
+      return features.map((feature: LookupFeature) => ({
         PARCEL_ID: feature.attributes.PARCEL_ID,
         APN: feature.attributes.APN,
         ADDRESS: feature.attributes.ADDRESS,
@@ -167,4 +186,143 @@ export const LookupParcelByOwner = coda.makeFormula({
       handleArcGISError(error);
     }
   },
-}); 
+});
+
+export const GetParcel = coda.makeFormula({
+  name: 'GetParcel',
+  description: 'Looks up a parcel by its Assessor Parcel Number (APN).',
+  parameters: [
+    coda.makeParameter({
+      type: coda.ParameterType.String,
+      name: 'APN',
+      description: 'Assessor Parcel Number.',
+      required: true,
+    }),
+  ],
+  resultType: coda.ValueType.Object,
+  schema: coda.makeObjectSchema({
+    properties: {
+      'Parcel ID': { type: coda.ValueType.String },
+      APN: { type: coda.ValueType.String },
+      'Owner Name': { type: coda.ValueType.String },
+      Value: { type: coda.ValueType.Number },
+      Acres: { type: coda.ValueType.Number },
+      Zoning: { type: coda.ValueType.String },
+    },
+  }),
+  execute: async function (args, context) {
+    try {
+      const url = 'https://arcgis.com/arcgis/rest/services/Parcels/FeatureServer/0/query';
+      const params: QueryParameters = {
+        f: 'json',
+        where: `APN='${args[0]}'`,
+        outFields: ['*'],
+        returnGeometry: false,
+      };
+      const response = await context.fetcher.fetch({
+        method: 'GET',
+        url: coda.withQueryParams(url, params),
+      });
+      const data = response.body as { features: any[] };
+      if (data.features && data.features.length > 0) {
+        const feature = data.features[0];
+        const attributes = feature.attributes as {
+          PARCEL_ID: string;
+          APN: string;
+          OWNER_NAME: string;
+          VALUE: number;
+          ACRES: number;
+          ZONING: string;
+        };
+        const parcelId = attributes.PARCEL_ID;
+        const apn = attributes.APN;
+        const ownerName = attributes.OWNER_NAME;
+        const value = attributes.VALUE;
+        const acres = attributes.ACRES;
+        const zoning = attributes.ZONING;
+        return {
+          'Parcel ID': parcelId,
+          APN: apn,
+          'Owner Name': ownerName,
+          Value: value,
+          Acres: acres,
+          Zoning: zoning,
+        };
+      } else {
+        return null;
+      }
+    } catch (error) {
+      console.error(String(error));
+      throw error;
+    }
+  },
+});
+
+export const GetParcels = coda.makeFormula({
+  name: 'GetParcels',
+  description: 'Looks up parcels by owner name.',
+  parameters: [
+    coda.makeParameter({
+      type: coda.ParameterType.String,
+      name: 'Owner Name',
+      description: 'Name of the property owner.',
+      required: true,
+    }),
+  ],
+  resultType: coda.ValueType.Object,
+  schema: coda.makeSchema({
+    type: coda.ValueType.Array,
+    items: coda.makeObjectSchema({
+      properties: {
+        'Parcel ID': { type: coda.ValueType.String },
+        APN: { type: coda.ValueType.String },
+        'Owner Name': { type: coda.ValueType.String },
+        Value: { type: coda.ValueType.Number },
+        Acres: { type: coda.ValueType.Number },
+        Zoning: { type: coda.ValueType.String },
+      },
+      displayProperty: 'PARCEL_ID',
+    }),
+  }),
+  execute: async function (args, context) {
+    try {
+      const url = 'https://arcgis.com/arcgis/rest/services/Parcels/FeatureServer/0/query';
+      const params: QueryParameters = {
+        f: 'json',
+        where: `OWNER_NAME LIKE '%${args[0]}%'`,
+        outFields: ['*'],
+        returnGeometry: false,
+      };
+      const response = await context.fetcher.fetch({
+        method: 'GET',
+        url: coda.withQueryParams(url, params),
+      });
+      const data = response.body as { features: any[] };
+      if (data.features && data.features.length > 0) {
+        return data.features.map(feature => {
+          const attributes = feature.attributes as {
+            PARCEL_ID: string;
+            APN: string;
+            OWNER_NAME: string;
+            VALUE: number;
+            ACRES: number;
+            ZONING: string;
+          };
+          return {
+            'Parcel ID': attributes.PARCEL_ID,
+            APN: attributes.APN,
+            'Owner Name': attributes.OWNER_NAME,
+            Value: attributes.VALUE,
+            Acres: attributes.ACRES,
+            Zoning: attributes.ZONING,
+          };
+        });
+      } else {
+        return [];
+      }
+    } catch (error) {
+      console.error(String(error));
+      throw error;
+    }
+  },
+});

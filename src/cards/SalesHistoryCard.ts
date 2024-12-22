@@ -1,41 +1,51 @@
+// ../src/cards/SalesHistoryCard.ts
+
 import * as coda from '@codahq/packs-sdk';
-import { handleArcGISError, formatDate } from '../helpers';
+import { formatDate, handleArcGISError } from '../helpers/arcgis';
+import { SalesHistoryResult, SalesHistorySchema } from '../schemas/SalesHistorySchema';
 
-interface SalesHistoryAttributes {
-  PARCEL_ID: string;
-  SALE_DATE: string;
-  SALE_PRICE: number;
-  BUYER?: string;
-  SELLER?: string;
-  SALE_TYPE?: string;
-  DEED_TYPE?: string;
-}
+// Removed the interface and use the schema instead
+// interface SalesHistoryAttributes {
+//   PARCEL_ID: string;
+//   SALE_DATE: string;
+//   SALE_PRICE: number;
+//   BUYER?: string;
+//   SELLER?: string;
+//   SALE_TYPE?: string;
+//   DEED_TYPE?: string;
+// }
 
-interface SalesHistoryResponse {
-  features: Array<{
-    attributes: SalesHistoryAttributes;
-  }>;
-}
+// interface SalesHistoryResponse {
+//   features: Array<{
+//     attributes: SalesHistoryAttributes;
+//   }>;
+// }
 
-// Schema for the sales history card
-const SalesHistorySchema = coda.makeObjectSchema({
-  properties: {
-    name: { type: coda.ValueType.String },
-    description: { type: coda.ValueType.String },
-    saleCount: { type: coda.ValueType.Number },
-    latestPrice: { type: coda.ValueType.Number },
-    latestDate: { type: coda.ValueType.String },
-    url: { 
-      type: coda.ValueType.String,
-      codaType: coda.ValueHintType.Url,
-    },
-  },
-  displayProperty: "name",
-  titleProperty: "name",
-  snippetProperty: "description",
-  subtitleProperties: ["saleCount", "latestPrice"],
-  linkProperty: "url",
-});
+// interface SalesHistoryResult {
+//   name: string;
+//   description: string;
+//   saleCount: number;
+//   latestPrice: number;
+//   latestDate: string;
+//   url: string;
+// }
+
+// const SalesHistorySchema = coda.makeObjectSchema({
+//   properties: {
+//     name: { type: coda.ValueType.String },
+//     description: { type: coda.ValueType.String },
+//     saleCount: { type: coda.ValueType.Number },
+//     latestPrice: { type: coda.ValueType.Number },
+//     latestDate: { type: coda.ValueType.String },
+//     url: {
+//       type: coda.ValueType.String,
+//       codaType: coda.ValueHintType.Url,
+//     },
+//   },
+//   displayProperty: 'name',
+//   idProperty: 'name',
+//   featuredProperties: ['saleCount', 'latestPrice', 'latestDate'],
+// });
 
 export const SalesHistoryCard = coda.makeFormula({
   name: 'SalesHistory',
@@ -50,7 +60,7 @@ export const SalesHistoryCard = coda.makeFormula({
   ],
   resultType: coda.ValueType.Object,
   schema: SalesHistorySchema,
-  execute: async function ([parcelId], context) {
+  execute: async function ([parcelId], context): Promise<SalesHistoryResult> {
     try {
       const url = `https://arcgis.com/arcgis/rest/services/ParcelSalesHistory/FeatureServer/0/query`;
       const params = {
@@ -65,9 +75,10 @@ export const SalesHistoryCard = coda.makeFormula({
         url: queryParams,
       });
 
-      const data = response.body as SalesHistoryResponse;
+      const data = response.body as { features: any[] };
+
       if (!data.features || data.features.length === 0) {
-        throw new coda.UserVisibleError('No sales history found for the provided parcel ID.');
+        throw new coda.UserVisibleError(`No sales history found for parcel ID ${parcelId}.`);
       }
 
       const currencyFormatter = new Intl.NumberFormat('en-US', {
@@ -85,23 +96,13 @@ export const SalesHistoryCard = coda.makeFormula({
           latestPrice = attrs.SALE_PRICE;
           latestDate = formatDate(attrs.SALE_DATE) || 'N/A';
         }
-        
+
         description += `### Sale on ${formatDate(attrs.SALE_DATE)}\n`;
         description += `- **Price:** ${currencyFormatter.format(attrs.SALE_PRICE)}\n`;
-        
-        if (attrs.BUYER) {
-          description += `- **Buyer:** ${attrs.BUYER}\n`;
-        }
-        if (attrs.SELLER) {
-          description += `- **Seller:** ${attrs.SELLER}\n`;
-        }
-        if (attrs.SALE_TYPE) {
-          description += `- **Sale Type:** ${attrs.SALE_TYPE}\n`;
-        }
-        if (attrs.DEED_TYPE) {
-          description += `- **Deed Type:** ${attrs.DEED_TYPE}\n`;
-        }
-        description += '\n';
+        description += `- **Buyer:** ${attrs.BUYER || 'N/A'}\n`;
+        description += `- **Seller:** ${attrs.SELLER || 'N/A'}\n`;
+        description += `- **Sale Type:** ${attrs.SALE_TYPE || 'N/A'}\n`;
+        description += `- **Deed Type:** ${attrs.DEED_TYPE || 'N/A'}\n`;
       });
 
       return {
@@ -113,7 +114,7 @@ export const SalesHistoryCard = coda.makeFormula({
         url: `https://arcgis.com/apps/webappviewer/index.html?id=parcels&objectid=${parcelId}&view=sales`,
       };
     } catch (error) {
-      return handleArcGISError(error);
+      throw handleArcGISError(error);
     }
   },
-}); 
+});

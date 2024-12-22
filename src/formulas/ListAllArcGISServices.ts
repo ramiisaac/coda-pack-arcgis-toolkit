@@ -1,5 +1,5 @@
 import * as coda from '@codahq/packs-sdk';
-import { handleArcGISError } from '../helpers';
+import { handleArcGISError } from '../helpers/arcgis';
 
 interface ArcGISService {
   SERVICE_NAME: string;
@@ -39,27 +39,24 @@ export const ListAllArcGISServices = coda.makeFormula({
       type: coda.ParameterType.String,
       name: 'Service Type',
       description: 'Type of service to filter by (e.g., FeatureServer, MapServer).',
-      required: false,
+      optional: true,
     }),
   ],
-  resultType: coda.ValueType.Object,
-  schema: coda.makeSchema({
-    type: coda.ValueType.Array,
-    items: coda.makeObjectSchema({
-      properties: {
-        SERVICE_NAME: { type: coda.ValueType.String },
-        SERVICE_TYPE: { type: coda.ValueType.String },
-        SERVICE_URL: { type: coda.ValueType.String },
-        DESCRIPTION: { type: coda.ValueType.String },
-        VERSION: { type: coda.ValueType.String },
-      },
-      displayProperty: 'SERVICE_NAME',
-    }),
+  resultType: coda.ValueType.Array,
+  items: coda.makeObjectSchema({
+    properties: {
+      SERVICE_NAME: { type: coda.ValueType.String },
+      SERVICE_TYPE: { type: coda.ValueType.String },
+      SERVICE_URL: { type: coda.ValueType.String },
+      DESCRIPTION: { type: coda.ValueType.String },
+      VERSION: { type: coda.ValueType.String },
+    },
+    displayProperty: 'SERVICE_NAME',
   }),
   execute: async function (
     [baseUrl, serviceType]: [string, string | undefined],
-    context: coda.ExecutionContext
-  ): Promise<ArcGISService[]> {
+    context: coda.ExecutionContext,
+  ): Promise<coda.SchemaType<typeof coda.makeObjectSchema>>[] {
     try {
       const url = `${baseUrl}/rest/services?f=json`;
       const response = await context.fetcher.fetch({
@@ -68,7 +65,7 @@ export const ListAllArcGISServices = coda.makeFormula({
       });
 
       const data = response.body as ArcGISServicesResponse;
-      
+
       if (data.error) {
         throw new coda.UserVisibleError(`ArcGIS Error: ${data.error.message}`);
       }
@@ -78,19 +75,19 @@ export const ListAllArcGISServices = coda.makeFormula({
       }
 
       let services = data.services;
-      
+
       // Filter by service type if specified
       if (serviceType) {
-        services = services.filter((service: ArcGISServiceResponse) => 
-          service.type.toLowerCase().includes(serviceType.toLowerCase())
+        services = services.filter((service: ArcGISServiceResponse) =>
+          service.type.toLowerCase().includes(serviceType.toLowerCase()),
         );
       }
 
       if (services.length === 0) {
         throw new coda.UserVisibleError(
-          serviceType ? 
-            `No services found matching type "${serviceType}".` : 
-            'No services found on the specified server.'
+          serviceType
+            ? `No services found matching type "${serviceType}".`
+            : 'No services found on the specified server.',
         );
       }
 
@@ -102,7 +99,8 @@ export const ListAllArcGISServices = coda.makeFormula({
         VERSION: String(service.currentVersion || ''),
       }));
     } catch (error) {
-      return handleArcGISError(error);
+      handleArcGISError(error);
+      return [];
     }
   },
-});   
+});

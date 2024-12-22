@@ -1,0 +1,356 @@
+/* eslint-disable */
+/* tslint:disable */
+
+// src/schemas/RangeResultSchema.ts
+import * as coda from '@codahq/packs-sdk';
+
+export interface RangeResult {
+  rangeLabel: string;
+  count: number;
+  percentage: number;
+}
+
+export const RangeResultSchema = coda.makeObjectSchema({
+  properties: {
+    rangeLabel: { type: coda.ValueType.String },
+    count: { type: coda.ValueType.Number },
+    percentage: { type: coda.ValueType.Number },
+  },
+  displayProperty: 'rangeLabel',
+});
+
+// src/schemas/TimeFieldAnalysisSchema.ts
+import * as coda from '@codahq/packs-sdk';
+
+export interface TimeFieldAnalysis {
+  field: string;
+  minDate: string;
+  maxDate: string;
+  uniqueDates: number;
+  nullCount: number;
+  totalCount: number;
+}
+
+export const TimeFieldAnalysisSchema = coda.makeObjectSchema({
+  properties: {
+    field: { type: coda.ValueType.String },
+    minDate: { type: coda.ValueType.String },
+    maxDate: { type: coda.ValueType.String },
+    uniqueDates: { type: coda.ValueType.Number },
+    nullCount: { type: coda.ValueType.Number },
+    totalCount: { type: coda.ValueType.Number },
+  },
+  displayProperty: 'field',
+});
+
+// src/schemas/ServiceResultSchema.ts
+import * as coda from '@codahq/packs-sdk';
+
+export interface ServiceResult {
+  SERVICE_NAME: string;
+  SERVICE_TYPE: string;
+  SERVICE_URL: string;
+  DESCRIPTION: string;
+  VERSION: string;
+}
+
+export const ServiceResultSchema = coda.makeObjectSchema({
+  properties: {
+    SERVICE_NAME: { type: coda.ValueType.String },
+    SERVICE_TYPE: { type: coda.ValueType.String },
+    SERVICE_URL: { type: coda.ValueType.String, codaType: coda.ValueHintType.Url },
+    DESCRIPTION: { type: coda.ValueType.String },
+    VERSION: { type: coda.ValueType.String },
+  },
+  displayProperty: 'SERVICE_NAME',
+});
+
+// src/schemas/ServiceFeatureSchema.ts
+import * as coda from '@codahq/packs-sdk';
+
+export const ServiceFeatureSchema = coda.makeObjectSchema({
+  properties: {
+    LayerID: { type: coda.ValueType.Number },
+    LayerName: { type: coda.ValueType.String },
+    LayerType: { type: coda.ValueType.String },
+    Description: { type: coda.ValueType.String },
+    GeometryType: { type: coda.ValueType.String },
+    HasZ: { type: coda.ValueType.Boolean },
+    HasM: { type: coda.ValueType.Boolean },
+  },
+  displayProperty: 'LayerName',
+});
+
+// src/schemas/IncrementalServiceFeaturesSchema.ts
+import * as coda from '@codahq/packs-sdk';
+
+export const IncrementalServiceFeaturesSchema = coda.makeArraySchema(
+  coda.makeObjectSchema({
+    properties: {
+      OBJECTID: { type: coda.ValueType.Number },
+      ATTRIBUTES: { type: coda.ValueType.String },
+      UPDATED: { type: coda.ValueType.String },
+    },
+    displayProperty: 'OBJECTID',
+  })
+);
+
+// src/schemas/CalculateStatsSchema.ts
+import * as coda from '@codahq/packs-sdk';
+
+export const CalculateStatsSchema = coda.makeObjectSchema({
+  properties: {
+    AVERAGE: { type: coda.ValueType.Number },
+    MINIMUM: { type: coda.ValueType.Number },
+    MAXIMUM: { type: coda.ValueType.Number },
+    TOTAL: { type: coda.ValueType.Number },
+    GROUP_STATS: {
+      type: coda.ValueType.Array,
+      items: coda.makeObjectSchema({
+        properties: {
+          GROUP: { type: coda.ValueType.String },
+          AVERAGE: { type: coda.ValueType.Number },
+          MINIMUM: { type: coda.ValueType.Number },
+          MAXIMUM: { type: coda.ValueType.Number },
+          TOTAL: { type: coda.ValueType.Number },
+        },
+      }),
+    },
+  },
+});
+
+// src/schemas/SpatialFeatureSchema.ts
+import * as coda from '@codahq/packs-sdk';
+
+export const SpatialFeatureSchema = coda.makeArraySchema(
+  coda.makeObjectSchema({
+    properties: {
+      OBJECTID: { type: coda.ValueType.Number },
+      DISTANCE: { type: coda.ValueType.Number },
+      ATTRIBUTES: { type: coda.ValueType.String },
+      GEOMETRY: { type: coda.ValueType.String },
+    },
+    displayProperty: 'OBJECTID',
+  })
+);
+
+// src/types/common.ts
+import * as coda from '@codahq/packs-sdk';
+
+export interface ApiClient {
+  fetch<T>(url: string, options?: coda.FetchRequest): Promise<T>;
+}
+
+export interface ErrorHandler {
+  handle(error: any): void;
+}
+
+export interface DataMapper<T, U> {
+  map(data: T): U;
+}
+
+export interface QueryParameters {
+  f: string;
+  where?: string;
+  outFields?: string;
+  returnGeometry?: boolean;
+  geometryType?: string;
+  spatialRel?: string;
+  distance?: number;
+  units?: string;
+  resultRecordCount?: number;
+  orderByFields?: string;
+  groupByFieldsForStatistics?: string;
+  statistics?: string;
+  [key: string]: any;
+}
+
+export interface ServiceDetails {
+  name: string;
+  type: string;
+  url: string;
+  description?: string;
+  provider?: string;
+  status?: string;
+  capabilities?: string[];
+  maxRecordCount?: number;
+  supportedQueryFormats?: string[];
+}
+
+export interface GisRestServiceAggregator {
+  id: string;
+  name: string;
+  type: string;
+  url: string;
+  provider: string;
+  description: string;
+  status: string;
+  lastUpdated: string;
+  totalServices: number;
+  activeServices: number;
+  inactiveServices: number;
+  serviceTypes: string[];
+  categories: string[];
+  tags: string[];
+  metadata: string;
+  authentication: {
+    type: string;
+    required: boolean;
+    methods: string[];
+  };
+  usage: {
+    totalRequests: number;
+    averageResponseTime: number;
+    lastAccessDate: string;
+    activeUsers: number;
+  };
+  settings: {
+    maxRecordCount: number;
+    supportedFormats: string[];
+    defaultFormat: string;
+    cacheEnabled: boolean;
+    cacheDuration: number;
+  };
+  contact: {
+    name: string;
+    email: string;
+    phone: string;
+    organization: string;
+  };
+}
+
+export interface ArcGISResponse {
+  services?: any[];
+  features?: any[];
+  error?: {
+    code: number;
+    message: string;
+  };
+}
+
+export type ParamDefs = ReadonlyArray<coda.ParamDef<any>>;
+export type ValueSchema = coda.Schema;
+
+// src/errors/CodaUserVisibleError.ts
+import * as coda from '@codahq/packs-sdk';
+
+export class CodaUserVisibleError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'CodaUserVisibleError';
+  }
+}
+
+// src/schemas/AllGisServicesSchema.ts
+import * as coda from '@codahq/packs-sdk';
+
+export const AllGisServicesSchema = coda.makeObjectSchema({
+  properties: {
+    id: { type: coda.ValueType.String },
+    name: { type: coda.ValueType.String },
+    type: { type: coda.ValueType.String },
+    url: { type: coda.ValueType.String, codaType: coda.ValueHintType.Url },
+    serviceType: { type: coda.ValueType.String },
+    serviceProvider: { type: coda.ValueType.String },
+    description: { type: coda.ValueType.String },
+    version: { type: coda.ValueType.String },
+    status: { type: coda.ValueType.String },
+    lastUpdated: { type: coda.ValueType.String },
+    capabilities: {
+      type: coda.ValueType.Array,
+      items: { type: coda.ValueType.String },
+    },
+  },
+  displayProperty: 'name',
+  idProperty: 'id',
+  featuredProperties: ['name', 'type', 'url', 'status'],
+});
+
+// src/schemas/GisFeatureLayerFieldsSchema.ts
+import * as coda from '@codahq/packs-sdk';
+
+export const GisFeatureLayerFieldsSchema = coda.makeObjectSchema({
+  properties: {
+    id: { type: coda.ValueType.String },
+    name: { type: coda.ValueType.String },
+    type: { type: coda.ValueType.String },
+    alias: { type: coda.ValueType.String },
+    nullable: { type: coda.ValueType.Boolean },
+    editable: { type: coda.ValueType.Boolean },
+    length: { type: coda.ValueType.Number, optional: true },
+    precision: { type: coda.ValueType.Number, optional: true },
+    scale: { type: coda.ValueType.Number, optional: true },
+    defaultValue: { type: coda.ValueType.String, optional: true },
+    domain: { type: coda.ValueType.String },
+    validationRule: { type: coda.ValueType.String },
+    validationMessage: { type: coda.ValueType.String },
+    isSystemMaintained: { type: coda.ValueType.Boolean },
+    isRequired: { type: coda.ValueType.Boolean },
+    isVisible: { type: coda.ValueType.Boolean },
+    modelName: { type: coda.ValueType.String },
+    hasGlobalID: { type: coda.ValueType.Boolean },
+    globalIDField: { type: coda.ValueType.String },
+    typeIDField: { type: coda.ValueType.String },
+    relationships: { type: coda.ValueType.String },
+    subtypes: { type: coda.ValueType.String },
+  },
+  displayProperty: 'name',
+  idProperty: 'id',
+  featuredProperties: ['name', 'type', 'alias'],
+});
+
+// src/schemas/GisFeatureLayerFeatureGeometrySchema.ts
+import * as coda from '@codahq/packs-sdk';
+
+export const GisFeatureLayerFeatureGeometrySchema = coda.makeObjectSchema({
+  properties: {
+    id: { type: coda.ValueType.String },
+    featureId: { type: coda.ValueType.Number },
+    geometryType: { type: coda.ValueType.String },
+    coordinates: { type: coda.ValueType.String },
+    spatialReference: coda.makeObjectSchema({
+      properties: {
+        wkid: { type: coda.ValueType.Number, optional: true },
+        latestWkid: { type: coda.ValueType.Number, optional: true },
+        vcsWkid: { type: coda.ValueType.Number, optional: true },
+        latestVcsWkid: { type: coda.ValueType.Number, optional: true },
+        wkt: { type: coda.ValueType.String, optional: true },
+      },
+    }),
+    hasM: { type: coda.ValueType.Boolean },
+    hasZ: { type: coda.ValueType.Boolean },
+    area: { type: coda.ValueType.Number },
+    length: { type: coda.ValueType.Number },
+    extent: coda.makeObjectSchema({
+      properties: {
+        xmin: { type: coda.ValueType.Number },
+        ymin: { type: coda.ValueType.Number },
+        xmax: { type: coda.ValueType.Number },
+        ymax: { type: coda.ValueType.Number },
+        zmin: { type: coda.ValueType.Number },
+        zmax: { type: coda.ValueType.Number },
+        mmin: { type: coda.ValueType.Number },
+        mmax: { type: coda.ValueType.Number },
+      },
+    }),
+    centroid: coda.makeObjectSchema({
+      properties: {
+        x: { type: coda.ValueType.Number },
+        y: { type: coda.ValueType.Number },
+        z: { type: coda.ValueType.Number },
+        m: { type: coda.ValueType.Number },
+      },
+    }),
+    isSimple: { type: coda.ValueType.Boolean },
+    isValid: { type: coda.ValueType.Boolean },
+    validationError: { type: coda.ValueType.String },
+    topologicalRelationships: { type: coda.ValueType.String },
+    bufferDistance: { type: coda.ValueType.Number },
+    convexHull: { type: coda.ValueType.String },
+    densifyFactor: { type: coda.ValueType.Number },
+    generalizeFactor: { type: coda.ValueType.Number },
+    maxAllowableOffset: { type: coda.ValueType.Number },
+  },
+  displayProperty: 'id',
+  idProperty: 'id',
+});

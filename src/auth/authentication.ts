@@ -1,187 +1,108 @@
-
 import * as coda from '@codahq/packs-sdk';
 
-// Define the GetToken formula
+interface TokenResponse {
+  token: string;
+}
+
+interface ValidateResponse {
+  valid: boolean;
+}
+
 export const GetToken = coda.makeFormula({
   name: 'GetToken',
-  description: 'Gets an access token using the provided credentials',
+  description: 'Gets an authentication token.',
   parameters: [
     coda.makeParameter({
       type: coda.ParameterType.String,
-      name: 'clientId',
-      description: 'Your ArcGIS client ID',
+      name: 'username',
+      description: 'ArcGIS username.',
+      required: true,
     }),
     coda.makeParameter({
       type: coda.ParameterType.String,
-      name: 'clientSecret',
-      description: 'Your ArcGIS client secret',
+      name: 'password',
+      description: 'ArcGIS password.',
+      required: true,
     }),
   ],
   resultType: coda.ValueType.String,
-  execute: async function (
-    [clientId, clientSecret]: [string, string],
-    context: coda.ExecutionContext
-  ) {
-    const response = await context.fetcher.fetch({
-      method: 'POST',
-      url: 'https://www.arcgis.com/sharing/rest/oauth2/token',
-      form: {
-        client_id: clientId,
-        client_secret: clientSecret,
-        grant_type: 'client_credentials',
-        f: 'json',
-      },
-    });
-    
-    if (response.body.error) {
-      throw new coda.UserVisibleError(
-        `Authentication failed: ${response.body.error.message}`
-      );
-    }
+  execute: async ([username, password], context) => {
+    try {
+      const response = await context.fetcher.fetch({
+        method: 'POST',
+        url: 'https://arcgis.com/sharing/rest/generateToken',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: `username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}&referer=${encodeURIComponent('https://arcgis.com')}&expiration=60&f=json`,
+      });
 
-    return response.body.access_token;
+      const data = response.body as TokenResponse;
+      return data.token;
+    } catch (error) {
+      throw new coda.UserVisibleError('Failed to get authentication token.');
+    }
   },
 });
 
-// Define the RefreshToken formula
 export const RefreshToken = coda.makeFormula({
   name: 'RefreshToken',
-  description: 'Refreshes an access token using a refresh token',
-  parameters: [
-    coda.makeParameter({
-      type: coda.ParameterType.String,
-      name: 'refreshToken',
-      description: 'Your ArcGIS refresh token',
-    }),
-  ],
-  resultType: coda.ValueType.String,
-  execute: async function (
-    [refreshToken]: [string],
-    context: coda.ExecutionContext
-  ) {
-    const response = await context.fetcher.fetch({
-      method: 'POST',
-      url: 'https://www.arcgis.com/sharing/rest/oauth2/token',
-      form: {
-        refresh_token: refreshToken,
-        grant_type: 'refresh_token',
-        f: 'json',
-      },
-    });
-
-    if (response.body.error) {
-      throw new coda.UserVisibleError(
-        `Token refresh failed: ${response.body.error.message}`
-      );
-    }
-    
-    return response.body.access_token;
-  },
-});
-
-// Define the ValidateToken formula
-export const ValidateToken = coda.makeFormula({
-  name: 'ValidateToken',
-  description: 'Validates an access token',
+  description: 'Refreshes an authentication token.',
   parameters: [
     coda.makeParameter({
       type: coda.ParameterType.String,
       name: 'token',
-      description: 'The access token to validate',
+      description: 'Current token to refresh.',
+      required: true,
+    }),
+  ],
+  resultType: coda.ValueType.String,
+  execute: async ([token], context) => {
+    try {
+      const response = await context.fetcher.fetch({
+        method: 'POST',
+        url: 'https://arcgis.com/sharing/rest/generateToken',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: `token=${encodeURIComponent(token)}&referer=${encodeURIComponent('https://arcgis.com')}&expiration=60&f=json`,
+      });
+
+      const data = response.body as TokenResponse;
+      return data.token;
+    } catch (error) {
+      throw new coda.UserVisibleError('Failed to refresh authentication token.');
+    }
+  },
+});
+
+export const ValidateToken = coda.makeFormula({
+  name: 'ValidateToken',
+  description: 'Validates an authentication token.',
+  parameters: [
+    coda.makeParameter({
+      type: coda.ParameterType.String,
+      name: 'token',
+      description: 'Token to validate.',
+      required: true,
     }),
   ],
   resultType: coda.ValueType.Boolean,
-  execute: async function ([token]: [string], context: coda.ExecutionContext) {
+  execute: async ([token], context) => {
     try {
       const response = await context.fetcher.fetch({
-        method: 'GET',
-        url: coda.withQueryParams(
-          'https://www.arcgis.com/sharing/rest/portals/self',
-          {
-            f: 'json',
-            token: token,
-          }
-        ),
+        method: 'POST',
+        url: 'https://arcgis.com/sharing/rest/validateToken',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: `token=${encodeURIComponent(token)}&f=json`,
       });
-      return !response.body.error;
+
+      const data = response.body as ValidateResponse;
+      return data.valid;
     } catch (error) {
       return false;
     }
   },
 });
-
-// ------------------------------------------------------------------------------------------------
-// Deprecated - Do not remove from this file
-// ------------------------------------------------------------------------------------------------
-
-// import * as coda from '@codahq/packs-sdk';
-// import { handleArcGISError } from '../helpers';
-
-// interface TokenResponse {
-//   access_token: string;
-//   expires_in: number;
-//   token_type: string;
-// }
-
-// export const GetToken = coda.makeFormula({
-//   name: 'GetToken',
-//   description: 'Retrieves the current ArcGIS API token',
-//   parameters: [],
-//   resultType: coda.ValueType.String,
-//   execute: async function (
-//     _args: [],
-//     context: coda.ExecutionContext
-//   ): Promise<string> {
-//     const connection = context.syncContext?.connection;
-//     if (!connection || !connection.apiToken) {
-//       throw new coda.UserVisibleError('Not authenticated');
-//     }
-//     return connection.apiToken;
-//   },
-// });
-
-// export const Authenticate = coda.makeFormula({
-//   name: 'Authenticate',
-//   description: 'Authenticates with ArcGIS and retrieves an API token.',
-//   parameters: [
-//     coda.makeParameter({
-//       type: coda.ParameterType.String,
-//       name: 'Client ID',
-//       description: 'Your ArcGIS client ID.',
-//       required: true,
-//     }),
-//     coda.makeParameter({
-//       type: coda.ParameterType.String,
-//       name: 'Client Secret',
-//       description: 'Your ArcGIS client secret.',
-//       required: true,
-//     }),
-//   ],
-//   resultType: coda.ValueType.String,
-//   execute: async function (
-//     [clientId, clientSecret]: [string, string],
-//     context: coda.ExecutionContext
-//   ): Promise<string> {
-//     try {
-//       const url = 'https://arcgis.com/sharing/rest/oauth2/token/';
-//       const params = new URLSearchParams({
-//         client_id: clientId,
-//         client_secret: clientSecret,
-//         grant_type: 'client_credentials',
-//         expiration: '3600',
-//       });
-//       const response = await context.fetcher.fetch({
-//         method: 'POST',
-//         url,
-//         body: params,
-//       });
-//       const data = response.body as TokenResponse;
-//       if (!data.access_token) {
-//         throw new coda.UserVisibleError('Authentication failed.');
-//       }
-//       return data.access_token;
-//     } catch (error) {
-//       return handleArcGISError(error);
-//     }
-//   },
-// }); 

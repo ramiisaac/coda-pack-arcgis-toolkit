@@ -1,78 +1,98 @@
 {
-    "editor.tabCompletion": "on",
-    "files.exclude": {
-        "**/.git": true,
-        "**/.svn": true,
-        "**/.hg": true,
-        "**/CVS": true,
-        "**/.DS_Store": true,
-        "**/Thumbs.db": true,
-        "**/.retool_types/**": true,
-        ".cache": true,
-        "renovate.json": true,
-        "dist/": true,
-        "node_modules/": true,
-        "coda_sdk_docs/": true
-    },
-    "files.autoSave": "afterDelay",
-    "files.autoSaveDelay": 1000,
-    "editor.codeActionsOnSave": {
-        "source.fixAll.eslint": "always",
-        "source.organizeImports": "always"
-    },
-    "editor.formatOnSave": true,
-    "breadcrumbs.enabled": true,
-    "editor.quickSuggestions": {
-        "other": true,
-        "comments": true,
-        "strings": true
-    },
-    "editor.defaultFormatter": "dbaeumer.vscode-eslint",
-    "editor.formatOnPaste": true,
-    "editor.formatOnType": true,
-    "editor.formatOnSaveMode": "file",
-    "files.associations": {
-        "*.ts": "typescript",
-        "*.json": "jsonc"
-    },
-    "typescript.tsdk": "node_modules/typescript/lib",
-    "typescript.enablePromptUseWorkspaceTsdk": true,
-    "typescript.preferences.importModuleSpecifier": "relative",
-    "eslint.validate": ["javascript", "typescript", "json"],
-    "typescript.suggest.autoImports": true,
-    "typescript.suggest.paths": true,
-    "search.exclude": {
-        "**/node_modules": true,
-        "**/dist": true,
-        "**/coda_sdk_docs": true,
-        "**/.git": true
-    },
-    "[typescript]": {
-        "editor.defaultFormatter": "rvest.vs-code-prettier-eslint",
-        "editor.codeActionsOnSave": {
-            "source.fixAll.eslint": "always",
-            "source.organizeImports": "always"
-        }
-    },
-    "[json]": {
-        "editor.defaultFormatter": "rvest.vs-code-prettier-eslint"
-    },
-    "[markdown]": {
-        "editor.defaultFormatter": "DavidAnson.vscode-markdownlint"
-    },
-    "eslint.workingDirectories": [
-        {
-            "mode": "auto"
-        }
-    ],
-    "eslint.options": {
-        "configFile": "../eslint.config.js"
-    },
-    "hide-files.files": [],
-    "typescript.tsserver.watchOptions": {
-        "watchDirectory": "useFsEvents",
-        "watchFile": "useFsEvents",
-        "excludeDirectories": ["**/node_modules"]
-    },
-    "javascript.validate.enable": false
+  "files.exclude": {
+    "**/.git": true,
+    "**/.svn": true,
+    "**/.hg": true,
+    "**/CVS": true,
+    "**/.DS_Store": true,
+    "**/Thumbs.db": true,
+    "**/.retool_types/**": true,
+    "**/*tsconfig.json": true,
+    ".cache": true,
+    "retool.config.json": true,
+    "renovate.json": true,
+    "yarn.lock": true,
+    "README.MD": true,
+    "SOURCES.MD": true,
+    ".prettierrc": true,
+    ".gitignore": true,
+    ".cursorignore": true,
+    ".babelrc": true
+  },
+
+  "editor.tabCompletion": "on",
+  "eslint.enable": true,
+  "eslint.lintTask.enable": true,
+  "eslint.options": {
+    "overrideConfigFile": "eslint.config.js"
+  },
+  "eslint.validate": [
+    "javascript",
+    "typescript",
+    "javascriptreact",
+    "typescriptreact"
+  ],
+  "eslint.run": "onType",
+  "eslint.format.enable": true,
+
+  "files.autoSave": "afterDelay",
+  "files.autoSaveDelay": 0,
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "always",
+    "source.organizeImports": "explicit",
+    "source.addMissingImports.ts": "always",
+    "source.fixAll": "always",
+    "source.fixAll.markdownlint": "always"
+  },
+  "editor.formatOnSave": true,
+  "breadcrumbs.enabled": true,
+  "editor.quickSuggestions": {
+    "other": true,
+    "comments": true,
+    "strings": true
+  },
+  "hide-files.files": [
+    "yarn.lock",
+    "README.MD",
+    "SOURCES.MD",
+    ".prettierrc",
+    ".gitignore",
+    ".cursorignore",
+    ".babelrc"
+  ],
+  "editor.defaultFormatter": "dbaeumer.vscode-eslint",
+  "editor.formatOnPaste": false,
+  "editor.formatOnType": false,
+  "editor.formatOnSaveMode": "file",
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true,
+  "files.associations": {
+    "*.ts": "typescript",
+    "*.json": "jsonc",
+    "eslint.config.js": "javascript",
+    ".prettierrc": "json",
+    ".markdownlint.json": "json"
+  },
+  "prettier.requireConfig": true,
+  "prettier.useEditorConfig": true,
+  "markdownlint.config": {
+    "default": true
+  },
+  "typescript.validate.enable": true,
+  "prettier.enable": false,
+
+
+  "workbench.colorCustomizations": {
+    "errorForeground": "#ff0000",
+    "warningForeground": "#ffa500",
+    "infoForeground": "#0000ff",
+    "editor.fontSize": 12,
+    "editor.lineHeight": 1.2,
+    "problems.fontSize": 12,
+    "problems.lineHeight": 1.2,
+    "problems.wordWrap": true,
+    "problems.fontFamily": "JetBrains Mono",
+    "problems.fontWeight": "normal",
+    "problems.fontStyle": "normal"
+  }
 }

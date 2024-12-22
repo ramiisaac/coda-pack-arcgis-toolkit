@@ -1,6 +1,6 @@
 {
   "compilerOptions": {
-    "target": "es2022",
+    "target": "es2020",
     "module": "commonjs",
     "moduleResolution": "node",
     "esModuleInterop": true,
@@ -13,8 +13,11 @@
     "sourceMap": true,
     "resolveJsonModule": true,
     "lib": [
-      "es2022"
-    ]
+      "es2020"
+    ],
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "importHelpers": true
   },
   "include": [
     "src/**/*.ts"

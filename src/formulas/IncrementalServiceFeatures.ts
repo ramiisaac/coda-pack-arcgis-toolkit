@@ -1,5 +1,13 @@
 import * as coda from '@codahq/packs-sdk';
-import { buildQueryParams, handleArcGISError } from '../helpers';
+import { handleArcGISError } from '../helpers/arcgis';
+import { QueryParameters } from '../types/common';
+
+interface Feature {
+  attributes: {
+    OBJECTID: number;
+    [key: string]: unknown;
+  };
+}
 
 export const IncrementalServiceFeatures = coda.makeFormula({
   name: 'IncrementalServiceFeatures',
@@ -45,20 +53,19 @@ export const IncrementalServiceFeatures = coda.makeFormula({
   execute: async function ([serviceName, layerName, timeField, lastSyncTime], context) {
     try {
       const url = `https://arcgis.com/arcgis/rest/services/${serviceName}/${layerName}/FeatureServer/0/query`;
-      const params = {
+      const params: QueryParameters = {
         f: 'json',
         where: `${timeField} >= '${lastSyncTime}'`,
-        outFields: '*',
+        outFields: [timeField],
         returnGeometry: false,
         orderByFields: `${timeField} ASC`,
       };
-      const queryParams = buildQueryParams(params);
       const response = await context.fetcher.fetch({
         method: 'GET',
-        url: coda.withQueryParams(url, queryParams),
+        url: coda.withQueryParams(url, params),
       });
       const features = response.body.features || [];
-      return features.map((feature: any) => ({
+      return features.map((feature: Feature) => ({
         OBJECTID: feature.attributes.OBJECTID,
         ATTRIBUTES: JSON.stringify(feature.attributes),
         UPDATED: feature.attributes[timeField],
@@ -67,4 +74,4 @@ export const IncrementalServiceFeatures = coda.makeFormula({
       handleArcGISError(error);
     }
   },
-}); 
+});

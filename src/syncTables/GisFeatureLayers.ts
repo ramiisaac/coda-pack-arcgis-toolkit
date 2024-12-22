@@ -1,80 +1,99 @@
 import * as coda from '@codahq/packs-sdk';
-import { buildQueryParams, handleArcGISError, normalizeServiceUrl } from '../helpers';
+import { ArcGISHelper } from '../helpers/arcgis';
 import { GisFeatureLayersSchema } from '../schemas/GisFeatureLayersSchema';
+import { ArcGISResponse } from '../types/common';
 
-export const GisFeatureLayers = coda.makeSyncTable({
+interface GisFeatureLayer {
+  id: string;
+  layerId: number;
+  name: string;
+  type: string;
+  geometryType: string;
+  capabilities: string[];
+  supportedQueryFormats: string;
+  supportedOperations: string;
+}
+
+interface ArcGISLayer {
+  id: number;
+  name: string;
+  type: string;
+  geometryType: string;
+  capabilities: string;
+  supportedQueryFormats: string;
+  supportedOperations: string;
+}
+
+function formatLayer(layer: ArcGISLayer, index: number): GisFeatureLayer {
+  return {
+    id: `${layer.id}`,
+    layerId: layer.id,
+    name: layer.name,
+    type: layer.type,
+    geometryType: layer.geometryType,
+    capabilities: layer.capabilities.split(', '),
+    supportedQueryFormats: layer.supportedQueryFormats,
+    supportedOperations: layer.supportedOperations,
+  };
+}
+
+async function syncGisFeatureLayers(
+  params: [string],
+  context: coda.SyncExecutionContext,
+): Promise<coda.SyncFormulaResult<string, string, typeof GisFeatureLayersSchema>> {
+  const [serviceUrl] = params;
+  const normalizedUrl = ArcGISHelper.validateUrl(serviceUrl);
+
+  try {
+    const response = await context.fetcher.fetch({
+      method: 'GET',
+      url: `${normalizedUrl}?f=json`,
+    });
+
+    const data = response.body as ArcGISResponse;
+    if (!data.layers || !Array.isArray(data.layers)) {
+      throw new coda.UserVisibleError('No layers found in this service.');
+    }
+
+    const result = data.layers.map((layer, index) => formatLayer(layer as ArcGISLayer, index));
+
+    return {
+      result,
+    };
+  } catch (error) {
+    if (error instanceof coda.UserVisibleError) {
+      throw error;
+    }
+    throw new coda.UserVisibleError('Failed to fetch feature layers.');
+  }
+}
+
+export const GisFeatureLayers: coda.SyncTableOptions<
+  string,
+  string,
+  coda.ParamDefs,
+  typeof GisFeatureLayersSchema,
+  coda.SyncExecutionContext
+> = {
   name: 'GisFeatureLayers',
-  description: 'Lists all feature layers in the specified ArcGIS service.',
-  identityName: 'GisFeatureLayers',
-  schema: coda.makeObjectSchema(GisFeatureLayersSchema),
+  description: 'Lists all feature layers in the specified service.',
+  identityName: 'id',
+  schema: GisFeatureLayersSchema,
   formula: {
     name: 'SyncGisFeatureLayers',
-    description: 'Syncs the GIS feature layers.',
+    description: 'Syncs all feature layers from the specified service.',
     parameters: [
       coda.makeParameter({
         type: coda.ParameterType.String,
         name: 'serviceUrl',
-        description: 'URL of the ArcGIS service.',
+        description: 'URL of the feature service.',
         required: true,
       }),
     ],
-    execute: async function ([serviceUrl], context) {
-      try {
-        const normalizedUrl = normalizeServiceUrl(serviceUrl);
-        const params = {
-          f: 'json',
-        };
-        const queryParams = buildQueryParams(params);
-        const response = await context.fetcher.fetch({
-          method: 'GET',
-          url: coda.withQueryParams(normalizedUrl, queryParams),
-        });
-
-        const layers = response.body.layers || [];
-        return layers.map((layer: any) => ({
-          id: `${layer.id}`,
-          name: layer.name,
-          type: layer.type,
-          parentLayerId: layer.parentLayerId,
-          defaultVisibility: layer.defaultVisibility,
-          minScale: layer.minScale,
-          maxScale: layer.maxScale,
-          geometryType: layer.geometryType,
-          objectIdField: layer.objectIdField,
-          globalIdField: layer.globalIdField,
-          displayField: layer.displayField,
-          description: layer.description || '',
-          copyrightText: layer.copyrightText || '',
-          defaultSymbol: JSON.stringify(layer.defaultSymbol || {}),
-          drawingInfo: JSON.stringify(layer.drawingInfo || {}),
-          relationships: JSON.stringify(layer.relationships || []),
-          capabilities: layer.capabilities || '',
-          maxRecordCount: layer.maxRecordCount || 0,
-          canModifyLayer: layer.canModifyLayer || false,
-          supportsStatistics: layer.supportsStatistics || false,
-          supportsAdvancedQueries: layer.supportsAdvancedQueries || false,
-          hasAttachments: layer.hasAttachments || false,
-          htmlPopupType: layer.htmlPopupType || '',
-          hasM: layer.hasM || false,
-          hasZ: layer.hasZ || false,
-          allowGeometryUpdates: layer.allowGeometryUpdates || false,
-          hasStaticData: layer.hasStaticData || false,
-          timeInfo: JSON.stringify(layer.timeInfo || {}),
-          extent: JSON.stringify(layer.extent || {}),
-          spatialReference: JSON.stringify(layer.spatialReference || {}),
-          definitionExpression: layer.definitionExpression || '',
-          typeIdField: layer.typeIdField || '',
-          fields: JSON.stringify(layer.fields || []),
-          indexes: JSON.stringify(layer.indexes || []),
-          types: JSON.stringify(layer.types || []),
-          templates: JSON.stringify(layer.templates || []),
-          supportedQueryFormats: layer.supportedQueryFormats || '',
-          hasLabels: layer.hasLabels || false,
-          canScaleSymbols: layer.canScaleSymbols || false,
-        }));
-      } catch (error) {
-        handleArcGISError(error);
-      }
+    execute: async (params, context) => {
+      const serviceUrl = params[0] as string;
+      return syncGisFeatureLayers([serviceUrl], context);
     },
   },
-}); 
+  connectionRequirement: coda.ConnectionRequirement.Optional,
+};

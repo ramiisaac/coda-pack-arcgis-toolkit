@@ -1,116 +1,197 @@
 import * as coda from '@codahq/packs-sdk';
-import { buildQueryParams, handleArcGISError, normalizeServiceUrl } from '../helpers';
+import { ArcGISHelper } from '../helpers/arcgis';
 import { GisRestServicesDirectorySchema } from '../schemas/GisRestServicesDirectorySchema';
+import { ArcGISResponse } from '../types/common';
 
-interface ServiceResponse {
+interface ArcGISServiceDirectory {
+  currentVersion?: number;
+  fullVersion?: string;
+  name?: string;
+  description?: string;
   services?: Array<{
     name: string;
     type: string;
-    description?: string;
-    copyrightText?: string;
-    capabilities?: string;
-    maxRecordCount?: number;
-    supportedQueryFormats?: string;
-    hasVersionedData?: boolean;
-    supportsDisconnectedEditing?: boolean;
-    hasStaticData?: boolean;
-    geometryType?: string;
-    minScale?: number;
-    maxScale?: number;
-    extent?: unknown;
-    spatialReference?: unknown;
-    drawingInfo?: unknown;
-    hasAttachments?: boolean;
-    htmlPopupType?: string;
-    displayField?: string;
-    typeIdField?: string;
-    relationships?: unknown[];
-    canModifyLayer?: boolean;
-    canScaleSymbols?: boolean;
-    hasLabels?: boolean;
-    timeInfo?: unknown;
-    dateFieldsTimeReference?: unknown;
-    defaultVisibility?: boolean;
-    isDataVersioned?: boolean;
-    supportsRollbackOnFailureParameter?: boolean;
-    globalIdField?: string;
-    objectIdField?: string;
+    url: string;
   }>;
+  folders?: string[];
+  capabilities?: string[];
+  supportedQueryFormats?: string;
+  maxRecordCount?: number;
+  maxImageWidth?: number;
+  maxImageHeight?: number;
+  maxDownloadSize?: number;
+  maxExportTilesCount?: number;
+  maxUserConcurrency?: number;
+  authenticationMode?: string;
+  sslRequired?: boolean;
+  corsEnabled?: boolean;
+  cacheControlEnabled?: boolean;
+  compressionEnabled?: boolean;
+  status?: string;
+  provider?: string;
+  contactInformation?: {
+    name?: string;
+    organization?: string;
+    position?: string;
+    phone?: string;
+    email?: string;
+    address?: string;
+  };
 }
 
-export const GisRestServicesDirectory = coda.makeSyncTable({
+interface GisRestServicesDirectoryModel {
+  id: string;
+  name: string;
+  type: string;
+  url: string;
+  description: string;
+  version: string;
+  serviceCount: number;
+  featureServiceCount: number;
+  mapServiceCount: number;
+  imageServiceCount: number;
+  geometryServiceCount: number;
+  geoprocessingServiceCount: number;
+  networkServiceCount: number;
+  geocodingServiceCount: number;
+  streamServiceCount: number;
+  vectorTileServiceCount: number;
+  sceneServiceCount: number;
+}
+
+function formatDirectory(data: ArcGISServiceDirectory, baseUrl: string): GisRestServicesDirectoryModel {
+  const now = new Date().toISOString();
+  const services = data.services || [];
+  const serviceCounts = services.reduce(
+    (acc, service) => {
+      acc.serviceCount++;
+      switch (service.type) {
+        case 'FeatureServer':
+          acc.featureServiceCount++;
+          break;
+        case 'MapServer':
+          acc.mapServiceCount++;
+          break;
+        case 'ImageServer':
+          acc.imageServiceCount++;
+          break;
+        case 'GeometryServer':
+          acc.geometryServiceCount++;
+          break;
+        case 'GeoprocessingServer':
+          acc.geoprocessingServiceCount++;
+          break;
+        case 'NetworkServer':
+          acc.networkServiceCount++;
+          break;
+        case 'GeocodingServer':
+          acc.geocodingServiceCount++;
+          break;
+        case 'StreamServer':
+          acc.streamServiceCount++;
+          break;
+        case 'VectorTileServer':
+          acc.vectorTileServiceCount++;
+          break;
+        case 'SceneServer':
+          acc.sceneServiceCount++;
+          break;
+      }
+      return acc;
+    },
+    {
+      serviceCount: 0,
+      featureServiceCount: 0,
+      mapServiceCount: 0,
+      imageServiceCount: 0,
+      geometryServiceCount: 0,
+      geoprocessingServiceCount: 0,
+      networkServiceCount: 0,
+      geocodingServiceCount: 0,
+      streamServiceCount: 0,
+      vectorTileServiceCount: 0,
+      sceneServiceCount: 0,
+    },
+  );
+
+  return {
+    id: baseUrl,
+    name: data.name || 'ArcGIS Services Directory',
+    type: 'ArcGIS Services Directory',
+    url: baseUrl,
+    description: data.description || '',
+    version: data.currentVersion?.toString() || data.fullVersion || 'Unknown',
+    serviceCount: serviceCounts.serviceCount,
+    featureServiceCount: serviceCounts.featureServiceCount,
+    mapServiceCount: serviceCounts.mapServiceCount,
+    imageServiceCount: serviceCounts.imageServiceCount,
+    geometryServiceCount: serviceCounts.geometryServiceCount,
+    geoprocessingServiceCount: serviceCounts.geoprocessingServiceCount,
+    networkServiceCount: serviceCounts.networkServiceCount,
+    geocodingServiceCount: serviceCounts.geocodingServiceCount,
+    streamServiceCount: serviceCounts.streamServiceCount,
+    vectorTileServiceCount: serviceCounts.vectorTileServiceCount,
+    sceneServiceCount: serviceCounts.sceneServiceCount,
+  };
+}
+
+async function syncGisRestServicesDirectory(
+  params: [string],
+  context: coda.SyncExecutionContext,
+): Promise<coda.SyncFormulaResult<string, string, typeof GisRestServicesDirectorySchema>> {
+  const [baseUrl] = params;
+  const normalizedUrl = ArcGISHelper.validateUrl(baseUrl);
+
+  try {
+    const response = await context.fetcher.fetch({
+      method: 'GET',
+      url: `${normalizedUrl}?f=json`,
+    });
+
+    const data = response.body as ArcGISResponse;
+    if (!data) {
+      throw new coda.UserVisibleError('Invalid response from ArcGIS server.');
+    }
+
+    const result = [formatDirectory(data as ArcGISServiceDirectory, normalizedUrl)];
+
+    return {
+      result,
+    };
+  } catch (error) {
+    if (error instanceof coda.UserVisibleError) {
+      throw error;
+    }
+    throw new coda.UserVisibleError('Failed to fetch services directory.');
+  }
+}
+
+export const GisRestServicesDirectory: coda.SyncTableOptions<
+  string,
+  string,
+  coda.ParamDefs,
+  typeof GisRestServicesDirectorySchema,
+  coda.SyncExecutionContext
+> = {
   name: 'GisRestServicesDirectory',
-  description: 'Lists all available services in the ArcGIS REST services directory.',
-  identityName: 'GisRestServicesDirectory',
+  description: 'Lists information about an ArcGIS REST services directory.',
+  identityName: 'id',
   schema: GisRestServicesDirectorySchema,
   formula: {
     name: 'SyncGisRestServicesDirectory',
-    description: 'Syncs the GIS REST services directory.',
+    description: 'Syncs information about an ArcGIS REST services directory.',
     parameters: [
       coda.makeParameter({
         type: coda.ParameterType.String,
         name: 'baseUrl',
-        description: 'Base URL of the GIS REST services directory.',
+        description: 'Base URL of the ArcGIS REST services directory.',
         required: true,
       }),
     ],
-    execute: async function (
-      [baseUrl],
-      context,
-    ) {
-      try {
-        const normalizedUrl = normalizeServiceUrl(baseUrl);
-        const params = {
-          f: 'json',
-        };
-        const queryParams = buildQueryParams(params);
-        const response = await context.fetcher.fetch({
-          method: 'GET',
-          url: coda.withQueryParams(normalizedUrl, queryParams),
-        });
-
-        const services = (response.body as ServiceResponse).services || [];
-        return {
-          result: services.map((service) => ({
-            id: service.name,
-            name: service.name,
-            type: service.type,
-            url: `${normalizedUrl}/${service.name}/${service.type}`,
-            parentUrl: normalizedUrl,
-            description: service.description || '',
-            copyrightText: service.copyrightText || '',
-            capabilities: service.capabilities || '',
-            maxRecordCount: service.maxRecordCount || 0,
-            supportedQueryFormats: service.supportedQueryFormats || '',
-            hasVersionedData: service.hasVersionedData || false,
-            supportsDisconnectedEditing: service.supportsDisconnectedEditing || false,
-            hasStaticData: service.hasStaticData || false,
-            geometryType: service.geometryType || '',
-            minScale: service.minScale || 0,
-            maxScale: service.maxScale || 0,
-            extent: JSON.stringify(service.extent || {}),
-            spatialReference: JSON.stringify(service.spatialReference || {}),
-            drawingInfo: JSON.stringify(service.drawingInfo || {}),
-            hasAttachments: service.hasAttachments || false,
-            htmlPopupType: service.htmlPopupType || '',
-            displayField: service.displayField || '',
-            typeIdField: service.typeIdField || '',
-            relationships: JSON.stringify(service.relationships || []),
-            canModifyLayer: service.canModifyLayer || false,
-            canScaleSymbols: service.canScaleSymbols || false,
-            hasLabels: service.hasLabels || false,
-            timeInfo: JSON.stringify(service.timeInfo || {}),
-            dateFieldsTimeReference: JSON.stringify(service.dateFieldsTimeReference || {}),
-            defaultVisibility: service.defaultVisibility ?? true,
-            isDataVersioned: service.isDataVersioned || false,
-            supportsRollbackOnFailureParameter: service.supportsRollbackOnFailureParameter || false,
-            globalIdField: service.globalIdField || '',
-            objectIdField: service.objectIdField || '',
-          }))
-        };
-      } catch (error) {
-        handleArcGISError(error);
-      }
+    execute: async (params: coda.ParamValues<coda.ParamDefs>, context: coda.SyncExecutionContext) => {
+      const baseUrl = params[0] as string;
+      return syncGisRestServicesDirectory([baseUrl], context);
     },
   },
-});
+  connectionRequirement: coda.ConnectionRequirement.Optional,
+};

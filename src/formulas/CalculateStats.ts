@@ -1,5 +1,6 @@
 import * as coda from '@codahq/packs-sdk';
-import { buildQueryParams, handleArcGISError } from '../helpers';
+import { handleArcGISError } from '../helpers/arcgis';
+import { QueryParameters } from '../types/common';
 
 interface StatisticsResponse {
   statistics?: Array<{
@@ -75,53 +76,45 @@ export const CalculateStats = coda.makeFormula({
             AVERAGE: { type: coda.ValueType.Number },
             MINIMUM: { type: coda.ValueType.Number },
             MAXIMUM: { type: coda.ValueType.Number },
-            TOTAL: { type: coda.ValueType.Number }
-          }
-        })
-      }
+            TOTAL: { type: coda.ValueType.Number },
+          },
+        }),
+      },
     },
   }),
-  execute: async function (
-    [tableName, fieldToCalculate, whereClause, groupByField]: [string, string, string | undefined, string | undefined],
-    context: coda.ExecutionContext,
-  ): Promise<StatisticsResult> {
+  execute: async function ([tableName, fieldToCalculate, whereClause, groupByField], context) {
     try {
       const url = `https://arcgis.com/arcgis/rest/services/${tableName}/FeatureServer/0/query`;
-      const params: Record<string, unknown> = {
+      const queryParams: QueryParameters = {
         f: 'json',
         where: whereClause || '1=1',
-        outFields: fieldToCalculate,
+        outFields: [fieldToCalculate],
         returnGeometry: false,
         statistics: `AVG(${fieldToCalculate}) avg, MIN(${fieldToCalculate}) min, MAX(${fieldToCalculate}) max, SUM(${fieldToCalculate}) total`,
+        groupByFieldsForStatistics: groupByField,
+        orderByFields: groupByField,
       };
 
-      if (groupByField) {
-        params.groupByFieldsForStatistics = groupByField;
-      }
-
-      const queryParams = buildQueryParams(params);
       const response = await context.fetcher.fetch({
         method: 'GET',
         url: coda.withQueryParams(url, queryParams),
       });
 
-      const responseBody = response.body as StatisticsResponse;
-      const stats = responseBody.statistics?.[0] ?? null;
-      const groupStats = responseBody.features || [];
+      const data = response.body as StatisticsResponse;
+      handleArcGISError(data);
 
-      if (!stats && !groupStats.length) {
-        throw new coda.UserVisibleError('No statistics returned from the query.');
+      const result: any = {};
+      const groupStats = data.features || [];
+
+      if (data.statistics && data.statistics.length > 0) {
+        result.AVERAGE = data.statistics[0].avg;
+        result.MINIMUM = data.statistics[0].min;
+        result.MAXIMUM = data.statistics[0].max;
+        result.TOTAL = data.statistics[0].total;
       }
 
-      const result: StatisticsResult = {
-        AVERAGE: stats?.avg ?? 0,
-        MINIMUM: stats?.min ?? 0,
-        MAXIMUM: stats?.max ?? 0,
-        TOTAL: stats?.total ?? 0,
-      };
-
       if (groupByField && groupStats.length > 0) {
-        result.GROUP_STATS = groupStats.map((group) => ({
+        result.GROUP_STATS = groupStats.map(group => ({
           GROUP: String(group.attributes[groupByField] ?? ''),
           AVERAGE: group.attributes.avg ?? 0,
           MINIMUM: group.attributes.min ?? 0,
@@ -135,4 +128,4 @@ export const CalculateStats = coda.makeFormula({
       handleArcGISError(error);
     }
   },
-}); 
+});

@@ -1,5 +1,7 @@
 import * as coda from '@codahq/packs-sdk';
-import { buildQueryParams, handleArcGISError } from '../helpers';
+import { handleArcGISError } from '../helpers/arcgis';
+import { makeFormula } from '../helpers/formula';
+import { QueryParameters } from '../types/common';
 
 interface FieldValue {
   VALUE: string;
@@ -14,81 +16,46 @@ interface FeatureResponse {
   }>;
 }
 
-export const GetFieldValues = coda.makeFormula({
+export const GetFieldValues = makeFormula({
   name: 'GetFieldValues',
-  description: 'Gets unique values from a field in a table.',
+  description: 'Retrieves all unique values for a specified field.',
   parameters: [
     coda.makeParameter({
       type: coda.ParameterType.String,
-      name: 'Table Name',
-      description: 'Name of the table to query.',
+      name: 'FieldName',
+      description: 'The name of the field to retrieve values for.',
       required: true,
-    }),
-    coda.makeParameter({
-      type: coda.ParameterType.String,
-      name: 'Field Name',
-      description: 'The field to get unique values from.',
-      required: true,
-    }),
-    coda.makeParameter({
-      type: coda.ParameterType.String,
-      name: 'Where Clause',
-      description: 'Optional SQL WHERE clause to filter records.',
-      required: false,
     }),
   ],
   resultType: coda.ValueType.Object,
-  schema: coda.makeSchema({
-    type: coda.ValueType.Array,
-    items: coda.makeObjectSchema({
-      properties: {
-        VALUE: { type: coda.ValueType.String },
-        COUNT: { type: coda.ValueType.Number },
-      },
-      displayProperty: 'VALUE',
-    }),
+  items: coda.makeObjectSchema({
+    properties: {
+      VALUE: { type: coda.ValueType.String },
+      COUNT: { type: coda.ValueType.Number },
+    },
   }),
-  execute: async function (
-    [tableName, fieldName, whereClause]: [string, string, string | undefined],
-    context: coda.ExecutionContext,
-  ): Promise<FieldValue[]> {
+  execute: async function ([fieldName], context): Promise<FieldValue[] | undefined> {
     try {
       const url = `https://arcgis.com/arcgis/rest/services/${tableName}/FeatureServer/0/query`;
-      const params: Record<string, unknown> = {
+      const params: QueryParameters = {
         f: 'json',
-        where: whereClause || '1=1',
-        outFields: fieldName,
         returnGeometry: false,
-        returnDistinctValues: true,
-        orderByFields: fieldName,
+        outFields: [fieldName],
+        orderByFields: [fieldName],
+        distinct: true,
       };
-      const queryParams = buildQueryParams(params);
+
       const response = await context.fetcher.fetch({
         method: 'GET',
-        url: coda.withQueryParams(url, queryParams),
+        url: coda.withQueryParams(url, params),
       });
 
       const responseBody = response.body as FeatureResponse;
       const features = responseBody.features || [];
-
-      if (!features.length) {
-        throw new coda.UserVisibleError('No values found for the specified field.');
-      }
-
-      // Count occurrences of each unique value
-      const valueCounts = new Map<string, number>();
-      features.forEach((feature) => {
-        const value = String(feature.attributes[fieldName] ?? '');
-        valueCounts.set(value, (valueCounts.get(value) || 0) + 1);
-      });
-
-      // Convert to array of objects
-      return Array.from(valueCounts.entries()).map(([value, count]) => ({
-        VALUE: value,
-        COUNT: count,
-      }));
+      const values = features.map(feature => feature.attributes[fieldName]);
+      return values.map(value => ({ VALUE: String(value), COUNT: 1 }));
     } catch (error) {
       handleArcGISError(error);
     }
   },
-}); 
+});

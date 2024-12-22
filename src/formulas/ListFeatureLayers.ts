@@ -1,5 +1,5 @@
 import * as coda from '@codahq/packs-sdk';
-import { handleArcGISError } from '../helpers';
+import { handleArcGISError } from '../helpers/arcgis';
 
 interface FeatureLayer {
   LAYER_ID: number;
@@ -53,10 +53,7 @@ export const ListFeatureLayers = coda.makeFormula({
       displayProperty: 'LAYER_NAME',
     }),
   }),
-  execute: async function (
-    [serviceName]: [string],
-    context: coda.ExecutionContext
-  ): Promise<FeatureLayer[]> {
+  execute: async function ([serviceName]: [string], context: coda.ExecutionContext): Promise<FeatureLayer[]> {
     try {
       const url = `https://arcgis.com/arcgis/rest/services/${serviceName}/FeatureServer?f=json`;
       const response = await context.fetcher.fetch({
@@ -65,7 +62,7 @@ export const ListFeatureLayers = coda.makeFormula({
       });
 
       const data = response.body as ArcGISLayerResponse;
-      
+
       if (data.error) {
         throw new coda.UserVisibleError(`ArcGIS Error: ${data.error.message}`);
       }
@@ -86,4 +83,4 @@ export const ListFeatureLayers = coda.makeFormula({
       return handleArcGISError(error);
     }
   },
-}); 
+});

@@ -1,43 +1,77 @@
 import * as coda from '@codahq/packs-sdk';
 
 export const GisRestServicesDirectorySchema = coda.makeObjectSchema({
+  type: coda.ValueType.Object,
   properties: {
-    id: { type: coda.ValueType.String, fromKey: 'id', required: true },
-    name: { type: coda.ValueType.String, fromKey: 'name', required: true },
-    type: { type: coda.ValueType.String, fromKey: 'type', required: true },
-    url: { type: coda.ValueType.String, fromKey: 'url', required: true },
-    parentUrl: { type: coda.ValueType.String, fromKey: 'parentUrl' },
-    description: { type: coda.ValueType.String, fromKey: 'description' },
-    copyrightText: { type: coda.ValueType.String, fromKey: 'copyrightText' },
-    capabilities: { type: coda.ValueType.String, fromKey: 'capabilities' },
-    maxRecordCount: { type: coda.ValueType.Number, fromKey: 'maxRecordCount' },
-    supportedQueryFormats: { type: coda.ValueType.String, fromKey: 'supportedQueryFormats' },
-    hasVersionedData: { type: coda.ValueType.Boolean, fromKey: 'hasVersionedData' },
-    supportsDisconnectedEditing: { type: coda.ValueType.Boolean, fromKey: 'supportsDisconnectedEditing' },
-    hasStaticData: { type: coda.ValueType.Boolean, fromKey: 'hasStaticData' },
-    geometryType: { type: coda.ValueType.String, fromKey: 'geometryType' },
-    minScale: { type: coda.ValueType.Number, fromKey: 'minScale' },
-    maxScale: { type: coda.ValueType.Number, fromKey: 'maxScale' },
-    extent: { type: coda.ValueType.String, fromKey: 'extent' },
-    spatialReference: { type: coda.ValueType.String, fromKey: 'spatialReference' },
-    drawingInfo: { type: coda.ValueType.String, fromKey: 'drawingInfo' },
-    hasAttachments: { type: coda.ValueType.Boolean, fromKey: 'hasAttachments' },
-    htmlPopupType: { type: coda.ValueType.String, fromKey: 'htmlPopupType' },
-    displayField: { type: coda.ValueType.String, fromKey: 'displayField' },
-    typeIdField: { type: coda.ValueType.String, fromKey: 'typeIdField' },
-    relationships: { type: coda.ValueType.String, fromKey: 'relationships' },
-    canModifyLayer: { type: coda.ValueType.Boolean, fromKey: 'canModifyLayer' },
-    canScaleSymbols: { type: coda.ValueType.Boolean, fromKey: 'canScaleSymbols' },
-    hasLabels: { type: coda.ValueType.Boolean, fromKey: 'hasLabels' },
-    timeInfo: { type: coda.ValueType.String, fromKey: 'timeInfo' },
-    dateFieldsTimeReference: { type: coda.ValueType.String, fromKey: 'dateFieldsTimeReference' },
-    defaultVisibility: { type: coda.ValueType.Boolean, fromKey: 'defaultVisibility' },
-    isDataVersioned: { type: coda.ValueType.Boolean, fromKey: 'isDataVersioned' },
-    supportsRollbackOnFailureParameter: { type: coda.ValueType.Boolean, fromKey: 'supportsRollbackOnFailureParameter' },
-    globalIdField: { type: coda.ValueType.String, fromKey: 'globalIdField' },
-    objectIdField: { type: coda.ValueType.String, fromKey: 'objectIdField' },
+    id: { type: coda.ValueType.String, required: true },
+    name: { type: coda.ValueType.String, required: true },
+    type: { type: coda.ValueType.String, required: true },
+    url: { type: coda.ValueType.String, required: true },
+    description: { type: coda.ValueType.String },
+    status: { type: coda.ValueType.String },
+    lastUpdated: { type: coda.ValueType.String, codaType: coda.ValueHintType.DateTime },
+    totalServices: { type: coda.ValueType.Number },
+    activeServices: { type: coda.ValueType.Number },
+    inactiveServices: { type: coda.ValueType.Number },
+    serviceTypes: {
+      type: coda.ValueType.Array,
+      items: { type: coda.ValueType.String },
+    },
+    categories: {
+      type: coda.ValueType.Array,
+      items: { type: coda.ValueType.String },
+    },
+    tags: {
+      type: coda.ValueType.Array,
+      items: { type: coda.ValueType.String },
+    },
+    metadata: { type: coda.ValueType.String },
+    authentication: {
+      type: coda.ValueType.Object,
+      properties: {
+        type: { type: coda.ValueType.String },
+        required: { type: coda.ValueType.Boolean },
+        methods: {
+          type: coda.ValueType.Array,
+          items: { type: coda.ValueType.String },
+        },
+      },
+    },
+    usage: {
+      type: coda.ValueType.Object,
+      properties: {
+        totalRequests: { type: coda.ValueType.Number },
+        averageResponseTime: { type: coda.ValueType.Number },
+        lastAccessDate: { type: coda.ValueType.String, codaType: coda.ValueHintType.DateTime },
+        activeUsers: { type: coda.ValueType.Number },
+      },
+    },
+    settings: {
+      type: coda.ValueType.Object,
+      properties: {
+        maxRecordCount: { type: coda.ValueType.Number },
+        supportedFormats: {
+          type: coda.ValueType.Array,
+          items: { type: coda.ValueType.String },
+        },
+        defaultFormat: { type: coda.ValueType.String },
+        cacheEnabled: { type: coda.ValueType.Boolean },
+        cacheDuration: { type: coda.ValueType.Number },
+      },
+    },
+    contact: {
+      type: coda.ValueType.Object,
+      properties: {
+        name: { type: coda.ValueType.String },
+        email: { type: coda.ValueType.String },
+        phone: { type: coda.ValueType.String },
+        organization: { type: coda.ValueType.String },
+      },
+    },
   },
   displayProperty: 'name',
   idProperty: 'id',
-  featuredProperties: ['name', 'type', 'url', 'description'],
-}); 
+  featuredProperties: ['name', 'type', 'url', 'status', 'totalServices', 'activeServices'],
+});
+
+export type GisRestServiceDirectoryResult = coda.SchemaType<typeof GisRestServicesDirectorySchema>;

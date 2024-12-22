@@ -69,3 +69,7 @@
 
 - **Socrata:** <https://dev.socrata.com/>
 - **District Conditions Report:** <https://district-conditions-report.kingcounty.gov/>
+
+## Other
+
+- **ArcGIS REST API:** <https://developers.arcgis.com/rest/>

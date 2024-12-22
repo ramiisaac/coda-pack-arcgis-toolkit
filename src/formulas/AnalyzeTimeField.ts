@@ -1,121 +1,110 @@
 import * as coda from '@codahq/packs-sdk';
-import { buildQueryParams, handleArcGISError } from '../helpers';
+import { ArcGISHelper } from '../helpers/arcgis';
+import { CodaErrorHandler } from '../helpers/errorHandler';
+import { makeFormula, makeStringParameter } from '../helpers/formula';
+import { makeNumberSchema, makeObjectSchema, makeStringSchema } from '../helpers/schema';
+import { generateResultType } from '../helpers/schemaHelper';
 
-interface TimeInterval {
-  INTERVAL: string;
-  COUNT: number;
-  PERCENTAGE?: number;
-}
+const TimeAnalysisSchema = makeObjectSchema({
+  min: makeNumberSchema({ description: 'Minimum value' }),
+  max: makeNumberSchema({ description: 'Maximum value' }),
+  average: makeNumberSchema({ description: 'Average value' }),
+  median: makeNumberSchema({ description: 'Median value' }),
+  mode: makeNumberSchema({ description: 'Mode value' }),
+  standardDeviation: makeNumberSchema({ description: 'Standard deviation' }),
+  variance: makeNumberSchema({ description: 'Variance' }),
+  count: makeNumberSchema({ description: 'Total count' }),
+  uniqueCount: makeNumberSchema({ description: 'Number of unique values' }),
+  nullCount: makeNumberSchema({ description: 'Number of null values' }),
+  values: makeStringSchema({ description: 'All values' }),
+});
 
-interface TimeFieldAttributes {
-  [key: string]: string | number;
-  count: number;
-}
-
-interface TimeFieldResponse {
-  features?: Array<{
-    attributes: TimeFieldAttributes;
-  }>;
-}
-
-type IntervalType = 'MONTH' | 'YEAR' | 'QUARTER';
-
-const formatInterval = (value: string | number, interval: IntervalType): string => {
-  const numValue = Number(value);
-  switch (interval) {
-    case 'MONTH':
-      return new Date(2000, numValue - 1).toLocaleString('default', { month: 'long' });
-    case 'QUARTER':
-      return `Q${numValue}`;
-    case 'YEAR':
-      return String(numValue);
-    default:
-      return String(value);
-  }
-};
-
-export const AnalyzeTimeField = coda.makeFormula({
-  name: 'AnalyzeTimeField',
-  description: 'Analyzes time field data by specified interval.',
-  parameters: [
-    coda.makeParameter({
-      type: coda.ParameterType.String,
-      name: 'Table Name',
-      description: 'Name of the table to query.',
-      required: true,
-    }),
-    coda.makeParameter({
-      type: coda.ParameterType.String,
-      name: 'Time Field',
-      description: 'The time field to analyze.',
-      required: true,
-    }),
-    coda.makeParameter({
-      type: coda.ParameterType.String,
-      name: 'Interval',
-      description: 'The interval to group by.',
-      required: true,
-      options: [
-        { name: 'Month', value: 'MONTH' },
-        { name: 'Quarter', value: 'QUARTER' },
-        { name: 'Year', value: 'YEAR' },
-      ],
-    }),
-  ],
-  resultType: coda.ValueType.Object,
-  schema: coda.makeSchema(
-    coda.makeObjectSchema({
-      properties: {
-        INTERVAL: { type: coda.ValueType.String },
-        COUNT: { type: coda.ValueType.Number },
-        PERCENTAGE: { type: coda.ValueType.Number },
-      },
-      displayProperty: 'INTERVAL',
-    })
-  ),
-  execute: async function (
-    [tableName, timeField, interval]: [string, string, IntervalType],
-    context: coda.ExecutionContext,
-  ): Promise<TimeInterval[]> {
-    try {
-      const url = `https://arcgis.com/arcgis/rest/services/${tableName}/FeatureServer/0/query`;
-      const params: Record<string, unknown> = {
-        f: 'json',
-        where: '1=1',
-        outFields: timeField,
-        groupByFieldsForStatistics: `EXTRACT(${interval} FROM ${timeField})`,
-        orderByFields: `EXTRACT(${interval} FROM ${timeField})`,
-        statistics: `COUNT(${timeField}) count`,
-      };
-      const queryParams = buildQueryParams(params);
-      const response = await context.fetcher.fetch({
-        method: 'GET',
-        url: coda.withQueryParams(url, queryParams),
-      });
-
-      const responseBody = response.body as TimeFieldResponse;
-      if (!responseBody.features || responseBody.features.length === 0) {
-        throw new coda.UserVisibleError('No time field data found for analysis.');
+export const AnalyzeTimeField = makeFormula({
+  definition: {
+    name: 'AnalyzeTimeField',
+    description: 'Analyzes a time field in an ArcGIS feature layer.',
+    parameters: [
+      makeStringParameter('url', 'The URL of the ArcGIS feature layer.'),
+      makeStringParameter('field', 'The name of the time field to analyze.'),
+    ],
+    resultType: coda.ValueType.Object,
+    schema: generateResultType(TimeAnalysisSchema),
+    execute: async function (
+      [url, field]: [string | undefined, string | undefined],
+      context: coda.ExecutionContext,
+    ): Promise<coda.ObjectSchemaType<typeof TimeAnalysisSchema> | undefined> {
+      if (!url || !field) {
+        throw new coda.UserVisibleError('URL and field are required.');
       }
+      const normalizedUrl = ArcGISHelper.validateUrl(url);
+      try {
+        const response = await context.fetcher.fetch({
+          method: 'GET',
+          url: `${normalizedUrl}/query?where=1=1&outFields=${field}&f=json`,
+        });
 
-      const totalCount = responseBody.features.reduce(
-        (sum, result) => sum + Number(result.attributes.count || 0),
-        0
-      );
+        const features = response.body?.features;
 
-      return responseBody.features.map((result) => {
-        const count = Number(result.attributes.count || 0);
-        const percentage = totalCount > 0 ? (count / totalCount) * 100 : 0;
-        const intervalValue = formatInterval(result.attributes[timeField] ?? '', interval);
+        if (!features || features.length === 0) {
+          return {
+            min: 0,
+            max: 0,
+            average: 0,
+            median: 0,
+            mode: 0,
+            standardDeviation: 0,
+            variance: 0,
+            count: 0,
+            uniqueCount: 0,
+            nullCount: 0,
+            values: '',
+          };
+        }
+
+        const values = features
+          .map((feature: any) => (feature?.attributes ? feature.attributes[field] : undefined))
+          .filter((value: any) => value != null);
+        const numericValues = values.map((value: any) => Number(value)).filter((value: any) => !isNaN(value));
+        const sortedValues = [...numericValues].sort((a, b) => a - b);
+
+        const min = Math.min(...numericValues);
+        const max = Math.max(...numericValues);
+        const average = numericValues.reduce((a: number, b: number) => a + b, 0) / numericValues.length;
+
+        const mid = Math.floor(sortedValues.length / 2);
+        const median =
+          sortedValues.length % 2 !== 0 ? sortedValues[mid] : (sortedValues[mid - 1] + sortedValues[mid]) / 2;
+
+        const counts: { [key: number]: number } = {};
+        numericValues.forEach((value: any) => {
+          counts[value] = (counts[value] || 0) + 1;
+        });
+        const mode = Object.keys(counts).reduce((a, b) => (counts[a] > counts[b] ? a : b), '');
+
+        const variance =
+          numericValues.reduce((a: number, b: number) => a + Math.pow(b - average, 2), 0) / numericValues.length;
+        const standardDeviation = Math.sqrt(variance);
+
+        const uniqueCount = new Set(numericValues).size;
+        const nullCount = features.length - values.length;
 
         return {
-          INTERVAL: intervalValue,
-          COUNT: count,
-          PERCENTAGE: Number(percentage.toFixed(2)),
+          min,
+          max,
+          average,
+          median,
+          mode: Number(mode),
+          standardDeviation,
+          variance,
+          count: numericValues.length,
+          uniqueCount,
+          nullCount,
+          values: values.join(', '),
         };
-      });
-    } catch (error) {
-      return handleArcGISError(error);
-    }
+      } catch (error) {
+        const errorHandler = new CodaErrorHandler();
+        errorHandler.handle(error);
+      }
+    },
   },
-}); 
+});
