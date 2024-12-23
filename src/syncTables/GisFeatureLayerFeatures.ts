@@ -1,7 +1,7 @@
 import * as coda from '@codahq/packs-sdk';
 import { IFeature } from '@esri/arcgis-rest-request';
 import { ArcGISHelper } from '../helpers/arcgis';
-import { GisFeatureLayerFeaturesSchema } from '../schemas/GisFeatureLayerFeaturesSchema';
+import { GisFeatureLayerFeatures_Schema } from '../schemas/GisFeatureLayerFeatures_Schema';
 import { getGeometryType, isArcGISFeature } from '../types/arcgis';
 
 interface GisFeatureLayerFeature {
@@ -91,13 +91,13 @@ export const GisFeatureLayerFeatures: coda.SyncTableOptions<
   string,
   string,
   coda.ParamDefs,
-  typeof GisFeatureLayerFeaturesSchema,
+  typeof GisFeatureLayerFeatures_Schema,
   coda.SyncExecutionContext
 > = {
   name: 'GisFeatureLayerFeatures',
   description: 'Lists all features in the specified feature layer.',
-  identityName: 'id',
-  schema: GisFeatureLayerFeaturesSchema,
+  identityName: 'featureIdentifier',
+  schema: GisFeatureLayerFeatures_Schema,
   formula: {
     name: 'SyncGisFeatureLayerFeatures',
     description: 'Syncs all features from the specified layer.',
@@ -121,5 +121,4 @@ export const GisFeatureLayerFeatures: coda.SyncTableOptions<
       return syncGisFeatureLayerFeatures([layerUrl, whereClause], context);
     },
   },
-  connectionRequirement: coda.ConnectionRequirement.Optional,
 };

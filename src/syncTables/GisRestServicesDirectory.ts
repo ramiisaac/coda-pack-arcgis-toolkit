@@ -1,6 +1,6 @@
 import * as coda from '@codahq/packs-sdk';
 import { ArcGISHelper } from '../helpers/arcgis';
-import { GisRestServicesDirectorySchema } from '../schemas/GisRestServicesDirectorySchema';
+import { GisRestServicesDirectory_Schema } from '../schemas/GisRestServicesDirectory_Schema';
 import { ArcGISResponse } from '../types/common';
 
 interface ArcGISServiceDirectory {
@@ -138,7 +138,7 @@ function formatDirectory(data: ArcGISServiceDirectory, baseUrl: string): GisRest
 async function syncGisRestServicesDirectory(
   params: [string],
   context: coda.SyncExecutionContext,
-): Promise<coda.SyncFormulaResult<string, string, typeof GisRestServicesDirectorySchema>> {
+): Promise<coda.SyncFormulaResult<string, string, typeof GisRestServicesDirectory_Schema>> {
   const [baseUrl] = params;
   const normalizedUrl = ArcGISHelper.validateUrl(baseUrl);
 
@@ -170,13 +170,13 @@ export const GisRestServicesDirectory: coda.SyncTableOptions<
   string,
   string,
   coda.ParamDefs,
-  typeof GisRestServicesDirectorySchema,
+  typeof GisRestServicesDirectory_Schema,
   coda.SyncExecutionContext
 > = {
   name: 'GisRestServicesDirectory',
   description: 'Lists information about an ArcGIS REST services directory.',
-  identityName: 'id',
-  schema: GisRestServicesDirectorySchema,
+  identityName: 'directoryIdentifier',
+  schema: GisRestServicesDirectory_Schema,
   formula: {
     name: 'SyncGisRestServicesDirectory',
     description: 'Syncs information about an ArcGIS REST services directory.',
@@ -193,5 +193,4 @@ export const GisRestServicesDirectory: coda.SyncTableOptions<
       return syncGisRestServicesDirectory([baseUrl], context);
     },
   },
-  connectionRequirement: coda.ConnectionRequirement.Optional,
 };

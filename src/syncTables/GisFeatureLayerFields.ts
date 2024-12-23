@@ -96,7 +96,7 @@ export const GisFeatureLayerFields: coda.SyncTableOptions<
 > = {
   name: 'GisFeatureLayerFields',
   description: 'Lists all fields in the specified feature layer.',
-  identityName: 'id',
+  identityName: 'fieldIdentifier',
   schema: GisFeatureLayerFieldsSchema,
   formula: {
     name: 'SyncGisFeatureLayerFields',
@@ -114,5 +114,4 @@ export const GisFeatureLayerFields: coda.SyncTableOptions<
       return syncGisFeatureLayerFields([layerUrl], context);
     },
   },
-  connectionRequirement: coda.ConnectionRequirement.Optional,
 };

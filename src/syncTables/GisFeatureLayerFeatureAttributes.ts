@@ -1,7 +1,7 @@
 import * as coda from '@codahq/packs-sdk';
 import { IFeature } from '@esri/arcgis-rest-request';
 import { ArcGISHelper } from '../helpers/arcgis';
-import { GisFeatureLayerFeatureAttributesSchema } from '../schemas/GisFeatureLayerFeatureAttributesSchema';
+import { GisFeatureLayerFeatureAttributes_Schema } from '../schemas/GisFeatureLayerFeatureAttributesSchema';
 
 interface GisFeatureLayerFeatureAttribute {
   id: string;
@@ -110,7 +110,7 @@ function formatFieldAttribute(field: ArcGISField, featureId: number, value: any)
 async function syncGisFeatureLayerFeatureAttributes(
   params: [string, string | undefined],
   context: coda.SyncExecutionContext,
-): Promise<coda.SyncFormulaResult<string, string, typeof GisFeatureLayerFeatureAttributesSchema>> {
+): Promise<coda.SyncFormulaResult<string, string, typeof GisFeatureLayerFeatureAttributes_Schema>> {
   const [layerUrl, whereClause] = params;
   const normalizedUrl = ArcGISHelper.validateUrl(layerUrl);
 
@@ -167,13 +167,13 @@ export const GisFeatureLayerFeatureAttributes: coda.SyncTableOptions<
   string,
   string,
   coda.ParamDefs,
-  typeof GisFeatureLayerFeatureAttributesSchema,
+  typeof GisFeatureLayerFeatureAttributes_Schema,
   coda.SyncExecutionContext
 > = {
   name: 'GisFeatureLayerFeatureAttributes',
   description: 'Lists all attributes of features in the specified feature layer.',
-  identityName: 'id',
-  schema: GisFeatureLayerFeatureAttributesSchema,
+  identityName: 'featureAttributeIdentifier',
+  schema: GisFeatureLayerFeatureAttributes_Schema,
   formula: {
     name: 'SyncGisFeatureLayerFeatureAttributes',
     description: 'Syncs all feature attributes from the specified layer.',
@@ -197,5 +197,4 @@ export const GisFeatureLayerFeatureAttributes: coda.SyncTableOptions<
       return syncGisFeatureLayerFeatureAttributes([layerUrl, whereClause], context);
     },
   },
-  connectionRequirement: coda.ConnectionRequirement.Optional,
 };

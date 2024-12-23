@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+yarn-debug.log*
+yarn-error.log*
+
+# Build
+dist/
+build/
+# !inspector/dist/
+
+# Output
+output/
+
+# IDE & OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Test & Config
+coverage/
+.nyc_output/
+.eslintrc
+.prettierrc
+pack.code-snippets
+coda_sdk_docs/
+
+# Env
+.env
+.env.local
+.env.*.local 

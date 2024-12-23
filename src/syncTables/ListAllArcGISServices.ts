@@ -1,6 +1,6 @@
 import * as coda from '@codahq/packs-sdk';
 import { ArcGISHelper } from '../helpers/arcgis';
-import { ListAllArcGISServicesSchema } from '../schemas/ListAllArcGISServicesSchema';
+import { ListAllArcGISServices_Schema } from '../schemas/ListAllArcGISServices_Schema';
 import { ArcGISResponse } from '../types/common';
 
 interface ArcGISService {
@@ -34,7 +34,7 @@ function formatService(service: ArcGISServiceResponse, index: number): ArcGISSer
 async function syncListAllArcGISServices(
   params: [string, string | undefined],
   context: coda.SyncExecutionContext,
-): Promise<coda.SyncFormulaResult<string, string, typeof ListAllArcGISServicesSchema>> {
+): Promise<coda.SyncFormulaResult<string, string, typeof ListAllArcGISServices_Schema>> {
   const [baseUrl, serviceType] = params;
   const normalizedUrl = ArcGISHelper.validateUrl(baseUrl);
 
@@ -80,13 +80,13 @@ export const ListAllArcGISServices: coda.SyncTableOptions<
   string,
   string,
   coda.ParamDefs,
-  typeof ListAllArcGISServicesSchema,
+  typeof ListAllArcGISServices_Schema,
   coda.SyncExecutionContext
 > = {
   name: 'ListAllArcGISServices',
   description: 'Lists all available ArcGIS services.',
-  schema: ListAllArcGISServicesSchema,
-  identityName: 'id',
+  identityName: 'serviceIdentifier',
+  schema: ListAllArcGISServices_Schema,
   formula: {
     name: 'SyncListAllArcGISServices',
     description: 'Synchronizes all available ArcGIS services.',
@@ -111,5 +111,4 @@ export const ListAllArcGISServices: coda.SyncTableOptions<
       return syncListAllArcGISServices([baseUrl, serviceTypeParam], context);
     },
   },
-  connectionRequirement: coda.ConnectionRequirement.Optional,
 };

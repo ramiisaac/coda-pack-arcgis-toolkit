@@ -1,6 +1,6 @@
 import * as coda from '@codahq/packs-sdk';
 import { fetchAllPages, handleArcGISError } from '../helpers/arcgis';
-import { ServiceFeatureSchema } from '../schemas/ServiceFeatureSchema';
+import { ServiceFeature_Schema } from '../schemas/ServiceFeature_Schema';
 import { QueryParameters } from '../types/common';
 
 interface ServiceFeature {
@@ -41,11 +41,11 @@ export const GetServiceFeatures = coda.makeFormula({
     }),
   ],
   resultType: coda.ValueType.Array,
-  schema: ServiceFeatureSchema,
+  schema: ServiceFeature_Schema,
   execute: async function (
     [layerUrl, whereClause, outFields]: [string, string | undefined, string[] | undefined],
     context: coda.ExecutionContext,
-  ): Promise<coda.SchemaType<typeof ServiceFeatureSchema>[]> {
+  ): Promise<coda.SchemaType<typeof ServiceFeature_Schema>[]> {
     try {
       const params: QueryParameters = {
         f: 'json',

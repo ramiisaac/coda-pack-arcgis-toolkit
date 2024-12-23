@@ -1,6 +1,6 @@
 import * as coda from '@codahq/packs-sdk';
 import { ArcGISHelper } from '../helpers/arcgis';
-import { GisRestServicesAggregatorSchema } from '../schemas/GisRestServicesAggregatorSchema';
+import { GisRestServicesAggregator_Schema } from '../schemas/GisRestServicesAggregator_Schema';
 import { ArcGISResponse } from '../types/common';
 
 interface GisRestServiceAggregator {
@@ -86,7 +86,7 @@ function formatAggregator(data: ArcGISServiceDirectory, baseUrl: string): GisRes
 async function syncGisRestServicesAggregator(
   params: [string],
   context: coda.SyncExecutionContext,
-): Promise<coda.SyncFormulaResult<string, string, typeof GisRestServicesAggregatorSchema>> {
+): Promise<coda.SyncFormulaResult<string, string, typeof GisRestServicesAggregator_Schema>> {
   const [baseUrl] = params;
   const normalizedUrl = ArcGISHelper.validateUrl(baseUrl);
 
@@ -118,13 +118,13 @@ export const GisRestServicesAggregator: coda.SyncTableOptions<
   string,
   string,
   coda.ParamDefs,
-  typeof GisRestServicesAggregatorSchema,
+  typeof GisRestServicesAggregator_Schema,
   coda.SyncExecutionContext
 > = {
   name: 'GisRestServicesAggregator',
   description: 'Aggregates information about all ArcGIS REST services in a directory.',
-  identityName: 'id',
-  schema: GisRestServicesAggregatorSchema,
+  identityName: 'aggregatorIdentifier',
+  schema: GisRestServicesAggregator_Schema,
   formula: {
     name: 'SyncGisRestServicesAggregator',
     description: 'Syncs aggregated information about ArcGIS REST services.',
@@ -141,5 +141,4 @@ export const GisRestServicesAggregator: coda.SyncTableOptions<
       return syncGisRestServicesAggregator([baseUrl], context);
     },
   },
-  connectionRequirement: coda.ConnectionRequirement.Optional,
 };

@@ -1,0 +1,17 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Find File Groups",
+      "type": "shell",
+      "command": "./.vscode/tasks/find_files.sh",
+      "args": ["${workspaceFolder}"],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "never",
+        "panel": "shared",
+        "group": "fileGroup"
+      }
+    }
+  ]
+} 

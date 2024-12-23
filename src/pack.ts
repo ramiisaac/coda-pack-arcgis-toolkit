@@ -9,10 +9,27 @@ import { GisFeatureLayers } from './syncTables/GisFeatureLayers';
 import { GisRestServicesAggregator } from './syncTables/GisRestServicesAggregator';
 import { GisRestServicesDirectory } from './syncTables/GisRestServicesDirectory';
 import { ListAllArcGISServices } from './syncTables/ListAllArcGISServices';
+import { AnalyzeRanges } from './formulas/AnalyzeRanges';
 
 export const pack = coda.newPack();
 
 pack.addNetworkDomain('arcgis.com');
+
+{{
+    pack.addFormula(AnalyzeRanges);
+    pack.addFormula(AnalyzeTimeField);
+    pack.addFormula(AvailableServices);
+    pack.addFormula(CalculateAverage);
+    pack.addFormula(CalculateStats);
+    pack.addFormula(CountFieldValues);
+    pack.addFormula(FindNearest);
+    pack.addFormula(GetFeatureLayers);
+    pack.addFormula(GetFieldValues);
+    pack.addFormula(GetParcel);
+    pack.addFormula(GetParcels);
+    pack.addFormula(GetRecordCount);
+    pack.addFormula(IncrementalServiceFeatures);
+    }}
 
 pack.addSyncTable(AllGisServices);
 pack.addSyncTable(GisRestServicesDirectory);

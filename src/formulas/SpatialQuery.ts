@@ -1,8 +1,7 @@
 import * as coda from '@codahq/packs-sdk';
 import { buildQueryParams, handleArcGISError, parseGeometry } from '../helpers/arcgis';
-import { SpatialFeatureSchema } from '../schemas/SpatialFeatureSchema';
+import { SpatialFeature_Schema } from '../schemas/SpatialFeature_Schema';
 import { QueryParameters } from '../types/common';
-
 interface SpatialFeature {
   OBJECTID: number;
   DISTANCE: number;
@@ -67,7 +66,7 @@ export const SpatialQuery = coda.makeFormula({
     }),
   ],
   resultType: coda.ValueType.Array,
-  schema: SpatialFeatureSchema,
+  schema: SpatialFeature_Schema,
   execute: async function (
     [layerUrl, geometry, spatialRel, distance, units, outFields]: [
       string,

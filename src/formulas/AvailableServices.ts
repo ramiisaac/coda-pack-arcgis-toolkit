@@ -1,6 +1,6 @@
 import * as coda from '@codahq/packs-sdk';
 import { handleArcGISError } from '../helpers/arcgis';
-import { ServiceResult, ServiceResultSchema } from '../schemas/ServiceResultSchema';
+import { ServiceResult, ServiceResult_Schema } from '../schemas/ServiceResult_Schema';
 import { QueryParameters } from '../types/common';
 
 interface ArcGISService {
@@ -26,7 +26,7 @@ export const AvailableServices = coda.makeFormula({
     }),
   ],
   resultType: coda.ValueType.Object,
-  schema: ServiceResultSchema,
+  schema: ServiceResult_Schema,
   execute: async function ([baseUrl]: [string], context: coda.ExecutionContext): Promise<ServiceResult[]> {
     try {
       const url = `${baseUrl}?f=json`;

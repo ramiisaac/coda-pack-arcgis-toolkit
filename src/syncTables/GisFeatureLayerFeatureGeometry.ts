@@ -73,7 +73,7 @@ export const GisFeatureLayerFeatureGeometry: coda.SyncTableOptions<
 > = {
   name: 'GisFeatureLayerFeatureGeometry',
   description: 'Lists all geometries of features in the specified feature layer.',
-  identityName: 'id',
+  identityName: 'featureGeometryIdentifier',
   schema: GisFeatureLayerFeatureGeometrySchema,
   formula: {
     name: 'SyncGisFeatureLayerFeatureGeometry',
@@ -91,5 +91,4 @@ export const GisFeatureLayerFeatureGeometry: coda.SyncTableOptions<
       return syncGisFeatureLayerFeatureGeometry([layerUrl], context);
     },
   },
-  connectionRequirement: coda.ConnectionRequirement.Optional,
 };

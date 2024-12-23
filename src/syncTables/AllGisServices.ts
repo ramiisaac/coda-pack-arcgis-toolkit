@@ -1,13 +1,13 @@
 import * as coda from '@codahq/packs-sdk';
 import { ArcGISHelper } from '../helpers/arcgis';
 import { generateResultType } from '../helpers/schemaHelper';
-import { AllGisServicesSchema } from '../schemas/AllGisServicesSchema';
+import { AllGisServices_Schema } from '../schemas/AllGisServicesSchema';
 import { ArcGISResponse } from '../types/common';
 
 async function syncAllGisServices(
   params: [string],
   context: coda.SyncExecutionContext,
-): Promise<coda.SyncFormulaResult<string, string, typeof AllGisServicesSchema>> {
+): Promise<coda.SyncFormulaResult<string, string, typeof AllGisServices_Schema>> {
   const [url] = params;
   const normalizedUrl = ArcGISHelper.validateUrl(url);
 
@@ -23,7 +23,7 @@ async function syncAllGisServices(
       throw new coda.UserVisibleError('No services found at this URL.');
     }
 
-    const services: coda.SchemaType<typeof AllGisServicesSchema>[] = arcgisResponse.services.map((service, index) => {
+    const services: coda.SchemaType<typeof AllGisServices_Schema>[] = arcgisResponse.services.map((service, index) => {
       return {
         id: `${index}_${service.name}`,
         name: service.name,
@@ -52,13 +52,13 @@ export const AllGisServices: coda.SyncTableOptions<
   string,
   string,
   coda.ParamDefs,
-  typeof AllGisServicesSchema,
+  typeof AllGisServices_Schema,
   coda.SyncExecutionContext
 > = {
   name: 'AllGisServices',
   description: 'Lists all services from the specified ArcGIS REST endpoint.',
-  identityName: 'url',
-  schema: AllGisServicesSchema,
+  identityName: 'gisServiceIdentifier',
+  schema: AllGisServices_Schema,
   formula: {
     name: 'SyncAllGisServices',
     description: 'Syncs all services from the specified ArcGIS REST endpoint.',
@@ -75,7 +75,6 @@ export const AllGisServices: coda.SyncTableOptions<
       return syncAllGisServices([url], context);
     },
   },
-  connectionRequirement: coda.ConnectionRequirement.Optional,
 };
 
-export const AllGisServicesResult = generateResultType(AllGisServicesSchema);
+export const AllGisServicesResult = generateResultType(AllGisServices_Schema);

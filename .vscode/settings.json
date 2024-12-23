@@ -12,12 +12,11 @@
     "retool.config.json": true,
     "renovate.json": true,
     "yarn.lock": true,
-    "README.MD": true,
-    "SOURCES.MD": true,
     ".prettierrc": true,
     ".gitignore": true,
-    ".cursorignore": true,
-    ".babelrc": true
+    ".babelrc": true,
+    "inspector/yarn.lock": true,
+    ".tmp": true
   },
 
   "editor.tabCompletion": "on",
@@ -53,16 +52,14 @@
   },
   "hide-files.files": [
     "yarn.lock",
-    "README.MD",
-    "SOURCES.MD",
     ".prettierrc",
-    ".gitignore",
-    ".cursorignore",
-    ".babelrc"
+    ".babelrc",
+    "inspector/yarn.lock",
+    ".tmp"
   ],
   "editor.defaultFormatter": "dbaeumer.vscode-eslint",
   "editor.formatOnPaste": false,
-  "editor.formatOnType": false,
+  "editor.formatOnType": true,
   "editor.formatOnSaveMode": "file",
   "typescript.tsdk": "node_modules/typescript/lib",
   "typescript.enablePromptUseWorkspaceTsdk": true,
@@ -83,16 +80,46 @@
 
 
   "workbench.colorCustomizations": {
-    "errorForeground": "#ff0000",
     "warningForeground": "#ffa500",
     "infoForeground": "#0000ff",
-    "editor.fontSize": 12,
-    "editor.lineHeight": 1.2,
-    "problems.fontSize": 12,
-    "problems.lineHeight": 1.2,
-    "problems.wordWrap": true,
-    "problems.fontFamily": "JetBrains Mono",
-    "problems.fontWeight": "normal",
+    "editor.fontSize": 15,
+    "editor.lineHeight": 1.3,
+    "problems.fontSize": 15,
+    "problems.lineHeight": 1.3,
+    "problems.wordWrap": false,
+    "problems.fontFamily": "system-ui",
+    "problems.fontWeight": "medium",
     "problems.fontStyle": "normal"
+  },
+
+  "fileGroup.scripts": {
+    "openBySubdir": {
+      "label": "Open Files by Subdirectory",
+      "description": "Dynamically groups files by their lowest subdirectory and opens them",
+      "detail": "Uses a shell script to find files and groups them, respecting .gitignore",
+      "script": [
+        {
+          "command": "workbench.action.tasks.runTask",
+          "args": "Find File Groups"
+        },
+        {
+          "command": "extension.commandvariable.file.fileAsArray",
+          "args": {
+            "command": "workbench.action.terminal.readFile",
+            "args": {
+              "content": "${output:Find File Groups}",
+              "json": true
+            }
+          }
+        },
+        {
+          "command": "fileGroup.openFiles",
+          "args": {
+            "files": "${input:fileAsArray}",
+            "group": "${fileBasenameNoExtension}"
+          }
+        }
+      ]
+    }
   }
 }

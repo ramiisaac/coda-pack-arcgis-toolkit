@@ -1,6 +1,6 @@
 import * as coda from '@codahq/packs-sdk';
 import { ArcGISHelper } from '../helpers/arcgis';
-import { GisFeatureLayersSchema } from '../schemas/GisFeatureLayersSchema';
+import { GisFeatureLayers_Schema } from '../schemas/GisFeatureLayers_Schema';
 import { ArcGISResponse } from '../types/common';
 
 interface GisFeatureLayer {
@@ -40,7 +40,7 @@ function formatLayer(layer: ArcGISLayer, index: number): GisFeatureLayer {
 async function syncGisFeatureLayers(
   params: [string],
   context: coda.SyncExecutionContext,
-): Promise<coda.SyncFormulaResult<string, string, typeof GisFeatureLayersSchema>> {
+): Promise<coda.SyncFormulaResult<string, string, typeof GisFeatureLayers_Schema>> {
   const [serviceUrl] = params;
   const normalizedUrl = ArcGISHelper.validateUrl(serviceUrl);
 
@@ -72,13 +72,13 @@ export const GisFeatureLayers: coda.SyncTableOptions<
   string,
   string,
   coda.ParamDefs,
-  typeof GisFeatureLayersSchema,
+  typeof GisFeatureLayers_Schema,
   coda.SyncExecutionContext
 > = {
   name: 'GisFeatureLayers',
   description: 'Lists all feature layers in the specified service.',
-  identityName: 'id',
-  schema: GisFeatureLayersSchema,
+  identityName: 'layerIdentifier',
+  schema: GisFeatureLayers_Schema,
   formula: {
     name: 'SyncGisFeatureLayers',
     description: 'Syncs all feature layers from the specified service.',
@@ -95,5 +95,4 @@ export const GisFeatureLayers: coda.SyncTableOptions<
       return syncGisFeatureLayers([serviceUrl], context);
     },
   },
-  connectionRequirement: coda.ConnectionRequirement.Optional,
 };

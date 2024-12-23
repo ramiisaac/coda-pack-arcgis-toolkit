@@ -1,8 +1,6 @@
 import * as coda from '@codahq/packs-sdk';
 import { buildQueryParams, handleArcGISError } from '../helpers/arcgis';
-import { makeParameter } from '../helpers/formula';
-import { RangeResult, RangeResultSchema } from '../schemas/RangeResultSchema';
-import { QueryParameters } from '../types/common';
+import { RangeResult, RangeResult_Schema } from '../schemas/RangeResult_Schema';
 
 /**
  * Analyzes a numeric field by grouping values into ranges.
@@ -18,78 +16,102 @@ interface StatsResponse {
   }>;
 }
 
+async function analyzeRanges(
+  [tableName, valueField, numberOfRanges, whereClause]: [string, string, number, string | undefined],
+  context: coda.ExecutionContext,
+): Promise<RangeResult[]> {
+  try {
+    const url = `https://arcgis.com/arcgis/rest/services/${tableName}/FeatureServer/0/query`;
+    const queryParams = buildQueryParams({
+      f: 'json',
+      where: whereClause || '1=1',
+      outStatistics: `[{"statisticType":"min","onStatisticField":"${valueField}","outStatisticFieldName":"min_${valueField}"},{"statisticType":"max","onStatisticField":"${valueField}","outStatisticFieldName":"max_${valueField}"},{"statisticType":"count","onStatisticField":"${valueField}","outStatisticFieldName":"total_count"}]`,
+      returnGeometry: false,
+    });
+
+    const statsResponse = await context.fetcher.fetch({
+      method: 'GET',
+      url: coda.withQueryParams(url, queryParams as any),
+    });
+
+    const statsData = statsResponse.body as StatsResponse;
+
+    if (!statsData.features || statsData.features.length === 0) {
+      throw new coda.UserVisibleError('No data found in the specified table.');
+    }
+
+    const min = statsData.features[0].attributes[`min_${valueField}`];
+    const max = statsData.features[0].attributes[`max_${valueField}`];
+    const totalCount = statsData.features[0].attributes.total_count;
+    const rangeSize = (max - min) / numberOfRanges;
+    const results: RangeResult[] = [];
+
+    for (let i = 0; i < numberOfRanges; i++) {
+      const rangeStart = min + rangeSize * i;
+      const rangeEnd = min + rangeSize * (i + 1);
+      const where = `${valueField} >= ${rangeStart} AND ${valueField} < ${rangeEnd}`;
+      const countQueryParams = buildQueryParams({
+        f: 'json',
+        where: where,
+        returnCountOnly: true,
+        returnGeometry: false,
+      });
+
+      const countResponse = await context.fetcher.fetch({
+        method: 'GET',
+        url: coda.withQueryParams(url, countQueryParams as any),
+      });
+
+      const countData = countResponse.body as { count: number };
+      const count = countData.count;
+      const rangeLabel = `${rangeStart.toFixed(2)} - ${rangeEnd.toFixed(2)}`;
+      const percentage = totalCount > 0 ? (count / totalCount) * 100 : 0;
+
+      results.push({
+        rangeLabel: rangeLabel,
+        count: count,
+        percentage: Number(percentage.toFixed(2)),
+      });
+    }
+
+    return results;
+  } catch (error) {
+    throw handleArcGISError(error);
+  }
+}
+
 export const AnalyzeRanges = coda.makeFormula({
   name: 'AnalyzeRanges',
   description: 'Analyzes a numeric field by grouping values into ranges.',
   parameters: [
-    makeParameter('tableName', 'Name of the table to query', coda.ParameterType.String),
-    makeParameter('valueField', 'Name of the numeric field to analyze', coda.ParameterType.String),
-    makeParameter('numberOfRanges', 'Number of ranges to create', coda.ParameterType.Number),
-    makeParameter('whereClause', 'Optional SQL WHERE clause to filter records', coda.ParameterType.String, true),
+    coda.makeParameter({
+      type: coda.ParameterType.String,
+      name: 'tableName',
+      description: 'Name of the table to query.',
+      required: true,
+    }),
+    coda.makeParameter({
+      type: coda.ParameterType.String,
+      name: 'valueField',
+      description: 'Name of the numeric field to analyze.',
+      required: true,
+    }),
+    coda.makeParameter({
+      type: coda.ParameterType.Number,
+      name: 'numberOfRanges',
+      description: 'Number of ranges to create.',
+      required: true,
+    }),
+    coda.makeParameter({
+      type: coda.ParameterType.String,
+      name: 'whereClause',
+      description: 'Optional SQL WHERE clause to filter records.',
+      required: false,
+    }),
   ],
   resultType: coda.ValueType.Array,
-  schema: coda.makeSchema({
-    type: coda.ValueType.Array,
-    items: RangeResultSchema,
-  }),
-  execute: async function ([tableName, valueField, numberOfRanges, whereClause], context): Promise<RangeResult[]> {
-    try {
-      const statsUrl = `https://arcgis.com/arcgis/rest/services/${tableName}/FeatureServer/0`;
-      const statsParams: QueryParameters = {
-        f: 'json',
-        outStatistics: `[{"statisticType":"min","onStatisticField":"${valueField}","outStatisticFieldName":"min_${valueField}"},{"statisticType":"max","onStatisticField":"${valueField}","outStatisticFieldName":"max_${valueField}"},{"statisticType":"count","onStatisticField":"${valueField}","outStatisticFieldName":"total_count"}]`,
-        where: whereClause || '1=1',
-      };
-      const statsQuery = buildQueryParams(statsParams);
-
-      const statsResponse = await context.fetcher.fetch({
-        method: 'GET',
-        url: `${statsUrl}/query?${statsQuery}`,
-      });
-
-      const statsData = statsResponse.body as StatsResponse;
-
-      if (!statsData.features || statsData.features.length === 0) {
-        throw new coda.UserVisibleError('No data found in the specified table.');
-      }
-
-      const min = statsData.features[0].attributes[`min_${valueField}`];
-      const max = statsData.features[0].attributes[`max_${valueField}`];
-      const totalCount = statsData.features[0].attributes.total_count;
-      const rangeSize = (max - min) / numberOfRanges;
-      const results: RangeResult[] = [];
-
-      for (let i = 0; i < numberOfRanges; i++) {
-        const rangeStart = min + rangeSize * i;
-        const rangeEnd = min + rangeSize * (i + 1);
-        const rangeLabel = `${rangeStart.toFixed(2)} - ${rangeEnd.toFixed(2)}`;
-
-        const countParams: QueryParameters = {
-          f: 'json',
-          where: `${valueField} >= ${rangeStart} AND ${valueField} < ${rangeEnd} ${whereClause ? `AND ${whereClause}` : ''}`,
-          returnCountOnly: true,
-        };
-        const countQuery = buildQueryParams(countParams);
-
-        const countResponse = await context.fetcher.fetch({
-          method: 'GET',
-          url: `${statsUrl}/query?${countQuery}`,
-        });
-
-        const countData = countResponse.body as { count: number };
-        const count = countData.count;
-        const percentage = totalCount > 0 ? (count / totalCount) * 100 : 0;
-
-        results.push({
-          rangeLabel: rangeLabel,
-          count: count,
-          percentage: Number(percentage.toFixed(2)),
-        });
-      }
-
-      return results;
-    } catch (error) {
-      throw handleArcGISError(error);
-    }
+  items: RangeResult_Schema,
+  execute: async function (params, context) {
+    return analyzeRanges(params, context);
   },
 });
