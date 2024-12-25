@@ -93,7 +93,7 @@ module.exports = [
             'coverage/**',
             '*.config.js',
             '*.d.ts',
-            'tmp/**',
+            '.tmp/**',
         ],
     }
 ];

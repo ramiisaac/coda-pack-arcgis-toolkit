@@ -2,7 +2,12 @@ import fetch from 'cross-fetch';
 import * as fs from 'fs-extra';
 import pLimit from 'p-limit';
 import * as path from 'path';
-import ConfigManager from './config';
+import { AuthManager } from './auth';
+import configManager from './config';
+import { DatabaseManager } from './database';
+import { EndpointManager } from './endpoints';
+import { ErrorCodes, errorHandler, InspectorError } from './errors';
+import { EndpointMetadata } from './types';
 import { isValidArcGisUrl, validateArcGisEndpoint } from './validation';
 
 interface City {
@@ -56,7 +61,24 @@ export class EndpointDiscovery {
   private static readonly SEARCH_DELAY = 500; // Reduced from 2000ms to 500ms
   private static readonly MAX_URLS_PER_ENTITY = 3;
   private static readonly CONCURRENT_REQUESTS = 5; // Number of concurrent requests
-  
+  private static instance: EndpointDiscovery;
+  private endpointManager: EndpointManager;
+  private dbManager: DatabaseManager;
+  private authManager: AuthManager;
+
+  private constructor() {
+    this.endpointManager = EndpointManager.getInstance();
+    this.dbManager = DatabaseManager.getInstance();
+    this.authManager = AuthManager.getInstance();
+  }
+
+  static getInstance(): EndpointDiscovery {
+    if (!this.instance) {
+      this.instance = new EndpointDiscovery();
+    }
+    return this.instance;
+  }
+
   static async findGisServices(
     placeName: string, 
     state: string,
@@ -271,7 +293,6 @@ export class EndpointDiscovery {
   }
   
   static async updateConfig(results: DiscoveryResult[]): Promise<void> {
-    const configManager = ConfigManager.getInstance();
     const config = configManager.getConfig();
     
     for (const result of results) {
@@ -281,7 +302,7 @@ export class EndpointDiscovery {
           name: result.name,
           url: url,
           category: result.category,
-          metadata: result.metadata?.[url]
+          metadata: result.metadata?.[url] ? { [url]: result.metadata[url] } : undefined
         };
         
         if (!config.endpoints[result.category]) {
@@ -293,5 +314,63 @@ export class EndpointDiscovery {
     }
     
     await configManager.saveConfig();
+  }
+
+  /**
+   * Discovers a single endpoint and saves it to the database.
+   * @param url The URL of the endpoint to discover.
+   * @returns A promise that resolves to the discovered endpoint metadata, or undefined if an error occurred.
+   */
+  async discoverEndpoint(url: string): Promise<EndpointMetadata | undefined> {
+    try {
+      let endpoint: EndpointMetadata | undefined;
+      if (url.endsWith('MapServer') || url.endsWith('FeatureServer')) {
+        const serviceInfo = await this.endpointManager.getServiceInfo(url);
+        endpoint = this.endpointManager.transformServiceMetadata(serviceInfo);
+      } else if (url.endsWith('WMSServer')) {
+        const capabilities = await this.endpointManager.getWMSCapabilities(url);
+        endpoint = {
+          id: url,
+          url,
+          name: 'WMS Service',
+          serviceType: 'WMS',
+          capabilities,
+        };
+      } else if (url.endsWith('WFSServer')) {
+        const capabilities = await this.endpointManager.getWFSCapabilities(url);
+        endpoint = {
+          id: url,
+          url,
+          name: 'WFS Service',
+          serviceType: 'WFS',
+          capabilities,
+        };
+      } else if (url.endsWith('Portal')) {
+        const portalInfo = await this.endpointManager.getPortalItemInfo(url);
+        endpoint = {
+          id: url,
+          url,
+          name: 'Portal Item',
+          serviceType: 'Portal',
+          portalInfo,
+        };
+      }
+
+      if (endpoint) {
+        await this.dbManager.saveService(endpoint);
+        return endpoint;
+      }
+    } catch (error) {
+      this.handleError(error);
+    }
+    return undefined;
+  }
+
+  private handleError(error: unknown): void {
+    if (error instanceof Error) {
+      errorHandler.handleError(new InspectorError(ErrorCodes.NETWORK, 'Failed to discover endpoints', error));
+    } else {
+      errorHandler.handleError(new InspectorError(ErrorCodes.NETWORK, 'Unknown error occurred while discovering endpoints'));
+    }
   }
 } 

@@ -5,7 +5,7 @@ import { CodaApiClient } from '../helpers/apiClient';
 import { formatDate } from '../helpers/arcgis';
 import { makeCard } from '../helpers/card';
 import { CodaErrorHandler } from '../helpers/errorHandler';
-import { ParcelCardResult, ParcelCardSchema } from '../schemas/ParcelCardSchema';
+import { ParcelCardResult, ParcelCard_Schema } from '../schemas/ParcelCard_Schema';
 import { ApiClient, CardExecutor, QueryParameters } from '../types/common';
 
 // Removed the interface and use the schema instead
@@ -72,6 +72,7 @@ class ParcelCardExecutor
       const urlWithParams = coda.withQueryParams(parcelUrl, queryParams);
       const response = await this.apiClient.fetch<{ features: any[] }>(urlWithParams, {
         method: 'GET',
+        url: urlWithParams,
       });
       const feature = response.features[0];
       const attributes = feature.attributes;
@@ -96,7 +97,7 @@ class ParcelCardExecutor
 export const ParcelCard = makeCard({
   name: 'Parcel',
   description: 'Displays detailed information about a parcel.',
-  schema: ParcelCardSchema,
+  schema: ParcelCard_Schema,
   execute: async ([parcelId, value]: [number, number | undefined], context) => {
     const executor = new ParcelCardExecutor(context);
     return executor.execute([parcelId, value], context);

@@ -64,9 +64,10 @@ export abstract class BaseSyncTable<T extends Record<string, any>> {
     }
   }
 
-  public handleError(error: unknown): never {
+  public handleError(error: any): never {
     const errorHandler = new CodaErrorHandler();
     errorHandler.handle(error);
+    throw new coda.UserVisibleError(error.message);
   }
 
   public async fetchWithPagination<R extends IFeature>(

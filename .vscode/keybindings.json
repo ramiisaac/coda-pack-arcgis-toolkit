@@ -1,0 +1,7 @@
+[
+  {
+    "key": "ctrl+shift+g",
+    "command": "fileGroup.scripts.updateFileGroups",
+    "when": "editorTextFocus"
+  }
+] 

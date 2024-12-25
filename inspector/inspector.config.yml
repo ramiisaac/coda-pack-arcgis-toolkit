@@ -1,7 +1,8 @@
 defaults:
   concurrent: 25
-  output: ./output
   timeout: 15000
+  output: ./output
+
 endpoints:
   cities:
     bellevue:

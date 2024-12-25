@@ -1,6 +1,16 @@
+
+# From Coda Packs Starter
+node_modules
+.coda.json
+.coda-credentials.json
+
+# Other
 node_modules/
 dist/
 .eslintrc
 .prettierrc
 pack.code-snippets
 coda_sdk_docs/ 
+
+# Inspector
+inspector/

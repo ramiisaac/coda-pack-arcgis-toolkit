@@ -36,7 +36,7 @@ export const GetFieldValues = makeFormula({
   }),
   execute: async function ([fieldName], context): Promise<FieldValue[] | undefined> {
     try {
-      const url = `https://arcgis.com/arcgis/rest/services/${tableName}/FeatureServer/0/query`;
+      const url = `https://arcgis.com/arcgis/rest/services/${fieldName}/FeatureServer/0/query`;
       const params: QueryParameters = {
         f: 'json',
         returnGeometry: false,

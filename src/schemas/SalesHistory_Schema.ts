@@ -1,6 +1,6 @@
 import * as coda from '@codahq/packs-sdk';
 
-export const SalesHistorySchema = coda.makeObjectSchema({
+export const SalesHistory_Schema = coda.makeObjectSchema({
   properties: {
     name: { type: coda.ValueType.String },
     description: { type: coda.ValueType.String },
@@ -12,4 +12,4 @@ export const SalesHistorySchema = coda.makeObjectSchema({
   displayProperty: 'name',
 });
 
-export type SalesHistoryResult = coda.SchemaType<typeof SalesHistorySchema>;
+export type SalesHistoryResult = coda.SchemaType<typeof SalesHistory_Schema>;

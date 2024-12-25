@@ -1,6 +1,6 @@
 import * as coda from '@codahq/packs-sdk';
 import { ArcGISHelper } from '../helpers/arcgis';
-import { GisFeatureLayerFieldsSchema } from '../schemas/GisFeatureLayerFieldsSchema';
+import { GisFeatureLayerFields_Schema } from '../schemas/GisFeatureLayerFields_Schema';
 
 interface GisFeatureLayerField {
   id: string;
@@ -40,7 +40,7 @@ interface ArcGISField {
 async function syncGisFeatureLayerFields(
   params: [string],
   context: coda.SyncExecutionContext,
-): Promise<coda.SyncFormulaResult<string, string, typeof GisFeatureLayerFieldsSchema>> {
+): Promise<coda.SyncFormulaResult<string, string, typeof GisFeatureLayerFields_Schema>> {
   const [layerUrl] = params;
   const normalizedUrl = ArcGISHelper.validateUrl(layerUrl);
 
@@ -91,13 +91,13 @@ export const GisFeatureLayerFields: coda.SyncTableOptions<
   string,
   string,
   coda.ParamDefs,
-  typeof GisFeatureLayerFieldsSchema,
+  typeof GisFeatureLayerFields_Schema,
   coda.SyncExecutionContext
 > = {
   name: 'GisFeatureLayerFields',
   description: 'Lists all fields in the specified feature layer.',
   identityName: 'fieldIdentifier',
-  schema: GisFeatureLayerFieldsSchema,
+  schema: GisFeatureLayerFields_Schema,
   formula: {
     name: 'SyncGisFeatureLayerFields',
     description: 'Syncs all fields from the specified layer.',

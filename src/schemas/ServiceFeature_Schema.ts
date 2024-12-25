@@ -2,7 +2,7 @@
 
 import * as coda from '@codahq/packs-sdk';
 
-export const ServiceFeatureSchema = coda.makeSchema({
+export const ServiceFeature_Schema = coda.makeSchema({
   type: coda.ValueType.Array,
   items: coda.makeObjectSchema({
     properties: {

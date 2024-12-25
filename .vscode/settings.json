@@ -12,15 +12,33 @@
     "retool.config.json": true,
     "renovate.json": true,
     "yarn.lock": true,
-    ".prettierrc": true,
-    ".gitignore": true,
-    ".babelrc": true,
     "inspector/yarn.lock": true,
-    ".tmp": true
+    "inspector": true,
+    "new": true,
+    "node_modules": true
   },
 
   "editor.tabCompletion": "on",
+  "editor.formatOnSave": true,
+  "editor.formatOnPaste": false,
+  "editor.formatOnType": true,
+  "editor.formatOnSaveMode": "file",
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "always",
+    "source.organizeImports": "explicit",
+    "source.addMissingImports.ts": "always",
+    "source.fixAll": "always",
+    "source.fixAll.markdownlint": "always"
+  },
+  "editor.quickSuggestions": {
+    "other": true,
+    "comments": true,
+    "strings": true
+  },
+  "editor.defaultFormatter": "dbaeumer.vscode-eslint",
+
   "eslint.enable": true,
+  "eslint.alwaysShowStatus": true,
   "eslint.lintTask.enable": true,
   "eslint.options": {
     "overrideConfigFile": "eslint.config.js"
@@ -34,51 +52,16 @@
   "eslint.run": "onType",
   "eslint.format.enable": true,
 
-  "files.autoSave": "afterDelay",
-  "files.autoSaveDelay": 0,
-  "editor.codeActionsOnSave": {
-    "source.fixAll.eslint": "always",
-    "source.organizeImports": "explicit",
-    "source.addMissingImports.ts": "always",
-    "source.fixAll": "always",
-    "source.fixAll.markdownlint": "always"
-  },
-  "editor.formatOnSave": true,
-  "breadcrumbs.enabled": true,
-  "editor.quickSuggestions": {
-    "other": true,
-    "comments": true,
-    "strings": true
-  },
-  "hide-files.files": [
-    "yarn.lock",
-    ".prettierrc",
-    ".babelrc",
-    "inspector/yarn.lock",
-    ".tmp"
-  ],
-  "editor.defaultFormatter": "dbaeumer.vscode-eslint",
-  "editor.formatOnPaste": false,
-  "editor.formatOnType": true,
-  "editor.formatOnSaveMode": "file",
   "typescript.tsdk": "node_modules/typescript/lib",
   "typescript.enablePromptUseWorkspaceTsdk": true,
-  "files.associations": {
-    "*.ts": "typescript",
-    "*.json": "jsonc",
-    "eslint.config.js": "javascript",
-    ".prettierrc": "json",
-    ".markdownlint.json": "json"
-  },
+  "typescript.validate.enable": true,
+  "typescript.updateImportsOnFileMove.enabled": "always",
+
   "prettier.requireConfig": true,
   "prettier.useEditorConfig": true,
-  "markdownlint.config": {
-    "default": true
-  },
-  "typescript.validate.enable": true,
   "prettier.enable": false,
-
-
+  
+  "breadcrumbs.enabled": true,
   "workbench.colorCustomizations": {
     "warningForeground": "#ffa500",
     "infoForeground": "#0000ff",
@@ -91,33 +74,21 @@
     "problems.fontWeight": "medium",
     "problems.fontStyle": "normal"
   },
+  
+  "hide-files.files": [
+    "inspector",
+    "new",
+    "node_modules"
+  ],
 
   "fileGroup.scripts": {
-    "openBySubdir": {
-      "label": "Open Files by Subdirectory",
-      "description": "Dynamically groups files by their lowest subdirectory and opens them",
-      "detail": "Uses a shell script to find files and groups them, respecting .gitignore",
+    "updateFileGroups": {
+      "label": "Update File Groups",
+      "description": "Regenerate file groups based on current file structure",
       "script": [
         {
-          "command": "workbench.action.tasks.runTask",
-          "args": "Find File Groups"
-        },
-        {
-          "command": "extension.commandvariable.file.fileAsArray",
-          "args": {
-            "command": "workbench.action.terminal.readFile",
-            "args": {
-              "content": "${output:Find File Groups}",
-              "json": true
-            }
-          }
-        },
-        {
-          "command": "fileGroup.openFiles",
-          "args": {
-            "files": "${input:fileAsArray}",
-            "group": "${fileBasenameNoExtension}"
-          }
+          "command": "tasks.runTask",
+          "args": ["Find File Groups"]
         }
       ]
     }

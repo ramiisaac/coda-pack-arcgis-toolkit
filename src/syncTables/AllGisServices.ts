@@ -1,7 +1,7 @@
 import * as coda from '@codahq/packs-sdk';
 import { ArcGISHelper } from '../helpers/arcgis';
 import { generateResultType } from '../helpers/schemaHelper';
-import { AllGisServices_Schema } from '../schemas/AllGisServicesSchema';
+import { AllGisServices_Schema } from '../schemas/AllGisServices_Schema';
 import { ArcGISResponse } from '../types/common';
 
 async function syncAllGisServices(

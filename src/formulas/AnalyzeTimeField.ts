@@ -1,8 +1,8 @@
 import * as coda from '@codahq/packs-sdk';
+import { buildQueryParams } from '../helpers/arcgis';
 import { CodaErrorHandler } from '../helpers/errorHandler';
 import { makeFormula, makeStringParameter } from '../helpers/formula';
 import { makeNumberSchema, makeObjectSchema, makeStringSchema } from '../helpers/schema';
-import { buildQueryParams } from '../helpers/arcgis';
 
 const TimeAnalysisSchema = makeObjectSchema({
   min: makeNumberSchema({ description: 'Minimum value' }),
@@ -19,36 +19,32 @@ const TimeAnalysisSchema = makeObjectSchema({
 });
 
 export const AnalyzeTimeField = makeFormula({
-  name: 'AnalyzeTimeField',
-  description: 'Analyzes a time field and returns statistics.',
-  parameters: [
-    makeStringParameter({
-      name: 'tableName',
-      description: 'Name of the table to query.',
-      required: true,
-    }),
-    makeStringParameter({
-      name: 'timeField',
-      description: 'Name of the time field to analyze.',
-      required: true,
-    }),
-    makeStringParameter({
-      name: 'whereClause',
-      description: 'Optional SQL WHERE clause to filter records.',
-      required: false,
-    }),
-  ],
-  resultType: coda.ValueType.Object,
-  schema: TimeAnalysisSchema,
-  execute: async function (params, context) {
-    return analyzeTimeField(params, context);
+  definition: {
+    name: 'AnalyzeTimeField',
+    description: 'Analyzes a time field and returns statistics.',
+    parameters: [
+      makeStringParameter('tableName', 'Name of the table to query.', {
+        optional: true,
+      }),
+      makeStringParameter('timeField', 'Name of the time field to analyze.', {
+        optional: true,
+      }),
+      makeStringParameter('whereClause', 'Optional SQL WHERE clause to filter records.', {
+        optional: true,
+      })
+    ],
+    resultType: coda.ValueType.Object,
+    schema: TimeAnalysisSchema,
+    execute: async function (params, context) {
+      return analyzeTimeField(params as [string, string, string | undefined], context);
+    },
   },
 });
 
 async function analyzeTimeField(
   [tableName, timeField, whereClause]: [string, string, string | undefined],
   context: coda.ExecutionContext,
-): Promise<coda.ObjectSchemaType<typeof TimeAnalysisSchema> | undefined> {
+): Promise<coda.ObjectSchema<string, string> | undefined> {
   try {
     const url = `https://arcgis.com/arcgis/rest/services/${tableName}/FeatureServer/0/query`;
     const queryParams = buildQueryParams({

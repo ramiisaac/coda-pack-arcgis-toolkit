@@ -1,6 +1,6 @@
 import * as coda from '@codahq/packs-sdk';
 import { handleArcGISError } from '../helpers/arcgis';
-import { ParcelCardSchema } from '../schemas/ParcelCardSchema';
+import { ParcelCard_Schema } from '../schemas/ParcelCard_Schema';
 
 export const GetParcels = coda.makeFormula({
   name: 'GetParcels',
@@ -14,7 +14,7 @@ export const GetParcels = coda.makeFormula({
     }),
   ],
   resultType: coda.ValueType.Array,
-  items: ParcelCardSchema,
+  items: ParcelCard_Schema,
   execute: async ([searchQuery], context) => {
     try {
       const response = await context.fetcher.fetch({

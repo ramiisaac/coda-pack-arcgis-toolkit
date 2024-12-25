@@ -1,6 +1,6 @@
 import * as coda from '@codahq/packs-sdk';
 
-export const ParcelCardSchema = coda.makeObjectSchema({
+export const ParcelCard_Schema = coda.makeObjectSchema({
   properties: {
     name: { type: coda.ValueType.String },
     description: { type: coda.ValueType.String },
@@ -14,4 +14,4 @@ export const ParcelCardSchema = coda.makeObjectSchema({
   displayProperty: 'name',
 });
 
-export type ParcelCardResult = coda.SchemaType<typeof ParcelCardSchema>;
+export type ParcelCardResult = coda.SchemaType<typeof ParcelCard_Schema>;

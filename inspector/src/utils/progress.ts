@@ -8,6 +8,7 @@ export interface ProgressStats {
   services: number;
   folders: number;
   layers: number;
+  elapsedTime: number;
 }
 
 export class ProgressTracker {
@@ -28,6 +29,7 @@ export class ProgressTracker {
       services: 0,
       folders: 0,
       layers: 0,
+      elapsedTime: 0,
     };
     this.startTime = Date.now();
     this.spinner = ora();
@@ -103,6 +105,7 @@ export class ProgressTracker {
       services: this.stats.services,
       folders: this.stats.folders,
       layers: this.stats.layers,
+      elapsedTime: this.stats.elapsedTime,
     };
   }
 } 

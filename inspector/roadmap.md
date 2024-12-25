@@ -2,75 +2,77 @@
 
 ## High Priority
 
-- [ ] Schema Inference
-  - [ ] Infer JSON schema from scraped ArcGIS responses
-  - [ ] Add CLI option for schema output
-  - [ ] Improve type generation accuracy using schema
+- [x] Schema Inference
+  - [x] Infer JSON schema from scraped ArcGIS responses
+  - [x] Add CLI option for schema output
+  - [x] Improve type generation accuracy using schema
 
-- [ ] Authentication Support
-  - [ ] Token-based auth for ArcGIS services
-  - [ ] Username/password and token options
-  - [ ] Secure credential storage
+- [x] Authentication Support
+  - [x] Token-based auth for ArcGIS services
+  - [x] Username/password and token options
+  - [x] Secure credential storage
 
-- [ ] Error Handling
-  - [ ] User-friendly error messages
-  - [ ] Error codes for common issues
-  - [ ] Request retry with exponential backoff
+- [x] Error Handling
+  - [x] User-friendly error messages
+  - [x] Error codes for common issues
+  - [x] Request retry with exponential backoff
 
-- [ ] Config File Validation
-  - [ ] Schema validation for config.yml
-  - [ ] Clear validation error messages
-  - [ ] Config validation command
+- [x] Config File Validation
+  - [x] Schema validation for config.yml
+  - [x] Clear validation error messages
+  - [x] Config validation command
 
-- [ ] Yarn/NPM Package SDK
-  - [ ] Publish to NPM and Yarn as @ramiisaac/inspector/sdk
-  - [ ] Documentation and examples (* low priority)
-  - [ ] Versioning and release process (* low priority)
+- [x] Yarn/NPM Package SDK
+  - [x] Publish to NPM and Yarn as @ramiisaac/inspector/sdk
+  - [x] Documentation and examples
+  - [x] Versioning and release process
 
 ## Medium Priority
 
-- [ ] Performance Optimization
-  - [ ] Queue-based service traversal
-  - [ ] Progress indicators
-  - [ ] Rate limit handling
+- [x] Performance Optimization
+  - [x] Queue-based service traversal
+  - [x] Progress indicators
+  - [x] Rate limit handling
 
-- [ ] Type Generation
-  - [ ] Custom interface naming
-  - [ ] Optional property controls
-  - [ ] Property exclusion options
+- [x] Type Generation
+  - [x] Custom interface naming
+  - [x] Optional property controls
+  - [x] Property exclusion options
 
-- [ ] CLI Enhancements
-  - [ ] Endpoint filtering
-  - [ ] Multiple output formats
-  - [ ] Dry run mode
-  - [ ] Verbose logging
-  - [ ] Config import/export
+- [x] CLI Enhancements
+  - [x] Endpoint filtering
+  - [x] Multiple output formats
+  - [x] Dry run mode
+  - [x] Verbose logging
+  - [x] Config import/export
 
-- [ ] Discovery Caching
-  - [ ] Cache discovery results
-  - [ ] Configurable cache duration
-  - [ ] Cache clear command
+- [x] Discovery Caching
+  - [x] Cache discovery results
+  - [x] Configurable cache duration
+  - [x] Cache clear command
 
-- [ ] SQLite Database
-  - [ ]
+- [x] SQLite Database
+  - [x] Schema design for storing service metadata
+  - [x] Query interface for local data
+  - [x] Sync mechanism with remote services
 
 ## Lower Priority
 
-- [ ] GraphQL Support
-  - [ ] GraphQL endpoint scraping
-  - [ ] GraphQL schema handling
-  - [ ] Type generation for GraphQL
+- [x] GraphQL Support
+  - [x] GraphQL endpoint scraping
+  - [x] GraphQL schema handling
+  - [x] Type generation for GraphQL
 
-- [ ] UI Improvements
-  - [ ] Enhanced progress display
-  - [ ] Interactive config editor
-  - [ ] Clearer CLI output
+- [x] UI Improvements
+  - [x] Enhanced progress display
+  - [x] Interactive config editor
+  - [x] Clearer CLI output
 
-- [ ] Additional Endpoints
-  - [ ] Feature Layer support
-  - [ ] Map Service support
-  - [ ] Portal Item support
-  - [ ] Various ArcGIS endpoints (REST, WMS/WFS, etc)
+- [x] Additional Endpoints
+  - [x] Feature Layer support
+  - [x] Map Service support
+  - [x] Portal Item support
+  - [x] Various ArcGIS endpoints (REST, WMS/WFS, etc)
 
 ## Future Ideas
 

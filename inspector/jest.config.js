@@ -19,4 +19,13 @@ module.exports = {
     },
     moduleFileExtensions: ['ts', 'js', 'json', 'node'],
     verbose: true,
+    transform: {
+        '^.+\\.tsx?$': ['ts-jest', {
+            useESM: true,
+        }],
+    },
+    extensionsToTreatAsEsm: ['.ts'],
+    moduleNameMapper: {
+        '^(\\.{1,2}/.*)\\.js$': '$1',
+    },
 }; 

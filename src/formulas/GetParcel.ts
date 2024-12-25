@@ -1,6 +1,6 @@
 import * as coda from '@codahq/packs-sdk';
 import { handleArcGISError } from '../helpers/arcgis';
-import { ParcelCardSchema } from '../schemas/ParcelCardSchema';
+import { ParcelCard_Schema } from '../schemas/ParcelCard_Schema';
 
 export const GetParcel = coda.makeFormula({
   name: 'GetParcel',
@@ -14,14 +14,14 @@ export const GetParcel = coda.makeFormula({
     }),
   ],
   resultType: coda.ValueType.Object,
-  schema: ParcelCardSchema,
+  schema: ParcelCard_Schema,
   execute: async ([parcelId], context) => {
     try {
       const response = await context.fetcher.fetch({
         method: 'GET',
         url: `https://arcgis.com/sharing/rest/content/items/${parcelId}`,
-        params: {
-          f: 'json',
+        headers: {
+          'Content-Type': 'application/json',
         },
       });
 

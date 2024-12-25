@@ -4,7 +4,7 @@ import fetch from 'cross-fetch';
 import inquirer from 'inquirer';
 import { generateTypes, TypeGenerationOptions } from './commands/generate';
 import { scrapeServices } from './commands/scrape';
-import ConfigManager from './utils/config';
+import configManagerInstance from './utils/config';
 import { DiscoveryResult, EndpointDiscovery } from './utils/discover';
 
 interface ScrapeAnswers {
@@ -40,7 +40,7 @@ interface EndpointReview {
 }
 
 const program = new Command();
-const configManager = ConfigManager.getInstance();
+const configManager = configManagerInstance;
 
 // CLI styling
 const styles = {
@@ -388,7 +388,7 @@ async function runDiscovery(): Promise<void> {
   }
 }
 
-async function interactive() {
+export async function interactive(): Promise<void> {
   try {
     await configManager.loadConfig();
     const defaults = configManager.getDefaults();

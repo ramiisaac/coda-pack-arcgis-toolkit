@@ -2,7 +2,7 @@
 
 import * as coda from '@codahq/packs-sdk';
 import { formatDate, handleArcGISError } from '../helpers/arcgis';
-import { SalesHistoryResult, SalesHistorySchema } from '../schemas/SalesHistorySchema';
+import { SalesHistoryResult, SalesHistory_Schema } from '../schemas/SalesHistory_Schema';
 
 // Removed the interface and use the schema instead
 // interface SalesHistoryAttributes {
@@ -30,7 +30,7 @@ import { SalesHistoryResult, SalesHistorySchema } from '../schemas/SalesHistoryS
 //   url: string;
 // }
 
-// const SalesHistorySchema = coda.makeObjectSchema({
+// const SalesHistory_Schema = coda.makeObjectSchema({
 //   properties: {
 //     name: { type: coda.ValueType.String },
 //     description: { type: coda.ValueType.String },
@@ -59,7 +59,7 @@ export const SalesHistoryCard = coda.makeFormula({
     }),
   ],
   resultType: coda.ValueType.Object,
-  schema: SalesHistorySchema,
+  schema: SalesHistory_Schema,
   execute: async function ([parcelId], context): Promise<SalesHistoryResult> {
     try {
       const url = `https://arcgis.com/arcgis/rest/services/ParcelSalesHistory/FeatureServer/0/query`;

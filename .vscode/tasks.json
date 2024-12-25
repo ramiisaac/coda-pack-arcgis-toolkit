@@ -4,14 +4,18 @@
     {
       "label": "Find File Groups",
       "type": "shell",
-      "command": "./.vscode/tasks/find_files.sh",
-      "args": ["${workspaceFolder}"],
+      "command": "bash .vscode/tasks/find_files.sh",
       "problemMatcher": [],
       "presentation": {
         "reveal": "never",
         "panel": "shared",
         "group": "fileGroup"
+      },
+      "options": {
+        "shell": {
+          "executable": "bash"
+        }
       }
     }
   ]
-} 
+}

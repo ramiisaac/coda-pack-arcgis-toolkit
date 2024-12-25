@@ -2,7 +2,7 @@
 
 import * as coda from '@codahq/packs-sdk';
 import { formatDate, handleArcGISError } from '../helpers/arcgis';
-import { TaxHistoryResult, TaxHistorySchema } from '../schemas/TaxHistorySchema';
+import { TaxHistoryResult, TaxHistory_Schema } from '../schemas/TaxHistory_Schema';
 
 // Removed the interface and use the schema instead
 // interface TaxHistoryAttributes {
@@ -28,7 +28,7 @@ import { TaxHistoryResult, TaxHistorySchema } from '../schemas/TaxHistorySchema'
 //   url: string;
 // }
 
-// const TaxHistorySchema = coda.makeObjectSchema({
+// const TaxHistory_Schema = coda.makeObjectSchema({
 //   properties: {
 //     name: { type: coda.ValueType.String },
 //     description: { type: coda.ValueType.String },
@@ -57,7 +57,7 @@ export const ParcelTaxHistoryCard = coda.makeFormula({
     }),
   ],
   resultType: coda.ValueType.Object,
-  schema: TaxHistorySchema,
+  schema: TaxHistory_Schema,
   execute: async function ([parcelId], context): Promise<TaxHistoryResult> {
     try {
       const url = `https://arcgis.com/arcgis/rest/services/ParcelTaxHistory/FeatureServer/0/query`;

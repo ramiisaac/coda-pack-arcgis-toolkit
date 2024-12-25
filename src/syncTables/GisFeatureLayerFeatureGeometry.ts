@@ -1,12 +1,12 @@
 import type { SchemaType } from '@codahq/packs-sdk';
 import * as coda from '@codahq/packs-sdk';
 import { ArcGISHelper } from '../helpers/arcgis';
-import { GisFeatureLayerFeatureGeometrySchema } from '../schemas/GisFeatureLayerFeatureGeometrySchema';
+import { GisFeatureLayerFeatureGeometry_Schema } from '../schemas/GisFeatureLayerFeatureGeometry_Schema';
 
 async function syncGisFeatureLayerFeatureGeometry(
   params: [string],
   context: coda.SyncExecutionContext,
-): Promise<coda.SyncFormulaResult<string, string, typeof GisFeatureLayerFeatureGeometrySchema>> {
+): Promise<coda.SyncFormulaResult<string, string, typeof GisFeatureLayerFeatureGeometry_Schema>> {
   const [layerUrl] = params;
   const normalizedUrl = ArcGISHelper.validateUrl(layerUrl);
 
@@ -21,7 +21,7 @@ async function syncGisFeatureLayerFeatureGeometry(
       throw new coda.UserVisibleError('No geometry found in this layer.');
     }
 
-    const geometries: SchemaType<typeof GisFeatureLayerFeatureGeometrySchema>[] = data.geometry.map(
+    const geometries: SchemaType<typeof GisFeatureLayerFeatureGeometry_Schema>[] = data.geometry.map(
       (geom: any, index: number) => ({
         id: `${index}_${layerUrl}`,
         featureId: index,
@@ -68,13 +68,13 @@ export const GisFeatureLayerFeatureGeometry: coda.SyncTableOptions<
   string,
   string,
   coda.ParamDefs,
-  typeof GisFeatureLayerFeatureGeometrySchema,
+  typeof GisFeatureLayerFeatureGeometry_Schema,
   coda.SyncExecutionContext
 > = {
   name: 'GisFeatureLayerFeatureGeometry',
   description: 'Lists all geometries of features in the specified feature layer.',
   identityName: 'featureGeometryIdentifier',
-  schema: GisFeatureLayerFeatureGeometrySchema,
+  schema: GisFeatureLayerFeatureGeometry_Schema,
   formula: {
     name: 'SyncGisFeatureLayerFeatureGeometry',
     description: 'Syncs all feature geometries from the specified layer.',

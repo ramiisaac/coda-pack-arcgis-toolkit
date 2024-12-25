@@ -1,7 +1,7 @@
 import * as coda from '@codahq/packs-sdk';
 import { IFeature } from '@esri/arcgis-rest-request';
 import { ArcGISHelper } from '../helpers/arcgis';
-import { GisFeatureLayerFeatureAttributes_Schema } from '../schemas/GisFeatureLayerFeatureAttributesSchema';
+import { GisFeatureLayerFeatureAttributes_Schema } from '../schemas/GisFeatureLayerFeatureAttributes_Schema';
 
 interface GisFeatureLayerFeatureAttribute {
   id: string;

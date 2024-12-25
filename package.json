@@ -2,7 +2,7 @@
   "name": "arcgis_formulas",
   "version": "1.0.0",
   "main": "src/pack.ts",
-  "type": "module",
+  "type": "commonjs",
   "scripts": {
     "clean": "rm -rf dist",
     "build": "yarn clean && coda build ./src/pack.ts",
@@ -31,6 +31,7 @@
     "@esri/arcgis-rest-request": "4.2.3",
     "@esri/arcgis-rest-routing": "4.0.3",
     "@esri/arcgis-rest-types": "3.7.0",
+    "@graphql-tools/load": "^8.0.9",
     "chalk": "^5.4.1",
     "commander": "^11.0.0",
     "inspector": "file:./inspector",
