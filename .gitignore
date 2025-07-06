@@ -14,3 +14,4 @@ coda_sdk_docs/
 
 # Inspector
 inspector/
+.DS_Store
