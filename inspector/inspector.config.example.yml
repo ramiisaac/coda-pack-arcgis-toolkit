@@ -1,0 +1,75 @@
+defaults:
+  concurrent: 25
+  output: ./output
+  timeout: 15000
+endpoints:
+  cities:
+    bellevue:
+      data_portal: https://data.bellevuewa.gov/
+      name: Bellevue
+      url: https://gismaps.bellevuewa.gov/arcgis/rest/services
+    boston_ma:
+      category: cities
+      metadata:
+        serviceType: Directory
+        version: '10.91'
+      name: Boston, MA
+      url: https://gis.boston.gov/arcgis/rest/services
+    everett:
+      data_portal: https://data.everettwa.gov/
+      name: Everett
+      url: https://gismaps.everettwa.gov/arcgis/rest/services
+    kirkland:
+      name: Kirkland
+      url: https://services2.arcgis.com/loGMwowmR0OPlOQb/ArcGIS/rest/services
+    nashville_tn:
+      category: cities
+      metadata:
+        serviceType: Directory
+        version: '10.81'
+      name: Nashville, TN
+      url: https://maps.nashville.gov/arcgis/rest/services
+    orlando_fl:
+      category: cities
+      metadata:
+        serviceType: Directory
+        version: '10.91'
+      name: Orlando, FL
+      url: https://gis.orlando.gov/server/rest/services
+    redmond:
+      name: Redmond
+      url: https://gis.redmond.gov/arcgis/rest/services
+    seattle:
+      data_portal: https://data.seattle.gov/
+      name: Seattle
+      url: https://gisrevprxy.seattle.gov/arcgis/rest/services
+    tacoma:
+      data_portal: https://data.cityoftacoma.org/
+      name: Tacoma
+      url: https://map.cityoftacoma.org/arcgis/rest/services
+  counties:
+    king_county:
+      data_portal: https://data.kingcounty.gov/
+      name: King County
+      open_data: https://gis-kingcounty.opendata.arcgis.com/
+      url: https://gisdata.kingcounty.gov/arcgis/rest/services
+    kitsap_county:
+      name: Kitsap County
+      open_data: https://kitsap.maps.arcgis.com/home/index.html
+      url: https://gis.kitsapgov.com/arcgis/rest/services
+    pierce_county:
+      data_portal: https://data.piercecountywa.gov/
+      name: Pierce County
+      open_data: https://gisdata-piercecowa.opendata.arcgis.com/
+      url: https://matterhorn.co.pierce.wa.us/arcgis/rest/services
+    snohomish_county:
+      name: Snohomish County
+      open_data: https://snohomish-county-open-data-portal-snoco-gis.hub.arcgis.com/
+      url: https://services6.arcgis.com/z6WYi9VRHfgwgtyW/ArcGIS/rest/services
+    thurston_county:
+      name: Thurston County
+      open_data: https://thurston-geodata.org/
+      url: https://gis.thurstoncountywa.gov/arcgis/rest/services
+    washington_county:
+      name: Washington County
+      url: https://gis.washingtoncountyny.gov/arcgis/rest/services
