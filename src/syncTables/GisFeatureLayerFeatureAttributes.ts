@@ -1,7 +1,7 @@
-import * as coda from '@codahq/packs-sdk';
-import { IFeature } from '@esri/arcgis-rest-request';
-import { ArcGISHelper } from '../helpers/arcgis';
-import { GisFeatureLayerFeatureAttributes_Schema } from '../schemas/GisFeatureLayerFeatureAttributes_Schema';
+import * as coda from "@codahq/packs-sdk";
+import {IFeature} from "@esri/arcgis-rest-request";
+import {ArcGISHelper} from "../helpers/arcgis";
+import {GisFeatureLayerFeatureAttributes_Schema} from "../schemas/GisFeatureLayerFeatureAttributes_Schema";
 
 interface GisFeatureLayerFeatureAttribute {
   id: string;
@@ -54,7 +54,11 @@ interface ArcGISField {
   subtypes?: any[];
 }
 
-function formatFieldAttribute(field: ArcGISField, featureId: number, value: any): GisFeatureLayerFeatureAttribute {
+function formatFieldAttribute(
+  field: ArcGISField,
+  featureId: number,
+  value: any,
+): GisFeatureLayerFeatureAttribute {
   const {
     name,
     alias = name,
@@ -66,16 +70,16 @@ function formatFieldAttribute(field: ArcGISField, featureId: number, value: any)
     precision,
     scale,
     defaultValue,
-    validationRule = '',
-    validationMessage = '',
+    validationRule = "",
+    validationMessage = "",
     isSystemMaintained = false,
     visible = true,
-    modelName = '',
+    modelName = "",
     hasGlobalID = false,
-    globalIDField = '',
-    typeIDField = '',
-    relationships = '{}',
-    subtypes = '{}',
+    globalIDField = "",
+    typeIDField = "",
+    relationships = "{}",
+    subtypes = "{}",
   } = field;
 
   return {
@@ -110,13 +114,19 @@ function formatFieldAttribute(field: ArcGISField, featureId: number, value: any)
 async function syncGisFeatureLayerFeatureAttributes(
   params: [string, string | undefined],
   context: coda.SyncExecutionContext,
-): Promise<coda.SyncFormulaResult<string, string, typeof GisFeatureLayerFeatureAttributes_Schema>> {
+): Promise<
+  coda.SyncFormulaResult<
+    string,
+    string,
+    typeof GisFeatureLayerFeatureAttributes_Schema
+  >
+> {
   const [layerUrl, whereClause] = params;
   const normalizedUrl = ArcGISHelper.validateUrl(layerUrl);
 
   try {
     const layerInfoResponse = await context.fetcher.fetch({
-      method: 'GET',
+      method: "GET",
       url: `${normalizedUrl}?f=json`,
     });
 
@@ -126,16 +136,16 @@ async function syncGisFeatureLayerFeatureAttributes(
       context,
       `${normalizedUrl}/query`,
       {
-        f: 'json',
-        where: whereClause || '1=1',
-        outFields: '*',
+        f: "json",
+        where: whereClause || "1=1",
+        outFields: ["*"],
         returnGeometry: false,
       },
       1000,
     );
 
     if (!response || response.length === 0) {
-      throw new coda.UserVisibleError('No features found in this layer.');
+      throw new coda.UserVisibleError("No features found in this layer.");
     }
 
     // Create a flat list of all attributes
@@ -145,7 +155,11 @@ async function syncGisFeatureLayerFeatureAttributes(
       if (featureId) {
         layerInfo.fields?.forEach((field: ArcGISField) => {
           attributes.push({
-            ...formatFieldAttribute(field, featureId, feature.attributes?.[field.name]),
+            ...formatFieldAttribute(
+              field,
+              featureId,
+              feature.attributes?.[field.name],
+            ),
             objectId: featureId,
           });
         });
@@ -159,7 +173,7 @@ async function syncGisFeatureLayerFeatureAttributes(
     if (error instanceof coda.UserVisibleError) {
       throw error;
     }
-    throw new coda.UserVisibleError('Failed to fetch layer attributes.');
+    throw new coda.UserVisibleError("Failed to fetch layer attributes.");
   }
 }
 
@@ -170,31 +184,35 @@ export const GisFeatureLayerFeatureAttributes: coda.SyncTableOptions<
   typeof GisFeatureLayerFeatureAttributes_Schema,
   coda.SyncExecutionContext
 > = {
-  name: 'GisFeatureLayerFeatureAttributes',
-  description: 'Lists all attributes of features in the specified feature layer.',
-  identityName: 'featureAttributeIdentifier',
+  name: "GisFeatureLayerFeatureAttributes",
+  description:
+    "Lists all attributes of features in the specified feature layer.",
+  identityName: "featureAttributeIdentifier",
   schema: GisFeatureLayerFeatureAttributes_Schema,
   formula: {
-    name: 'SyncGisFeatureLayerFeatureAttributes',
-    description: 'Syncs all feature attributes from the specified layer.',
+    name: "SyncGisFeatureLayerFeatureAttributes",
+    description: "Syncs all feature attributes from the specified layer.",
     parameters: [
       coda.makeParameter({
         type: coda.ParameterType.String,
-        name: 'layerUrl',
-        description: 'URL of the feature layer.',
+        name: "layerUrl",
+        description: "URL of the feature layer.",
         required: true,
       }),
       coda.makeParameter({
         type: coda.ParameterType.String,
-        name: 'whereClause',
-        description: 'SQL where clause to filter features.',
+        name: "whereClause",
+        description: "SQL where clause to filter features.",
         required: false,
       }),
     ],
     execute: async (params, context) => {
       const layerUrl = params[0] as string;
       const whereClause = params[1] as string | undefined;
-      return syncGisFeatureLayerFeatureAttributes([layerUrl, whereClause], context);
+      return syncGisFeatureLayerFeatureAttributes(
+        [layerUrl, whereClause],
+        context,
+      );
     },
   },
 };

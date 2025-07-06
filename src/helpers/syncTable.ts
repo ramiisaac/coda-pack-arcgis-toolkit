@@ -1,24 +1,16 @@
 // src/helpers/syncTable.ts
 
-import * as coda from '@codahq/packs-sdk';
-import { ObjectSchema, ParamDefs, SyncExecutionContext, SyncTableOptions } from '@codahq/packs-sdk';
-import { IFeature } from '@esri/arcgis-rest-request';
-import { ValidationError } from '../errors/ValidationError';
-import { ArcGISHelper } from './arcgis';
-import { CodaErrorHandler } from './errorHandler';
-
-export interface SyncTableDef<T> {
-  name: string;
-  description: string;
-  identityName: string;
-  schema: ObjectSchema<string, string>;
-  formula: {
-    name: string;
-    description: string;
-    parameters: ParamDefs;
-    execute: (params: coda.ParamValues<ParamDefs>, context: coda.SyncExecutionContext) => Promise<{ result: T[] }>;
-  };
-}
+import * as coda from "@codahq/packs-sdk";
+import {
+  ObjectSchema,
+  ParamDefs,
+  SyncExecutionContext,
+  SyncTableOptions,
+} from "@codahq/packs-sdk";
+import {IFeature} from "@esri/arcgis-rest-request";
+import {ValidationError} from "../errors/ValidationError";
+import {ArcGISHelper} from "./arcgis";
+import {CodaErrorHandler} from "./errorHandler";
 
 export abstract class BaseSyncTable<T extends Record<string, any>> {
   public static tableName: string;
@@ -29,23 +21,35 @@ export abstract class BaseSyncTable<T extends Record<string, any>> {
     name: string;
     description: string;
     parameters: ParamDefs;
-    execute: (params: any, context: coda.SyncExecutionContext) => Promise<{ result: any[] }>;
+    execute: (
+      params: any,
+      context: coda.SyncExecutionContext,
+    ) => Promise<{result: any[]}>;
   };
 
   protected constructor(
-    options: SyncTableOptions<string, string, ParamDefs, ObjectSchema<string, string>, SyncExecutionContext>,
+    options: SyncTableOptions<
+      string,
+      string,
+      ParamDefs,
+      ObjectSchema<string, string>,
+      SyncExecutionContext
+    >,
   ) {
     const cls = this.constructor as any;
     cls.tableName = options.name;
     cls.identityName = options.identityName;
-    cls.description = options.description || '';
+    cls.description = options.description || "";
     cls.schema = options.schema;
     cls.formula = {
       ...options.formula,
-      execute: async (params: coda.ParamValues<ParamDefs>, context: coda.SyncExecutionContext) => {
+      execute: async (
+        params: coda.ParamValues<ParamDefs>,
+        context: coda.SyncExecutionContext,
+      ) => {
         try {
-          const { result } = await options.formula.execute(params, context);
-          return { result: result as T[] };
+          const {result} = await options.formula.execute(params, context);
+          return {result: result as T[]};
         } catch (error) {
           this.handleError(error);
         }
@@ -77,7 +81,12 @@ export abstract class BaseSyncTable<T extends Record<string, any>> {
     pageSize: number = 1000,
   ): Promise<R[]> {
     try {
-      return await ArcGISHelper.fetchAllPages<R>(context, url, params, pageSize);
+      return await ArcGISHelper.fetchAllPages<R>(
+        context,
+        url,
+        params,
+        pageSize,
+      );
     } catch (error) {
       this.handleError(error);
     }
@@ -97,7 +106,9 @@ export abstract class BaseSyncTable<T extends Record<string, any>> {
 
 declare function setTimeout(callback: () => void, ms: number): number;
 
-export function SyncTable<T extends new (...args: any[]) => BaseSyncTable<any>>(target: T) {
+export function SyncTable<T extends new (...args: any[]) => BaseSyncTable<any>>(
+  target: T,
+) {
   return class extends target {
     static [Symbol.toPrimitive](): coda.SyncTable {
       return (this as any).getSyncTable();

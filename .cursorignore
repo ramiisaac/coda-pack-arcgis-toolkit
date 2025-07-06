@@ -1,4 +1,8 @@
 ignore/
 node_modules/
-inspector/deprecated/
-inspector/results/**.json
+inspector/
+src/__tests__/
+.tmp/
+__tests__/
+new/
+    

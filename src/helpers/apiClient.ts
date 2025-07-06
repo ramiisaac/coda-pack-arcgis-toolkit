@@ -1,37 +1,57 @@
-import * as coda from '@codahq/packs-sdk';
-import { ApiError } from '../errors/ApiError';
-import { ApiClient } from '../types/common';
-import { CodaErrorHandler } from './errorHandler';
+import * as coda from "@codahq/packs-sdk";
+import {
+  ApiBadRequestError,
+  ApiError,
+  ApiForbiddenError,
+  ApiInternalServerError,
+  ApiNotFoundError,
+  ApiUnauthorizedError,
+} from "../errors/ApiError";
+import {ApiClient} from "../types/schemas";
 
 export class CodaApiClient implements ApiClient {
   constructor(private readonly context: coda.ExecutionContext) {}
 
-  async fetch<T>(
-    url: string,
-    options: coda.FetchRequest = {
-      method: 'GET',
-      url: url,
-    },
-  ): Promise<T> {
+  async fetch<T>(url: string, options: RequestInit): Promise<T> {
     try {
-      const response = await this.context.fetcher.fetch({
-        method: options.method || 'GET',
-        url: options.url,
-        headers: options.headers,
-        body: options.body,
-        form: options.form,
-        cacheTtlSecs: options.cacheTtlSecs || 300,
-      });
-
-      if (!response.status || response.status < 200 || response.status >= 300) {
-        throw new ApiError(`API request failed with status ${response.status}`, response.status, response.body);
+      const response = await fetch(url, options);
+      if (!response.ok) {
+        switch (response.status) {
+          case 400:
+            throw new ApiBadRequestError("Bad Request", await response.json());
+          case 401:
+            throw new ApiUnauthorizedError(
+              "Unauthorized",
+              await response.json(),
+            );
+          case 403:
+            throw new ApiForbiddenError("Forbidden", await response.json());
+          case 404:
+            throw new ApiNotFoundError("Not Found", await response.json());
+          case 500:
+            throw new ApiInternalServerError(
+              "Internal Server Error",
+              await response.json(),
+            );
+          // ... handle other status codes as needed ...
+          default:
+            throw new ApiError(
+              "An unexpected error occurred",
+              response.status,
+              await response.json(),
+            );
+        }
       }
-
-      return response.body as T;
+      return response.json() as Promise<T>;
     } catch (error) {
-      const errorHandler = new CodaErrorHandler();
-      errorHandler.handle(error);
+      if (error instanceof ApiError) {
+        throw error;
+      }
+      throw new ApiError(
+        "Network error or invalid JSON response",
+        undefined,
+        error,
+      );
     }
-    return undefined as T;
   }
 }

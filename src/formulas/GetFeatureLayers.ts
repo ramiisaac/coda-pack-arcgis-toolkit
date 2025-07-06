@@ -1,19 +1,16 @@
-// ..src/formulas/GetFeatureLayers.ts
+// path: ../src/formulas/GetFeatureLayers.ts
 
-import * as coda from '@codahq/packs-sdk';
+import * as coda from "@codahq/packs-sdk";
+import {getFeatureLayers} from "../functions/getFeatureLayers";
+import {GetFeatureLayers_Schema} from "../schemas/GetFeatureLayers_Schema";
 
-export const GetFeatureLayers = coda.makeFormula({
-  name: 'GetFeatureLayers',
-  description: 'Retrieves all feature layers from an ArcGIS REST service.',
+export const GetFeatureLayers: coda.FormulaDefinition<any, any, any> = {
+  name: "GetFeatureLayers",
+  description: "Retrieves all feature layers from an ArcGIS REST service.",
   parameters: [],
   resultType: coda.ValueType.Array,
-  items: coda.makeObjectSchema({
-    properties: {
-      name: { type: coda.ValueType.String },
-    },
-  }),
-  execute: async context => {
-    const executor = new GetFeatureLayers();
-    return executor.execute(context);
+  items: GetFeatureLayers_Schema,
+  execute: async function (params, context) {
+    return getFeatureLayers(context);
   },
-});
+};

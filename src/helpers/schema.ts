@@ -1,9 +1,12 @@
-import * as coda from '@codahq/packs-sdk';
+import * as coda from "@codahq/packs-sdk";
 
 /**
  * Creates a basic object schema with the given properties.
  */
-export function makeObjectSchema<K extends string = string, L extends string = string>(
+export function makeObjectSchema<
+  K extends string = string,
+  L extends string = string,
+>(
   properties: coda.ObjectSchemaProperties,
   options: Partial<coda.ObjectSchemaDefinition<K, L>> = {},
 ): coda.ObjectSchema<K, L> {
@@ -17,12 +20,12 @@ export function makeObjectSchema<K extends string = string, L extends string = s
 /**
  * Creates a reference schema from an object schema.
  */
-export function makeReferenceSchema<K extends string = string, L extends string = string>(
-  schema: coda.ObjectSchema<K, L>,
-  name: string,
-): coda.Schema {
+export function makeReferenceSchema<
+  K extends string = string,
+  L extends string = string,
+>(schema: coda.ObjectSchema<K, L>, name: string): coda.Schema {
   if (!name) {
-    throw new Error('Reference schema requires a name property');
+    throw new Error("Reference schema requires a name property");
   }
 
   return coda.makeObjectSchema({
@@ -37,7 +40,9 @@ export function makeReferenceSchema<K extends string = string, L extends string 
 /**
  * Create a string schema with optional properties.
  */
-export function makeStringSchema(options: Partial<coda.StringSchema> = {}): coda.StringSchema {
+export function makeStringSchema(
+  options: Partial<coda.StringSchema> = {},
+): coda.StringSchema {
   return {
     type: coda.ValueType.String,
     ...options,
@@ -47,7 +52,9 @@ export function makeStringSchema(options: Partial<coda.StringSchema> = {}): coda
 /**
  * Create a number schema with optional properties.
  */
-export function makeNumberSchema(options: Partial<coda.NumberSchema> = {}): coda.NumberSchema {
+export function makeNumberSchema(
+  options: Partial<coda.NumberSchema> = {},
+): coda.NumberSchema {
   return {
     type: coda.ValueType.Number,
     ...options,
@@ -57,7 +64,9 @@ export function makeNumberSchema(options: Partial<coda.NumberSchema> = {}): coda
 /**
  * Create a date schema with optional properties.
  */
-export function makeDateSchema(options: Partial<coda.StringSchema> = {}): coda.StringSchema {
+export function makeDateSchema(
+  options: Partial<coda.StringSchema> = {},
+): coda.StringSchema {
   return {
     type: coda.ValueType.String,
     codaType: coda.ValueHintType.Date,
@@ -68,7 +77,9 @@ export function makeDateSchema(options: Partial<coda.StringSchema> = {}): coda.S
 /**
  * Create a time schema with optional properties.
  */
-export function makeTimeSchema(options: Partial<coda.StringSchema> = {}): coda.StringSchema {
+export function makeTimeSchema(
+  options: Partial<coda.StringSchema> = {},
+): coda.StringSchema {
   return {
     type: coda.ValueType.String,
     codaType: coda.ValueHintType.Time,
@@ -79,7 +90,9 @@ export function makeTimeSchema(options: Partial<coda.StringSchema> = {}): coda.S
 /**
  * Create a date time schema with optional properties.
  */
-export function makeDateTimeSchema(options: Partial<coda.StringSchema> = {}): coda.StringSchema {
+export function makeDateTimeSchema(
+  options: Partial<coda.StringSchema> = {},
+): coda.StringSchema {
   return {
     type: coda.ValueType.String,
     codaType: coda.ValueHintType.DateTime,
@@ -90,7 +103,9 @@ export function makeDateTimeSchema(options: Partial<coda.StringSchema> = {}): co
 /**
  * Create an image schema with optional properties.
  */
-export function makeImageSchema(options: Partial<coda.StringSchema> = {}): coda.StringSchema {
+export function makeImageSchema(
+  options: Partial<coda.StringSchema> = {},
+): coda.StringSchema {
   return {
     type: coda.ValueType.String,
     codaType: coda.ValueHintType.ImageReference,
@@ -101,9 +116,13 @@ export function makeImageSchema(options: Partial<coda.StringSchema> = {}): coda.
 /**
  * Create a scale schema with validation.
  */
-export function makeScaleSchema(min: number, max: number, options: Partial<coda.NumberSchema> = {}): coda.NumberSchema {
+export function makeScaleSchema(
+  min: number,
+  max: number,
+  options: Partial<coda.NumberSchema> = {},
+): coda.NumberSchema {
   if (min >= max) {
-    throw new Error('Scale minimum must be less than maximum');
+    throw new Error("Scale minimum must be less than maximum");
   }
 
   return {
@@ -118,7 +137,9 @@ export function makeScaleSchema(min: number, max: number, options: Partial<coda.
 /**
  * Create a toggle schema with optional properties.
  */
-export function makeToggleSchema(options: Partial<coda.BooleanSchema> = {}): coda.BooleanSchema {
+export function makeToggleSchema(
+  options: Partial<coda.BooleanSchema> = {},
+): coda.BooleanSchema {
   return {
     type: coda.ValueType.Boolean,
     codaType: coda.ValueHintType.Toggle,
@@ -135,13 +156,18 @@ export function makeSelectListSchema<T extends string | number>(
     value: T;
   }>,
   allowNewValues: boolean = false,
-  schemaOptions: Partial<T extends number ? coda.NumberSchema : coda.StringSchema> = {},
+  schemaOptions: Partial<
+    T extends number ? coda.NumberSchema : coda.StringSchema
+  > = {},
 ): T extends number ? coda.NumberSchema : coda.StringSchema {
   if (!options?.length) {
-    throw new Error('Select list requires at least one option');
+    throw new Error("Select list requires at least one option");
   }
 
-  const schemaType = typeof options[0].value === 'number' ? coda.ValueType.Number : coda.ValueType.String;
+  const schemaType =
+    typeof options[0].value === "number"
+      ? coda.ValueType.Number
+      : coda.ValueType.String;
 
   return {
     type: schemaType,
@@ -151,3 +177,38 @@ export function makeSelectListSchema<T extends string | number>(
     ...schemaOptions,
   } as any;
 }
+
+// Removed the interface and use the schema instead
+// interface ParcelAttributes {
+//   PARCEL_ID: string;
+//   ADDRESS: string;
+//   VALUE: number;
+//   ACRES: number;
+//   ZONING: string;
+//   SALE_DATE: string;
+// }
+
+// interface ParcelCardResult {
+//   name: string;
+//   description: string;
+//   address: string;
+//   value: number;
+//   acres: number;
+//   zoning: string;
+//   saleDate: string;
+//   url: string;
+// }
+
+// Define the schema for the parcel card
+// const ParcelSchema = coda.makeObjectSchema({
+//   properties: {
+//     name: { type: coda.ValueType.String },
+//     description: { type: coda.ValueType.String },
+//     address: { type: coda.ValueType.String },
+//     value: { type: coda.ValueType.Number },
+//     acres: { type: coda.ValueType.Number },
+//     zoning: { type: coda.ValueType.String },
+//     saleDate: { type: coda.ValueType.String },
+//     url: { type: coda.ValueType.String },
+//   },
+// });

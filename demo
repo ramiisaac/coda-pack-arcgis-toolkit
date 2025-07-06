@@ -1,0 +1,31 @@
+View Footprints:
+
+    - ArcGIS Online Map Viewer
+    - ArcGIS Online Map Viewer (Legacy)
+
+Folders:
+
+    - View Footprints
+    - Supported Interfaces
+    - Services
+        - MapServer
+        - FeatureServer
+        - ImageServer
+        - GeocodeServer
+        - WMSServer
+        - GeoRSS
+        - GeoJSON
+        - KML
+        - CSV
+        - JSON
+
+Services:
+
+    { not sure about this }
+
+Supported Interfaces:
+    
+    - REST
+    - SOAP
+    - Sitemap
+    - Geo Sitemap

@@ -1,7 +1,7 @@
-import * as coda from '@codahq/packs-sdk';
-import { ArcGISHelper } from '../helpers/arcgis';
-import { GisRestServicesDirectory_Schema } from '../schemas/GisRestServicesDirectory_Schema';
-import { ArcGISResponse } from '../types/common';
+import * as coda from "@codahq/packs-sdk";
+import {ArcGISHelper} from "../helpers/arcgis";
+import {GisRestServicesDirectory_Schema} from "../schemas/GisRestServicesDirectory_Schema";
+import {ArcGISResponse} from "../types/schemas";
 
 interface ArcGISServiceDirectory {
   currentVersion?: number;
@@ -59,41 +59,44 @@ interface GisRestServicesDirectoryModel {
   sceneServiceCount: number;
 }
 
-function formatDirectory(data: ArcGISServiceDirectory, baseUrl: string): GisRestServicesDirectoryModel {
+function formatDirectory(
+  data: ArcGISServiceDirectory,
+  baseUrl: string,
+): GisRestServicesDirectoryModel {
   const now = new Date().toISOString();
   const services = data.services || [];
   const serviceCounts = services.reduce(
     (acc, service) => {
       acc.serviceCount++;
       switch (service.type) {
-        case 'FeatureServer':
+        case "FeatureServer":
           acc.featureServiceCount++;
           break;
-        case 'MapServer':
+        case "MapServer":
           acc.mapServiceCount++;
           break;
-        case 'ImageServer':
+        case "ImageServer":
           acc.imageServiceCount++;
           break;
-        case 'GeometryServer':
+        case "GeometryServer":
           acc.geometryServiceCount++;
           break;
-        case 'GeoprocessingServer':
+        case "GeoprocessingServer":
           acc.geoprocessingServiceCount++;
           break;
-        case 'NetworkServer':
+        case "NetworkServer":
           acc.networkServiceCount++;
           break;
-        case 'GeocodingServer':
+        case "GeocodingServer":
           acc.geocodingServiceCount++;
           break;
-        case 'StreamServer':
+        case "StreamServer":
           acc.streamServiceCount++;
           break;
-        case 'VectorTileServer':
+        case "VectorTileServer":
           acc.vectorTileServiceCount++;
           break;
-        case 'SceneServer':
+        case "SceneServer":
           acc.sceneServiceCount++;
           break;
       }
@@ -116,11 +119,11 @@ function formatDirectory(data: ArcGISServiceDirectory, baseUrl: string): GisRest
 
   return {
     id: baseUrl,
-    name: data.name || 'ArcGIS Services Directory',
-    type: 'ArcGIS Services Directory',
+    name: data.name || "ArcGIS Services Directory",
+    type: "ArcGIS Services Directory",
     url: baseUrl,
-    description: data.description || '',
-    version: data.currentVersion?.toString() || data.fullVersion || 'Unknown',
+    description: data.description || "",
+    version: data.currentVersion?.toString() || data.fullVersion || "Unknown",
     serviceCount: serviceCounts.serviceCount,
     featureServiceCount: serviceCounts.featureServiceCount,
     mapServiceCount: serviceCounts.mapServiceCount,
@@ -138,22 +141,26 @@ function formatDirectory(data: ArcGISServiceDirectory, baseUrl: string): GisRest
 async function syncGisRestServicesDirectory(
   params: [string],
   context: coda.SyncExecutionContext,
-): Promise<coda.SyncFormulaResult<string, string, typeof GisRestServicesDirectory_Schema>> {
+): Promise<
+  coda.SyncFormulaResult<string, string, typeof GisRestServicesDirectory_Schema>
+> {
   const [baseUrl] = params;
   const normalizedUrl = ArcGISHelper.validateUrl(baseUrl);
 
   try {
     const response = await context.fetcher.fetch({
-      method: 'GET',
+      method: "GET",
       url: `${normalizedUrl}?f=json`,
     });
 
     const data = response.body as ArcGISResponse;
     if (!data) {
-      throw new coda.UserVisibleError('Invalid response from ArcGIS server.');
+      throw new coda.UserVisibleError("Invalid response from ArcGIS server.");
     }
 
-    const result = [formatDirectory(data as ArcGISServiceDirectory, normalizedUrl)];
+    const result = [
+      formatDirectory(data as ArcGISServiceDirectory, normalizedUrl),
+    ];
 
     return {
       result,
@@ -162,7 +169,7 @@ async function syncGisRestServicesDirectory(
     if (error instanceof coda.UserVisibleError) {
       throw error;
     }
-    throw new coda.UserVisibleError('Failed to fetch services directory.');
+    throw new coda.UserVisibleError("Failed to fetch services directory.");
   }
 }
 
@@ -173,22 +180,25 @@ export const GisRestServicesDirectory: coda.SyncTableOptions<
   typeof GisRestServicesDirectory_Schema,
   coda.SyncExecutionContext
 > = {
-  name: 'GisRestServicesDirectory',
-  description: 'Lists information about an ArcGIS REST services directory.',
-  identityName: 'directoryIdentifier',
+  name: "GisRestServicesDirectory",
+  description: "Lists information about an ArcGIS REST services directory.",
+  identityName: "directoryIdentifier",
   schema: GisRestServicesDirectory_Schema,
   formula: {
-    name: 'SyncGisRestServicesDirectory',
-    description: 'Syncs information about an ArcGIS REST services directory.',
+    name: "SyncGisRestServicesDirectory",
+    description: "Syncs information about an ArcGIS REST services directory.",
     parameters: [
       coda.makeParameter({
         type: coda.ParameterType.String,
-        name: 'baseUrl',
-        description: 'Base URL of the ArcGIS REST services directory.',
+        name: "baseUrl",
+        description: "Base URL of the ArcGIS REST services directory.",
         required: true,
       }),
     ],
-    execute: async (params: coda.ParamValues<coda.ParamDefs>, context: coda.SyncExecutionContext) => {
+    execute: async (
+      params: coda.ParamValues<coda.ParamDefs>,
+      context: coda.SyncExecutionContext,
+    ) => {
       const baseUrl = params[0] as string;
       return syncGisRestServicesDirectory([baseUrl], context);
     },

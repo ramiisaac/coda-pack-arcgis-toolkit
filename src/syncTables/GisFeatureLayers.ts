@@ -1,7 +1,7 @@
-import * as coda from '@codahq/packs-sdk';
-import { ArcGISHelper } from '../helpers/arcgis';
-import { GisFeatureLayers_Schema } from '../schemas/GisFeatureLayers_Schema';
-import { ArcGISResponse } from '../types/common';
+import * as coda from "@codahq/packs-sdk";
+import {ArcGISHelper} from "../helpers/arcgis";
+import {GisFeatureLayers_Schema} from "../schemas/GisFeatureLayers_Schema";
+import {ArcGISResponse} from "../types/schemas";
 
 interface GisFeatureLayer {
   id: string;
@@ -31,7 +31,7 @@ function formatLayer(layer: ArcGISLayer, index: number): GisFeatureLayer {
     name: layer.name,
     type: layer.type,
     geometryType: layer.geometryType,
-    capabilities: layer.capabilities.split(', '),
+    capabilities: layer.capabilities.split(", "),
     supportedQueryFormats: layer.supportedQueryFormats,
     supportedOperations: layer.supportedOperations,
   };
@@ -40,22 +40,26 @@ function formatLayer(layer: ArcGISLayer, index: number): GisFeatureLayer {
 async function syncGisFeatureLayers(
   params: [string],
   context: coda.SyncExecutionContext,
-): Promise<coda.SyncFormulaResult<string, string, typeof GisFeatureLayers_Schema>> {
+): Promise<
+  coda.SyncFormulaResult<string, string, typeof GisFeatureLayers_Schema>
+> {
   const [serviceUrl] = params;
   const normalizedUrl = ArcGISHelper.validateUrl(serviceUrl);
 
   try {
     const response = await context.fetcher.fetch({
-      method: 'GET',
+      method: "GET",
       url: `${normalizedUrl}?f=json`,
     });
 
     const data = response.body as ArcGISResponse;
     if (!data.layers || !Array.isArray(data.layers)) {
-      throw new coda.UserVisibleError('No layers found in this service.');
+      throw new coda.UserVisibleError("No layers found in this service.");
     }
 
-    const result = data.layers.map((layer, index) => formatLayer(layer as ArcGISLayer, index));
+    const result = data.layers.map((layer, index) =>
+      formatLayer(layer as ArcGISLayer, index),
+    );
 
     return {
       result,
@@ -64,7 +68,7 @@ async function syncGisFeatureLayers(
     if (error instanceof coda.UserVisibleError) {
       throw error;
     }
-    throw new coda.UserVisibleError('Failed to fetch feature layers.');
+    throw new coda.UserVisibleError("Failed to fetch feature layers.");
   }
 }
 
@@ -75,18 +79,18 @@ export const GisFeatureLayers: coda.SyncTableOptions<
   typeof GisFeatureLayers_Schema,
   coda.SyncExecutionContext
 > = {
-  name: 'GisFeatureLayers',
-  description: 'Lists all feature layers in the specified service.',
-  identityName: 'layerIdentifier',
+  name: "GisFeatureLayers",
+  description: "Lists all feature layers in the specified service.",
+  identityName: "layerIdentifier",
   schema: GisFeatureLayers_Schema,
   formula: {
-    name: 'SyncGisFeatureLayers',
-    description: 'Syncs all feature layers from the specified service.',
+    name: "SyncGisFeatureLayers",
+    description: "Syncs all feature layers from the specified service.",
     parameters: [
       coda.makeParameter({
         type: coda.ParameterType.String,
-        name: 'serviceUrl',
-        description: 'URL of the feature service.',
+        name: "serviceUrl",
+        description: "URL of the feature service.",
         required: true,
       }),
     ],

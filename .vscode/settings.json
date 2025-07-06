@@ -7,15 +7,14 @@
     "**/.DS_Store": true,
     "**/Thumbs.db": true,
     "**/.retool_types/**": true,
-    "**/*tsconfig.json": true,
     ".cache": true,
     "retool.config.json": true,
     "renovate.json": true,
     "yarn.lock": true,
     "inspector/yarn.lock": true,
-    "inspector": true,
     "new": true,
-    "node_modules": true
+    "node_modules": true,
+    "inspector": true
   },
 
   "editor.tabCompletion": "on",
@@ -25,24 +24,23 @@
   "editor.formatOnSaveMode": "file",
   "editor.codeActionsOnSave": {
     "source.fixAll.eslint": "always",
-    "source.organizeImports": "explicit",
+    "source.organizeImports": "always",
     "source.addMissingImports.ts": "always",
     "source.fixAll": "always",
-    "source.fixAll.markdownlint": "always"
+    "source.fixAll.markdownlint": "always",
+    "source.fixAll.prettier": "always",
+    "source.organizeLinkDefinitions": "always"
   },
-  "editor.quickSuggestions": {
-    "other": true,
-    "comments": true,
-    "strings": true
-  },
+  
   "editor.defaultFormatter": "dbaeumer.vscode-eslint",
 
   "eslint.enable": true,
-  "eslint.alwaysShowStatus": true,
   "eslint.lintTask.enable": true,
   "eslint.options": {
-    "overrideConfigFile": "eslint.config.js"
+    "eslint.alwaysShowStatus": true,
+    "overrideConfigFile": "eslintrc.js"
   },
+
   "eslint.validate": [
     "javascript",
     "typescript",
@@ -55,11 +53,13 @@
   "typescript.tsdk": "node_modules/typescript/lib",
   "typescript.enablePromptUseWorkspaceTsdk": true,
   "typescript.validate.enable": true,
+  
   "typescript.updateImportsOnFileMove.enabled": "always",
+  "typescript.format.enable": true,
 
   "prettier.requireConfig": true,
   "prettier.useEditorConfig": true,
-  "prettier.enable": false,
+  "prettier.enable": true,
   
   "breadcrumbs.enabled": true,
   "workbench.colorCustomizations": {
@@ -74,11 +74,8 @@
     "problems.fontWeight": "medium",
     "problems.fontStyle": "normal"
   },
-  
-  "hide-files.files": [
-    "inspector",
-    "new",
-    "node_modules"
+  "hide-files.files.exclude": [
+    "tsconfig.tsbuildinfo"
   ],
 
   "fileGroup.scripts": {
@@ -92,5 +89,19 @@
         }
       ]
     }
-  }
+  },
+
+  "[markdown]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+
+  "files.associations": {
+    "*.ts": "typescript",
+    "*.json": "jsonc"
+  },
+  
 }
