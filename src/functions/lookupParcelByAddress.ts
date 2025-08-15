@@ -6,26 +6,26 @@ export async function lookupParcelByAddress(
   context: coda.ExecutionContext,
 ) {
   try {
-    const url =
+    let url =
       "https://arcgis.com/arcgis/rest/services/Parcels/FeatureServer/0/query";
-    const params = {
+    let params = {
       f: "json",
       where: `ADDRESS='${address}'`,
       outFields: ["*"],
       returnGeometry: false,
     };
-    const queryParams = buildQueryParams(params);
-    const response = await context.fetcher.fetch({
+    let queryParams = buildQueryParams(params);
+    let response = await context.fetcher.fetch({
       method: "GET",
       url: coda.withQueryParams(url, queryParams),
     });
-    const features = response.body.features || [];
+    let features = response.body.features || [];
     if (features.length === 0) {
       throw new coda.UserVisibleError(
         "No parcel found with the provided address.",
       );
     }
-    const attributes = features[0].attributes;
+    let attributes = features[0].attributes;
     return {
       PARCEL_ID: attributes.PARCEL_ID,
       APN: attributes.APN,

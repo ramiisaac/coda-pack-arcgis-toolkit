@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import * as coda from "@codahq/packs-sdk";
 import {ObjectSchema} from "@codahq/packs-sdk";
 import {
@@ -38,10 +39,10 @@ export interface SpatialResponse {
   }>;
 }
 
-interface ServiceFeature {
+export interface _ServiceFeature {
   OBJECTID: number;
   ATTRIBUTES: Record<string, unknown>;
-  GEOMETRY: any;
+  GEOMETRY: Record<string, unknown>;
 }
 
 export interface ArcGISFeature extends IFeature {
@@ -56,7 +57,7 @@ interface ArcGISQueryFeature {
   };
 }
 
-interface ArcGISQueryResponse {
+export interface _ArcGISQueryResponse {
   features?: ArcGISQueryFeature[];
   error?: {
     code: number;
@@ -101,7 +102,7 @@ export interface ArcGISLayerResponse {
     message: string;
   };
 }
-interface ArcGISService {
+export interface _ArcGISService {
   SERVICE_NAME: string;
   SERVICE_TYPE: string;
   SERVICE_URL: string;

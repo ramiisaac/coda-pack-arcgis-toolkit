@@ -9,14 +9,15 @@ export async function getParcel(
   context: coda.ExecutionContext,
 ): Promise<coda.Type<typeof ParcelCard_Schema> | null> {
   try {
-    const queryParams: QueryParameters = {
+    let queryParams: QueryParameters = {
       f: "json",
       where: `PARCELID = '${parcelId}'`,
       outFields: "*",
       returnGeometry: false,
     };
-    const url = `https://arcgis.com/arcgis/rest/services/Parcels/FeatureServer/0/query`;
-    const response = await context.fetcher.fetch({
+    let url =
+      "https://arcgis.com/arcgis/rest/services/Parcels/FeatureServer/0/query";
+    let response = await context.fetcher.fetch({
       url: url,
       method: "GET",
       qs: queryParams,
@@ -31,10 +32,10 @@ export async function getParcel(
       );
     }
 
-    const featureResponse = response.body as FeatureResponse;
+    let featureResponse = response.body as FeatureResponse;
 
     if (featureResponse.features && featureResponse.features.length > 0) {
-      const attributes = featureResponse.features[0].attributes;
+      let attributes = featureResponse.features[0].attributes;
       return {
         PARCELID: attributes.PARCELID,
         APN: attributes.APN,

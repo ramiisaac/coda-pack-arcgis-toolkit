@@ -1,25 +1,31 @@
-import * as fs from 'fs/promises';
-import { generateTypes } from '../commands/generate';
+import * as fs from "fs-extra";
+import {generateTypes} from "../../inspector/src/commands/generate";
 
-jest.mock('fs/promises');
+jest.mock("fs-extra");
 const mockedFs = jest.mocked(fs);
 
-describe('Generate Command', () => {
+describe("Generate Command", () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
-  it('should generate types successfully', async () => {
+  it("should generate types successfully", async () => {
     mockedFs.writeFile.mockResolvedValue(void 0);
+    mockedFs.readFile.mockResolvedValue('{"test": "data"}');
+    mockedFs.mkdirpSync.mockReturnValue(void 0);
+    mockedFs.copy.mockResolvedValue(void 0);
 
-    const result = await generateTypes('https://test.com/graphql', { format: 'ts' });
-    expect(result).toBeDefined();
+    await expect(generateTypes("test-input.json", {
+      output: "./test-output",
+    })).resolves.not.toThrow();
     expect(mockedFs.writeFile).toHaveBeenCalled();
   });
 
-  it('should handle generation errors', async () => {
-    mockedFs.writeFile.mockRejectedValue(new Error('Write failed'));
+  it("should handle generation errors", async () => {
+    mockedFs.readFile.mockRejectedValue(new Error("File not found"));
 
-    await expect(generateTypes('https://invalid.com', { format: 'ts' })).rejects.toThrow();
+    await expect(
+      generateTypes("non-existent.json", {output: "./test-output"}),
+    ).rejects.toThrow();
   });
-}); 
+});

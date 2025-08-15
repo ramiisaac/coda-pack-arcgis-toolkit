@@ -12,8 +12,8 @@ export async function calculateStats(
   context: coda.ExecutionContext,
 ) {
   try {
-    const url = `https://arcgis.com/arcgis/rest/services/${tableName}/FeatureServer/0/query`;
-    const queryParams: QueryParameters = {
+    let url = `https://arcgis.com/arcgis/rest/services/${tableName}/FeatureServer/0/query`;
+    let queryParams: QueryParameters = {
       f: "json",
       where: whereClause || "1=1",
       outFields: [fieldToCalculate],
@@ -23,16 +23,16 @@ export async function calculateStats(
       orderByFields: groupByField,
     };
 
-    const response = await context.fetcher.fetch({
+    let response = await context.fetcher.fetch({
       method: "GET",
       url: coda.withQueryParams(url, queryParams),
     });
 
-    const data = response.body as StatisticsResponse;
+    let data = response.body as StatisticsResponse;
     handleArcGISError(data);
 
-    const result: any = {};
-    const groupStats = data.features || [];
+    let result: any = {};
+    let groupStats = data.features || [];
 
     if (data.statistics && data.statistics.length > 0) {
       result.AVERAGE = data.statistics[0].avg;

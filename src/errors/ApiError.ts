@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import {BaseError} from "./BaseError";
 
 export class ApiError extends BaseError {

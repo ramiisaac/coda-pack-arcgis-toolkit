@@ -1,5 +1,7 @@
-import * as coda from '@codahq/packs-sdk';
+import * as coda from "@codahq/packs-sdk";
 
-export function generateResultType<TSchema extends coda.Schema>(schema: TSchema): TSchema {
+export function generateResultType<TSchema extends coda.Schema>(
+  schema: TSchema,
+): TSchema {
   return schema;
 }

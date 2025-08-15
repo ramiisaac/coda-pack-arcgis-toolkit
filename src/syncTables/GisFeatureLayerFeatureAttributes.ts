@@ -59,7 +59,7 @@ function formatFieldAttribute(
   featureId: number,
   value: any,
 ): GisFeatureLayerFeatureAttribute {
-  const {
+  let {
     name,
     alias = name,
     type,
@@ -84,7 +84,7 @@ function formatFieldAttribute(
 
   return {
     id: `${featureId}_${name}`,
-    featureId,
+    featureId: featureId,
     fieldName: name,
     fieldAlias: alias,
     fieldType: type,
@@ -92,19 +92,19 @@ function formatFieldAttribute(
     domain: JSON.stringify(domain),
     isNullable: nullable,
     isEditable: editable,
-    length,
-    precision,
-    scale,
-    defaultValue,
-    validationRule,
-    validationMessage,
-    isSystemMaintained,
+    length: length,
+    precision: precision,
+    scale: scale,
+    defaultValue: defaultValue,
+    validationRule: validationRule,
+    validationMessage: validationMessage,
+    isSystemMaintained: isSystemMaintained,
     isRequired: false,
     isVisible: visible,
-    modelName,
-    hasGlobalID,
-    globalIDField,
-    typeIDField,
+    modelName: modelName,
+    hasGlobalID: hasGlobalID,
+    globalIDField: globalIDField,
+    typeIDField: typeIDField,
     relationships: JSON.stringify(relationships),
     subtypes: JSON.stringify(subtypes),
     objectId: featureId,
@@ -121,18 +121,18 @@ async function syncGisFeatureLayerFeatureAttributes(
     typeof GisFeatureLayerFeatureAttributes_Schema
   >
 > {
-  const [layerUrl, whereClause] = params;
-  const normalizedUrl = ArcGISHelper.validateUrl(layerUrl);
+  let [layerUrl, whereClause] = params;
+  let normalizedUrl = ArcGISHelper.validateUrl(layerUrl);
 
   try {
-    const layerInfoResponse = await context.fetcher.fetch({
+    let layerInfoResponse = await context.fetcher.fetch({
       method: "GET",
       url: `${normalizedUrl}?f=json`,
     });
 
-    const layerInfo = layerInfoResponse.body;
+    let layerInfo = layerInfoResponse.body;
 
-    const response = await ArcGISHelper.fetchAllPages<IFeature>(
+    let response = await ArcGISHelper.fetchAllPages<IFeature>(
       context,
       `${normalizedUrl}/query`,
       {
@@ -149,9 +149,9 @@ async function syncGisFeatureLayerFeatureAttributes(
     }
 
     // Create a flat list of all attributes
-    const attributes: GisFeatureLayerFeatureAttribute[] = [];
+    let attributes: GisFeatureLayerFeatureAttribute[] = [];
     response.forEach(feature => {
-      const featureId = feature.attributes?.OBJECTID;
+      let featureId = feature.attributes?.OBJECTID;
       if (featureId) {
         layerInfo.fields?.forEach((field: ArcGISField) => {
           attributes.push({
@@ -207,8 +207,8 @@ export const GisFeatureLayerFeatureAttributes: coda.SyncTableOptions<
       }),
     ],
     execute: async (params, context) => {
-      const layerUrl = params[0] as string;
-      const whereClause = params[1] as string | undefined;
+      let layerUrl = params[0] as string;
+      let whereClause = params[1] as string | undefined;
       return syncGisFeatureLayerFeatureAttributes(
         [layerUrl, whereClause],
         context,

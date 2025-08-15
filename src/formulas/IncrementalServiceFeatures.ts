@@ -10,25 +10,25 @@ export const IncrementalServiceFeatures: coda.FormulaDefinition<any, any, any> =
     parameters: [
       coda.makeParameter({
         type: coda.ParameterType.String,
-        name: "Service Name",
+        name: "serviceName",
         description: "Name of the ArcGIS service.",
         required: true,
       }),
       coda.makeParameter({
         type: coda.ParameterType.String,
-        name: "Layer Name",
+        name: "layerName",
         description: "Name of the layer within the service.",
         required: true,
       }),
       coda.makeParameter({
         type: coda.ParameterType.String,
-        name: "Time Field",
+        name: "timeField",
         description: "Name of the timestamp field to use for incremental sync.",
         required: true,
       }),
       coda.makeParameter({
         type: coda.ParameterType.String,
-        name: "Last Sync Time",
+        name: "lastSyncTime",
         description: "Timestamp of the last sync (ISO format).",
         required: true,
       }),

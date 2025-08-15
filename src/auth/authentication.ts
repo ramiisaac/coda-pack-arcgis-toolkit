@@ -21,7 +21,7 @@ export const GetToken = coda.makeFormula({
   resultType: coda.ValueType.String,
   execute: async ([username, password], context) => {
     try {
-      const response = await context.fetcher.fetch({
+      let response = await context.fetcher.fetch({
         method: "POST",
         url: "https://arcgis.com/sharing/rest/generateToken",
         headers: {
@@ -30,7 +30,7 @@ export const GetToken = coda.makeFormula({
         body: `username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}&referer=${encodeURIComponent("https://arcgis.com")}&expiration=60&f=json`,
       });
 
-      const data = response.body as TokenResponse;
+      let data = response.body as TokenResponse;
       return data.token;
     } catch (error) {
       throw new coda.UserVisibleError("Failed to get authentication token.");
@@ -52,7 +52,7 @@ export const RefreshToken = coda.makeFormula({
   resultType: coda.ValueType.String,
   execute: async ([token], context) => {
     try {
-      const response = await context.fetcher.fetch({
+      let response = await context.fetcher.fetch({
         method: "POST",
         url: "https://arcgis.com/sharing/rest/generateToken",
         headers: {
@@ -61,7 +61,7 @@ export const RefreshToken = coda.makeFormula({
         body: `token=${encodeURIComponent(token)}&referer=${encodeURIComponent("https://arcgis.com")}&expiration=60&f=json`,
       });
 
-      const data = response.body as TokenResponse;
+      let data = response.body as TokenResponse;
       return data.token;
     } catch (error) {
       throw new coda.UserVisibleError(
@@ -85,7 +85,7 @@ export const ValidateToken = coda.makeFormula({
   resultType: coda.ValueType.Boolean,
   execute: async ([token], context) => {
     try {
-      const response = await context.fetcher.fetch({
+      let response = await context.fetcher.fetch({
         method: "POST",
         url: "https://arcgis.com/sharing/rest/validateToken",
         headers: {
@@ -94,7 +94,7 @@ export const ValidateToken = coda.makeFormula({
         body: `token=${encodeURIComponent(token)}&f=json`,
       });
 
-      const data = response.body as ValidateResponse;
+      let data = response.body as ValidateResponse;
       return data.valid;
     } catch (error) {
       return false;

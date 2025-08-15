@@ -24,7 +24,7 @@ interface ArcGISLayer {
   supportedOperations: string;
 }
 
-function formatLayer(layer: ArcGISLayer, index: number): GisFeatureLayer {
+function formatLayer(layer: ArcGISLayer, _index: number): GisFeatureLayer {
   return {
     id: `${layer.id}`,
     layerId: layer.id,
@@ -43,26 +43,26 @@ async function syncGisFeatureLayers(
 ): Promise<
   coda.SyncFormulaResult<string, string, typeof GisFeatureLayers_Schema>
 > {
-  const [serviceUrl] = params;
-  const normalizedUrl = ArcGISHelper.validateUrl(serviceUrl);
+  let [serviceUrl] = params;
+  let normalizedUrl = ArcGISHelper.validateUrl(serviceUrl);
 
   try {
-    const response = await context.fetcher.fetch({
+    let response = await context.fetcher.fetch({
       method: "GET",
       url: `${normalizedUrl}?f=json`,
     });
 
-    const data = response.body as ArcGISResponse;
+    let data = response.body as ArcGISResponse;
     if (!data.layers || !Array.isArray(data.layers)) {
       throw new coda.UserVisibleError("No layers found in this service.");
     }
 
-    const result = data.layers.map((layer, index) =>
+    let result = data.layers.map((layer, index) =>
       formatLayer(layer as ArcGISLayer, index),
     );
 
     return {
-      result,
+      result: result,
     };
   } catch (error) {
     if (error instanceof coda.UserVisibleError) {
@@ -95,7 +95,7 @@ export const GisFeatureLayers: coda.SyncTableOptions<
       }),
     ],
     execute: async (params, context) => {
-      const serviceUrl = params[0] as string;
+      let serviceUrl = params[0] as string;
       return syncGisFeatureLayers([serviceUrl], context);
     },
   },

@@ -1,9 +1,9 @@
-import { ServiceInfo } from '../types';
-import { EndpointManager } from '../utils/endpoints';
+import {ServiceInfo} from "../../inspector/src/utils/types";
+import {EndpointManager} from "../../inspector/src/utils/endpoints";
 
-jest.mock('../utils/http');
+jest.mock("../../inspector/src/utils/http");
 
-describe('EndpointManager', () => {
+describe("EndpointManager", () => {
   let endpointManager: EndpointManager;
 
   beforeEach(() => {
@@ -11,96 +11,104 @@ describe('EndpointManager', () => {
     endpointManager = EndpointManager.getInstance();
   });
 
-  it('should be a singleton', () => {
-    const instance1 = EndpointManager.getInstance();
-    const instance2 = EndpointManager.getInstance();
+  it("should be a singleton", () => {
+    let instance1 = EndpointManager.getInstance();
+    let instance2 = EndpointManager.getInstance();
     expect(instance1).toBe(instance2);
   });
 
-  it('should get service info', async () => {
-    const mockServiceInfo: ServiceInfo = {
-      name: 'Test Service',
-      type: 'FeatureServer',
-      url: 'https://test.com/service',
-      description: 'Test description',
-      capabilities: ['Query', 'Create']
+  it("should get service info", async () => {
+    let mockServiceInfo: ServiceInfo = {
+      name: "Test Service",
+      type: "FeatureServer",
+      url: "https://test.com/service",
+      description: "Test description",
+      capabilities: ["Query", "Create"],
     };
 
     global.fetch = jest.fn().mockResolvedValue({
       ok: true,
-      json: () => Promise.resolve(mockServiceInfo)
+      json: () => Promise.resolve(mockServiceInfo),
     });
 
-    const info = await endpointManager.getServiceInfo('https://test.com/service');
+    let info = await endpointManager.getServiceInfo("https://test.com/service");
     expect(info).toEqual(mockServiceInfo);
   });
 
-  it('should transform service info to endpoint metadata', () => {
-    const serviceInfo: ServiceInfo = {
-      name: 'Test Service',
-      type: 'FeatureServer',
-      url: 'https://test.com/service',
-      description: 'Test description',
-      capabilities: ['Query', 'Create']
+  it("should transform service info to endpoint metadata", () => {
+    let serviceInfo: ServiceInfo = {
+      name: "Test Service",
+      type: "FeatureServer",
+      url: "https://test.com/service",
+      description: "Test description",
+      capabilities: ["Query", "Create"],
     };
 
-    const metadata = endpointManager.transformToEndpointMetadata(serviceInfo);
+    let metadata = endpointManager.transformToEndpointMetadata(serviceInfo);
     expect(metadata.name).toBe(serviceInfo.name);
     expect(metadata.serviceType).toBe(serviceInfo.type);
     expect(metadata.url).toBe(serviceInfo.url);
   });
 
-  it('should get feature layer info', async () => {
-    const mockFeatureLayer: ServiceInfo = {
-      name: 'Test Layer',
-      type: 'Feature Layer',
-      url: 'https://test.com/service/0',
-      description: 'Test feature layer',
-      capabilities: ['Query']
+  it("should get feature layer info", async () => {
+    let mockFeatureLayer: ServiceInfo = {
+      name: "Test Layer",
+      type: "Feature Layer",
+      url: "https://test.com/service/0",
+      description: "Test feature layer",
+      capabilities: ["Query"],
     };
 
     global.fetch = jest.fn().mockResolvedValue({
       ok: true,
-      json: () => Promise.resolve(mockFeatureLayer)
+      json: () => Promise.resolve(mockFeatureLayer),
     });
 
-    const info = await endpointManager.getFeatureLayerInfo('https://test.com/service/0');
+    let info = await endpointManager.getFeatureLayerInfo(
+      "https://test.com/service/0",
+    );
     expect(info).toEqual(mockFeatureLayer);
   });
 
-  it('should handle non-feature layer endpoints', async () => {
+  it("should handle non-feature layer endpoints", async () => {
     global.fetch = jest.fn().mockResolvedValue({
       ok: true,
-      json: () => Promise.resolve({ type: 'Map Service' })
+      json: () => Promise.resolve({type: "Map Service"}),
     });
 
-    await expect(endpointManager.getFeatureLayerInfo('https://test.com/service')).rejects.toThrow('Endpoint is not a Feature Layer');
+    await expect(
+      endpointManager.getFeatureLayerInfo("https://test.com/service"),
+    ).rejects.toThrow("Endpoint is not a Feature Layer");
   });
 
-  it('should get map service info', async () => {
-    const mockMapService: ServiceInfo = {
-      name: 'Test Map',
-      type: 'Map Service',
-      url: 'https://test.com/service',
-      description: 'Test map service',
-      capabilities: ['Query', 'Export']
+  it("should get map service info", async () => {
+    let mockMapService: ServiceInfo = {
+      name: "Test Map",
+      type: "Map Service",
+      url: "https://test.com/service",
+      description: "Test map service",
+      capabilities: ["Query", "Export"],
     };
 
     global.fetch = jest.fn().mockResolvedValue({
       ok: true,
-      json: () => Promise.resolve(mockMapService)
+      json: () => Promise.resolve(mockMapService),
     });
 
-    const info = await endpointManager.getMapServiceInfo('https://test.com/service');
+    let info = await endpointManager.getMapServiceInfo(
+      "https://test.com/service",
+    );
     expect(info).toEqual(mockMapService);
   });
 
-  it('should handle non-map service endpoints', async () => {
+  it("should handle non-map service endpoints", async () => {
     global.fetch = jest.fn().mockResolvedValue({
       ok: true,
-      json: () => Promise.resolve({ type: 'Feature Layer' })
+      json: () => Promise.resolve({type: "Feature Layer"}),
     });
 
-    await expect(endpointManager.getMapServiceInfo('https://test.com/service')).rejects.toThrow('Endpoint is not a Map Service');
+    await expect(
+      endpointManager.getMapServiceInfo("https://test.com/service"),
+    ).rejects.toThrow("Endpoint is not a Map Service");
   });
-}); 
+});

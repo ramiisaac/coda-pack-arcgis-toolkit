@@ -34,8 +34,8 @@ export class GisRestServiceAggregatorMapper
     number,
     string[],
   ]): GisRestServiceAggregator {
-    const lastUpdated = new Date().toISOString();
-    const {
+    let lastUpdated = new Date().toISOString();
+    let {
       name: serviceName,
       type: serviceType,
       provider = "",
@@ -52,7 +52,7 @@ export class GisRestServiceAggregatorMapper
       cacheDuration = 0,
     } = {...serviceDetails, ...additionalDetails};
 
-    const formattedUrl = `${serviceUrl}/${serviceName}/${serviceType}`;
+    let formattedUrl = `${serviceUrl}/${serviceName}/${serviceType}`;
 
     return {
       id: serviceName,
@@ -60,9 +60,9 @@ export class GisRestServiceAggregatorMapper
       type: serviceType,
       url: formattedUrl,
       provider: String(provider),
-      description,
+      description: description,
       status: String(status),
-      lastUpdated,
+      lastUpdated: lastUpdated,
       totalServices: totalServiceCount,
       activeServices: activeServiceCount,
       inactiveServices: totalServiceCount - activeServiceCount,

@@ -11,14 +11,14 @@ export async function getServiceFeatures(
   context: coda.ExecutionContext,
 ): Promise<any[]> {
   try {
-    const params: QueryParameters = {
+    let params: QueryParameters = {
       f: "json",
       where: whereClause || "1=1",
       outFields: outFields?.join(",") || "*",
       returnGeometry: true,
     };
 
-    const features = await fetchAllPages<any>(
+    let features = await fetchAllPages<any>(
       context,
       `${layerUrl}/query`,
       params,

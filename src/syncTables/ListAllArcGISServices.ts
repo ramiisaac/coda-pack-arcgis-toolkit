@@ -3,15 +3,6 @@ import {ArcGISHelper} from "../helpers/arcgis";
 import {ListAllArcGISServices_Schema} from "../schemas/ListAllArcGISServices_Schema";
 import {ArcGISResponse} from "../types/schemas";
 
-interface ArcGISService {
-  id: string;
-  serviceName: string;
-  serviceType: string;
-  serviceUrl: string;
-  description: string;
-  version: string;
-}
-
 interface ArcGISServiceResponse {
   name: string;
   type: string;
@@ -20,36 +11,22 @@ interface ArcGISServiceResponse {
   currentVersion?: string | number;
 }
 
-function formatService(
-  service: ArcGISServiceResponse,
-  index: number,
-): ArcGISService {
-  return {
-    id: `${index}_${service.name}`,
-    serviceName: service.name,
-    serviceType: service.type,
-    serviceUrl: service.url,
-    description: service.description || "",
-    version: String(service.currentVersion || ""),
-  };
-}
-
 async function syncListAllArcGISServices(
   params: [string, string | undefined],
   context: coda.SyncExecutionContext,
 ): Promise<
   coda.SyncFormulaResult<string, string, typeof ListAllArcGISServices_Schema>
 > {
-  const [baseUrl, serviceType] = params;
-  const normalizedUrl = ArcGISHelper.validateUrl(baseUrl);
+  let [baseUrl, serviceType] = params;
+  let normalizedUrl = ArcGISHelper.validateUrl(baseUrl);
 
   try {
-    const response = await context.fetcher.fetch({
+    let response = await context.fetcher.fetch({
       method: "GET",
       url: `${normalizedUrl}/rest/services?f=json`,
     });
 
-    const data = response.body as ArcGISResponse;
+    let data = response.body as ArcGISResponse;
     if (!data.services || !Array.isArray(data.services)) {
       throw new coda.UserVisibleError(
         "No services found or invalid response from ArcGIS server.",
@@ -74,12 +51,17 @@ async function syncListAllArcGISServices(
       );
     }
 
-    const result = services.map((service, index) =>
-      formatService(service, index),
-    );
+    let result = services.map((service, index) => ({
+      id: `${index}_${service.name}`,
+      SERVICE_NAME: service.name,
+      SERVICE_TYPE: service.type,
+      SERVICE_URL: service.url,
+      DESCRIPTION: service.description || "",
+      VERSION: String(service.currentVersion || ""),
+    }));
 
     return {
-      result,
+      result: result,
     };
   } catch (error) {
     if (error instanceof coda.UserVisibleError) {
@@ -119,9 +101,9 @@ export const ListAllArcGISServices: coda.SyncTableOptions<
       }),
     ],
     execute: async (params, context) => {
-      const baseUrl = params[0] as string;
-      const serviceType = params[1] as string | undefined;
-      const serviceTypeParam = serviceType || "";
+      let baseUrl = params[0] as string;
+      let serviceType = params[1] as string | undefined;
+      let serviceTypeParam = serviceType || "";
       return syncListAllArcGISServices([baseUrl, serviceTypeParam], context);
     },
   },

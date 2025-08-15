@@ -31,22 +31,23 @@ class ParcelCardExecutor
     ParcelCardResult | coda.UserVisibleError
   > {
     try {
-      const parcelUrl = `https://arcgis.com/arcgis/rest/services/Parcels/FeatureServer/0/query`;
-      const queryParams: QueryParameters = {
+      let parcelUrl =
+        "https://arcgis.com/arcgis/rest/services/Parcels/FeatureServer/0/query";
+      let queryParams: QueryParameters = {
         f: "json",
         where: `OBJECTID=${parcelId}`,
         outFields: "*",
       };
-      const urlWithParams = coda.withQueryParams(parcelUrl, queryParams);
-      const response = await this.apiClient.fetch<{features: any[]}>(
+      let urlWithParams = coda.withQueryParams(parcelUrl, queryParams);
+      let response = await this.apiClient.fetch<{features: any[]}>(
         urlWithParams,
         {
           method: "GET",
           url: urlWithParams,
         },
       );
-      const feature = response.features[0];
-      const attributes = feature.attributes;
+      let feature = response.features[0];
+      let attributes = feature.attributes;
 
       return {
         name: `Parcel ${attributes.PARCEL_ID}`,
@@ -70,7 +71,7 @@ export const ParcelCard = CardBuilder.makeObjectCard({
   description: "Displays detailed information about a parcel.",
   schema: ParcelCard_Schema,
   execute: async ([parcelId, value]: [number, number | undefined], context) => {
-    const executor = new ParcelCardExecutor(context);
+    let executor = new ParcelCardExecutor(context);
     return executor.execute([parcelId, value], context);
   },
   parameters: [

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+_upload_build/
+.tmp/
+tools/
+inspector/
+new/
+*.js
+.eslintrc.js
+demo.ts

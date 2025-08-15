@@ -1,8 +1,11 @@
 // ../src/cards/SalesHistoryCard.ts
 
-import * as coda from '@codahq/packs-sdk';
-import { formatDate, handleArcGISError } from '../helpers/arcgis';
-import { SalesHistoryResult, SalesHistory_Schema } from '../schemas/SalesHistory_Schema';
+import * as coda from "@codahq/packs-sdk";
+import {formatDate, handleArcGISError} from "../helpers/arcgis";
+import {
+  SalesHistoryResult,
+  SalesHistory_Schema,
+} from "../schemas/SalesHistory_Schema";
 
 // Removed the interface and use the schema instead
 // interface SalesHistoryAttributes {
@@ -48,13 +51,13 @@ import { SalesHistoryResult, SalesHistory_Schema } from '../schemas/SalesHistory
 // });
 
 export const SalesHistoryCard = coda.makeFormula({
-  name: 'SalesHistory',
-  description: 'Displays the sales history of a parcel.',
+  name: "SalesHistory",
+  description: "Displays the sales history of a parcel.",
   parameters: [
     coda.makeParameter({
       type: coda.ParameterType.Number,
-      name: 'parcelId',
-      description: 'The unique identifier of the parcel',
+      name: "parcelId",
+      description: "The unique identifier of the parcel",
       required: true,
     }),
   ],
@@ -62,47 +65,50 @@ export const SalesHistoryCard = coda.makeFormula({
   schema: SalesHistory_Schema,
   execute: async function ([parcelId], context): Promise<SalesHistoryResult> {
     try {
-      const url = `https://arcgis.com/arcgis/rest/services/ParcelSalesHistory/FeatureServer/0/query`;
-      const params = {
-        f: 'json',
+      let url =
+        "https://arcgis.com/arcgis/rest/services/ParcelSalesHistory/FeatureServer/0/query";
+      let params = {
+        f: "json",
         where: `PARCEL_ID=${parcelId}`,
-        outFields: '*',
-        orderByFields: 'SALE_DATE DESC',
+        outFields: "*",
+        orderByFields: "SALE_DATE DESC",
       };
-      const queryParams = coda.withQueryParams(url, params);
-      const response = await context.fetcher.fetch({
-        method: 'GET',
+      let queryParams = coda.withQueryParams(url, params);
+      let response = await context.fetcher.fetch({
+        method: "GET",
         url: queryParams,
       });
 
-      const data = response.body as { features: any[] };
+      let data = response.body as {features: any[]};
 
       if (!data.features || data.features.length === 0) {
-        throw new coda.UserVisibleError(`No sales history found for parcel ID ${parcelId}.`);
+        throw new coda.UserVisibleError(
+          `No sales history found for parcel ID ${parcelId}.`,
+        );
       }
 
-      const currencyFormatter = new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency: 'USD',
+      let currencyFormatter = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
       });
 
-      let description = '';
+      let description = "";
       let latestPrice = 0;
-      let latestDate = '';
+      let latestDate = "";
 
       data.features.forEach((feature, index) => {
-        const attrs = feature.attributes;
+        let attrs = feature.attributes;
         if (index === 0) {
           latestPrice = attrs.SALE_PRICE;
-          latestDate = formatDate(attrs.SALE_DATE) || 'N/A';
+          latestDate = formatDate(attrs.SALE_DATE) || "N/A";
         }
 
         description += `### Sale on ${formatDate(attrs.SALE_DATE)}\n`;
         description += `- **Price:** ${currencyFormatter.format(attrs.SALE_PRICE)}\n`;
-        description += `- **Buyer:** ${attrs.BUYER || 'N/A'}\n`;
-        description += `- **Seller:** ${attrs.SELLER || 'N/A'}\n`;
-        description += `- **Sale Type:** ${attrs.SALE_TYPE || 'N/A'}\n`;
-        description += `- **Deed Type:** ${attrs.DEED_TYPE || 'N/A'}\n`;
+        description += `- **Buyer:** ${attrs.BUYER || "N/A"}\n`;
+        description += `- **Seller:** ${attrs.SELLER || "N/A"}\n`;
+        description += `- **Sale Type:** ${attrs.SALE_TYPE || "N/A"}\n`;
+        description += `- **Deed Type:** ${attrs.DEED_TYPE || "N/A"}\n`;
       });
 
       return {

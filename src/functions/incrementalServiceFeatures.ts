@@ -12,19 +12,19 @@ export async function incrementalServiceFeatures(
   context: coda.ExecutionContext,
 ) {
   try {
-    const url = `https://arcgis.com/arcgis/rest/services/${serviceName}/${layerName}/FeatureServer/0/query`;
-    const params: QueryParameters = {
+    let url = `https://arcgis.com/arcgis/rest/services/${serviceName}/${layerName}/FeatureServer/0/query`;
+    let params: QueryParameters = {
       f: "json",
       where: `${timeField} >= '${lastSyncTime}'`,
       outFields: [timeField],
       returnGeometry: false,
       orderByFields: `${timeField} ASC`,
     };
-    const response = await context.fetcher.fetch({
+    let response = await context.fetcher.fetch({
       method: "GET",
       url: coda.withQueryParams(url, params),
     });
-    const features = response.body.features || [];
+    let features = response.body.features || [];
     return features.map((feature: Feature) => ({
       OBJECTID: feature.attributes.OBJECTID,
       ATTRIBUTES: JSON.stringify(feature.attributes),

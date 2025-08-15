@@ -13,17 +13,17 @@ export async function queryFeatures(
   context: coda.ExecutionContext,
 ): Promise<coda.SchemaType<typeof FeatureSchema>[]> {
   try {
-    const params: QueryParameters = {
+    let params: QueryParameters = {
       f: "json",
       outFields: fields?.split(",").map(f => f.trim()) || ["*"],
       where: where || "1=1",
       resultRecordCount: maxRecords || 1000,
     };
-    const response = await context.fetcher.fetch({
+    let response = await context.fetcher.fetch({
       method: "GET",
       url: coda.withQueryParams(`${serviceName}/query`, params),
     });
-    const data = response.body;
+    let data = response.body;
     handleArcGISError(data);
 
     if (!data.features || data.features.length === 0) {

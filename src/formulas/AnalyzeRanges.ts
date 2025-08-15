@@ -2,7 +2,11 @@ import * as coda from "@codahq/packs-sdk";
 import {analyzeRanges} from "../functions/analyzeRanges";
 import {RangeResult_Schema} from "../schemas/RangeResult_Schema";
 
-export const AnalyzeRanges: coda.FormulaDefinition<any, any, any> = {
+export const AnalyzeRanges: coda.FormulaDefinition<
+  coda.ParamValues<[string, string, number, string | undefined]>,
+  coda.ValueType.Array,
+  typeof RangeResult_Schema
+> = {
   name: "AnalyzeRanges",
   description: "Analyzes a numeric field by grouping values into ranges.",
   parameters: [

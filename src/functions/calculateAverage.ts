@@ -7,26 +7,26 @@ export async function calculateAverage(
   context: coda.ExecutionContext,
 ): Promise<number> {
   try {
-    const url = `https://arcgis.com/arcgis/rest/services/${serviceName}/FeatureServer/0/query`;
-    const params = buildQueryParams({
+    let url = `https://arcgis.com/arcgis/rest/services/${serviceName}/FeatureServer/0/query`;
+    let params = buildQueryParams({
       f: "json",
       outStatistics: `[{"statisticType":"avg","onStatisticField":"${fieldName}","outStatisticFieldName":"average"}]`,
       returnGeometry: false,
     });
 
-    const response = await context.fetcher.fetch({
+    let response = await context.fetcher.fetch({
       method: "GET",
       url: `${serviceName}/query?${params}`,
     });
 
-    const data = response.body as ArcGISResponse;
+    let data = response.body as ArcGISResponse;
     handleArcGISError(data);
 
     if (!data.features || data.features.length === 0) {
       throw new coda.UserVisibleError("No data found to calculate average.");
     }
 
-    const average = data.features[0].attributes.average as number;
+    let average = data.features[0].attributes.average as number;
     return average;
   } catch (error) {
     if (error instanceof Error) {

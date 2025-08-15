@@ -7,13 +7,13 @@ export async function inspectService(
   context: coda.ExecutionContext,
 ): Promise<ServiceMetadata> {
   try {
-    const url = `https://arcgis.com/arcgis/rest/services/${serviceName}/FeatureServer/0?f=json`;
-    const response = await context.fetcher.fetch({
+    let url = `https://arcgis.com/arcgis/rest/services/${serviceName}/FeatureServer/0?f=json`;
+    let response = await context.fetcher.fetch({
       method: "GET",
-      url,
+      url: url,
     });
 
-    const metadata = response.body as ArcGISMetadata;
+    let metadata = response.body as ArcGISMetadata;
 
     if (metadata.error) {
       throw new coda.UserVisibleError(

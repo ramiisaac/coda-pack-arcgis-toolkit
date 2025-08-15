@@ -75,7 +75,7 @@ export class ArcGISHelper {
     }
 
     try {
-      const normalizedUrl = ArcGISHelper.normalizeServiceUrl(url);
+      let normalizedUrl = ArcGISHelper.normalizeServiceUrl(url);
       if (!normalizedUrl.includes("/rest/services")) {
         throw new ValidationError("Invalid ArcGIS REST service URL");
       }
@@ -102,20 +102,20 @@ export class ArcGISHelper {
     }
 
     try {
-      const token = await context.fetcher
+      let token = await context.fetcher
         .fetch({
           method: "GET",
           url: `${url}/token`,
         })
         .then(response => response.body?.token);
 
-      const authentication: IAuthenticationManager = {
+      let authentication: IAuthenticationManager = {
         getToken: () => Promise.resolve(token || ""),
         portal: "https://www.arcgis.com/sharing/rest",
       } as IAuthenticationManager;
 
-      const queryOptions: IQueryFeaturesOptions = {
-        url,
+      let queryOptions: IQueryFeaturesOptions = {
+        url: url,
         where: params.where,
         outFields: Array.isArray(params.outFields)
           ? params.outFields
@@ -124,14 +124,14 @@ export class ArcGISHelper {
         geometry: params.geometry
           ? (ArcGISHelper.parseGeometry(params.geometry) as IGeometry)
           : undefined,
-        authentication,
+        authentication: authentication,
         maxAllowableOffset: pageSize,
         outSpatialReference: params.outSpatialReference,
         f: "json" as const,
         ...params,
       };
 
-      const response = await queryFeatures(queryOptions);
+      let response = await queryFeatures(queryOptions);
 
       ArcGISHelper.handleArcGISError(response);
 
@@ -141,7 +141,7 @@ export class ArcGISHelper {
 
       return response.features as T[];
     } catch (error) {
-      const errorHandler = new CodaErrorHandler();
+      let errorHandler = new CodaErrorHandler();
       errorHandler.handle(error);
     }
     return [] as T[];
@@ -154,7 +154,7 @@ export class ArcGISHelper {
     if (!date) return "N/A";
 
     try {
-      const dateObj = new Date(date);
+      let dateObj = new Date(date);
       return isNaN(dateObj.getTime())
         ? "N/A"
         : dateObj.toLocaleDateString("en-US", {
@@ -174,7 +174,7 @@ export class ArcGISHelper {
     if (!geometry) return null;
 
     try {
-      const parsed = JSON.parse(geometry);
+      let parsed = JSON.parse(geometry);
       if (!parsed || typeof parsed !== "object") return null;
 
       if (parsed.x !== undefined && parsed.y !== undefined) {
@@ -208,21 +208,21 @@ export class ArcGISHelper {
     address: string,
     context: coda.ExecutionContext,
   ): Promise<{x: number; y: number} | null> => {
-    const token = await context.fetcher
+    let token = await context.fetcher
       .fetch({
         method: "GET",
         url: `${context.endpoint}/token`,
       })
       .then(response => response.body?.token);
 
-    const authentication: IAuthenticationManager = {
+    let authentication: IAuthenticationManager = {
       getToken: () => Promise.resolve(token || ""),
       portal: "https://www.arcgis.com/sharing/rest",
     };
 
-    const response = await geocode({
-      address,
-      authentication,
+    let response = await geocode({
+      address: address,
+      authentication: authentication,
     });
 
     return response.candidates?.[0]
@@ -240,21 +240,21 @@ export class ArcGISHelper {
     stops: [number, number][],
     context: coda.ExecutionContext,
   ): Promise<any> => {
-    const token = await context.fetcher
+    let token = await context.fetcher
       .fetch({
         method: "GET",
         url: `${context.endpoint}/token`,
       })
       .then(response => response.body?.token);
 
-    const authentication: IAuthenticationManager = {
+    let authentication: IAuthenticationManager = {
       getToken: () => Promise.resolve(token || ""),
       portal: "https://www.arcgis.com/sharing/rest",
     };
 
     return solveRoute({
-      stops,
-      authentication,
+      stops: stops,
+      authentication: authentication,
     });
   };
 }

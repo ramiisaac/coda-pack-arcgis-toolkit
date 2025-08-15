@@ -22,7 +22,7 @@ export const AnalyzeTimeField: coda.FormulaDefinition<any, any, any> = {
   resultType: coda.ValueType.Object,
   schema: AnalyzeTimeField_Schema,
   execute: async function (params, context) {
-    const [tableName, timeFieldName, whereClause] = params as [
+    let [tableName, timeFieldName, whereClause] = params as [
       string,
       string,
       string | undefined,

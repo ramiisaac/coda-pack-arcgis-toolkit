@@ -10,22 +10,22 @@ async function syncAllGisServices(
 ): Promise<
   coda.SyncFormulaResult<string, string, typeof AllGisServices_Schema>
 > {
-  const [url] = params;
-  const normalizedUrl = ArcGISHelper.validateUrl(url);
+  let [url] = params;
+  let normalizedUrl = ArcGISHelper.validateUrl(url);
 
   try {
-    const response = await context.fetcher.fetch({
+    let response = await context.fetcher.fetch({
       method: "GET",
       url: `${normalizedUrl}?f=json`,
     });
 
-    const arcgisResponse = response.body as ArcGISResponse;
+    let arcgisResponse = response.body as ArcGISResponse;
 
     if (!arcgisResponse || !arcgisResponse.services) {
       throw new coda.UserVisibleError("No services found at this URL.");
     }
 
-    const services: coda.SchemaType<typeof AllGisServices_Schema>[] =
+    let services: coda.SchemaType<typeof AllGisServices_Schema>[] =
       arcgisResponse.services.map((service, index) => {
         return {
           id: `${index}_${service.name}`,
@@ -74,7 +74,7 @@ export const AllGisServices: coda.SyncTableOptions<
       }),
     ],
     execute: async (params, context) => {
-      const url = params[0] as string;
+      let url = params[0] as string;
       return syncAllGisServices([url], context);
     },
   },

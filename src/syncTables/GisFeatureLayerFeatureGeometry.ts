@@ -13,51 +13,61 @@ async function syncGisFeatureLayerFeatureGeometry(
     typeof GisFeatureLayerFeatureGeometry_Schema
   >
 > {
-  const [layerUrl] = params;
-  const normalizedUrl = ArcGISHelper.validateUrl(layerUrl);
+  let [layerUrl] = params;
+  let normalizedUrl = ArcGISHelper.validateUrl(layerUrl);
 
   try {
-    const response = await context.fetcher.fetch({
+    let response = await context.fetcher.fetch({
       method: "GET",
       url: `${normalizedUrl}?f=json`,
     });
 
-    const data = response.body;
-    if (!data || !data.geometry || !Array.isArray(data.geometry)) {
+    let data = response.body;
+    if (!data || typeof data !== 'object') {
+      throw new coda.UserVisibleError("Invalid response from layer service.");
+    }
+    
+    // Check if this is a feature layer response with geometry
+    if (!data.geometry && !data.features) {
+      throw new coda.UserVisibleError("No geometry or features found in this layer.");
+    }
+
+    // Handle geometry array or features with geometry
+    let geometryData = data.geometry || (data.features || []).map((f: any) => f.geometry).filter(Boolean);
+    if (!Array.isArray(geometryData) || geometryData.length === 0) {
       throw new coda.UserVisibleError("No geometry found in this layer.");
     }
 
-    const geometries: SchemaType<
-      typeof GisFeatureLayerFeatureGeometry_Schema
-    >[] = data.geometry.map((geom: any, index: number) => ({
-      id: `${index}_${layerUrl}`,
-      featureId: index,
-      objectId: geom.objectId || index,
-      geometryType: geom.geometryType,
-      hasZ: geom.hasZ || false,
-      hasM: geom.hasM || false,
-      spatialReference: {
-        wkid: geom.spatialReference?.wkid || 0,
-        latestWkid: geom.spatialReference?.latestWkid || 0,
-      },
-      x: geom.x || 0,
-      y: geom.y || 0,
-      z: geom.z || 0,
-      m: geom.m || 0,
-      maxAllowableOffset: geom.maxAllowableOffset || 0,
-      geometry: geom.geometry || null,
-      geometryLength: geom.geometryLength || 0,
-      geometryArea: geom.geometryArea || 0,
-      geometryLengthUnit: geom.geometryLengthUnit || null,
-      geometryAreaUnit: geom.geometryAreaUnit || null,
-      geometryUnit: geom.geometryUnit || null,
-      geometryUnits: geom.geometryUnits || null,
-      geometryUnitsPerPixel: geom.geometryUnitsPerPixel || 0,
-      geometryUnitsPerPixelY: geom.geometryUnitsPerPixelY || 0,
-      geometryUnitsPerPixelX: geom.geometryUnitsPerPixelX || 0,
-      geometryUnitsPerPixelZ: geom.geometryUnitsPerPixelZ || 0,
-      geometryUnitsPerPixelM: geom.geometryUnitsPerPixelM || 0,
-    }));
+    let geometries: SchemaType<typeof GisFeatureLayerFeatureGeometry_Schema>[] =
+      geometryData.map((geom: any, index: number) => ({
+        id: `${index}_${layerUrl}`,
+        featureId: index,
+        objectId: geom.objectId || index,
+        geometryType: geom.geometryType || 'unknown',
+        hasZ: geom.hasZ || false,
+        hasM: geom.hasM || false,
+        spatialReference: geom.spatialReference ? {
+          wkid: geom.spatialReference.wkid || 0,
+          latestWkid: geom.spatialReference.latestWkid || 0,
+        } : { wkid: 0, latestWkid: 0 },
+        x: typeof geom.x === 'number' ? geom.x : 0,
+        y: typeof geom.y === 'number' ? geom.y : 0,
+        z: typeof geom.z === 'number' ? geom.z : 0,
+        m: typeof geom.m === 'number' ? geom.m : 0,
+        maxAllowableOffset: typeof geom.maxAllowableOffset === 'number' ? geom.maxAllowableOffset : 0,
+        geometry: geom.geometry ? JSON.stringify(geom.geometry) : null,
+        geometryLength: typeof geom.geometryLength === 'number' ? geom.geometryLength : 0,
+        geometryArea: typeof geom.geometryArea === 'number' ? geom.geometryArea : 0,
+        geometryLengthUnit: geom.geometryLengthUnit || null,
+        geometryAreaUnit: geom.geometryAreaUnit || null,
+        geometryUnit: geom.geometryUnit || null,
+        geometryUnits: geom.geometryUnits || null,
+        geometryUnitsPerPixel: geom.geometryUnitsPerPixel || 0,
+        geometryUnitsPerPixelY: geom.geometryUnitsPerPixelY || 0,
+        geometryUnitsPerPixelX: geom.geometryUnitsPerPixelX || 0,
+        geometryUnitsPerPixelZ: geom.geometryUnitsPerPixelZ || 0,
+        geometryUnitsPerPixelM: geom.geometryUnitsPerPixelM || 0,
+      }));
 
     return {
       result: geometries,
@@ -94,7 +104,7 @@ export const GisFeatureLayerFeatureGeometry: coda.SyncTableOptions<
       }),
     ],
     execute: async (params, context) => {
-      const layerUrl = params[0] as string;
+      let layerUrl = params[0] as string;
       return syncGisFeatureLayerFeatureGeometry([layerUrl], context);
     },
   },

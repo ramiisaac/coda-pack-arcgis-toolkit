@@ -22,13 +22,13 @@ export async function spatialQuery(
   context: coda.ExecutionContext,
 ): Promise<SpatialFeature[]> {
   try {
-    const parsedGeometry = parseGeometry(geometry);
+    let parsedGeometry = parseGeometry(geometry);
 
     if (!parsedGeometry) {
       throw new coda.UserVisibleError("Invalid geometry JSON.");
     }
 
-    const params: QueryParameters = {
+    let params: QueryParameters = {
       f: "json",
       geometry: JSON.stringify(parsedGeometry),
       geometryType:
@@ -47,9 +47,9 @@ export async function spatialQuery(
       params.units = units || "meters";
     }
 
-    const queryParams = buildQueryParams(params);
+    let queryParams = buildQueryParams(params);
 
-    const response = await context.fetcher.fetch({
+    let response = await context.fetcher.fetch({
       method: "POST",
       url: `${layerUrl}/query`,
       body: queryParams,
@@ -58,7 +58,7 @@ export async function spatialQuery(
       },
     });
 
-    const responseBody = response.body as SpatialResponse;
+    let responseBody = response.body as SpatialResponse;
     handleArcGISError(responseBody);
 
     if (!responseBody.features || responseBody.features.length === 0) {

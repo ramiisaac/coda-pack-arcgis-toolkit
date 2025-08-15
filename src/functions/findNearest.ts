@@ -8,10 +8,10 @@ export async function findNearest(
   context: coda.ExecutionContext,
 ): Promise<any> {
   try {
-    const [latitude, longitude] = params;
-    const url =
+    let [latitude, longitude] = params;
+    let url =
       "https://arcgis.com/arcgis/rest/services/Parcels/FeatureServer/0/query";
-    const queryParams: QueryParameters = {
+    let queryParams: QueryParameters = {
       f: "json",
       geometry: `${longitude},${latitude}`,
       geometryType: "esriGeometryPoint",
@@ -20,11 +20,11 @@ export async function findNearest(
       returnGeometry: false,
     };
 
-    const response = await context.fetcher.fetch({
+    let response = await context.fetcher.fetch({
       method: "GET",
       url: coda.withQueryParams(url, queryParams),
     });
-    const data = response.body as FeatureResponse;
+    let data = response.body as FeatureResponse;
     handleArcGISError(data);
 
     if (!data.features || data.features.length === 0) {
@@ -33,9 +33,9 @@ export async function findNearest(
       );
     }
 
-    const feature = data.features[0];
-    const attributes = feature.attributes;
-    const parcelId = attributes.OBJECTID;
+    let feature = data.features[0];
+    let attributes = feature.attributes;
+    let parcelId = attributes.OBJECTID;
 
     return {
       PARCEL_ID: attributes.PARCEL_ID,

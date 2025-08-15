@@ -36,7 +36,7 @@ export abstract class BaseSyncTable<T extends Record<string, any>> {
       SyncExecutionContext
     >,
   ) {
-    const cls = this.constructor as any;
+    let cls = this.constructor as any;
     cls.tableName = options.name;
     cls.identityName = options.identityName;
     cls.description = options.description || "";
@@ -48,7 +48,7 @@ export abstract class BaseSyncTable<T extends Record<string, any>> {
         context: coda.SyncExecutionContext,
       ) => {
         try {
-          const {result} = await options.formula.execute(params, context);
+          let {result} = await options.formula.execute(params, context);
           return {result: result as T[]};
         } catch (error) {
           this.handleError(error);
@@ -69,7 +69,7 @@ export abstract class BaseSyncTable<T extends Record<string, any>> {
   }
 
   public handleError(error: any): never {
-    const errorHandler = new CodaErrorHandler();
+    let errorHandler = new CodaErrorHandler();
     errorHandler.handle(error);
     throw new coda.UserVisibleError(error.message);
   }

@@ -7,8 +7,8 @@ export async function countFieldValues(
   context: coda.ExecutionContext,
 ) {
   try {
-    const url = `https://arcgis.com/arcgis/rest/services/${tableName}/FeatureServer/0/query`;
-    const params: QueryParameters = {
+    let url = `https://arcgis.com/arcgis/rest/services/${tableName}/FeatureServer/0/query`;
+    let params: QueryParameters = {
       f: "json",
       returnGeometry: false,
       where: "1=1",
@@ -17,12 +17,12 @@ export async function countFieldValues(
       groupByFieldsForStatistics: fieldName ?? "",
       statistics: `COUNT(${fieldName}) as count_${fieldName}`,
     };
-    const response = await context.fetcher.fetch({
+    let response = await context.fetcher.fetch({
       method: "GET",
       url: coda.withQueryParams(url, params),
     });
-    const responseBody = response.body as FeatureResponse;
-    const statistics = responseBody.features || [];
+    let responseBody = response.body as FeatureResponse;
+    let statistics = responseBody.features || [];
 
     if (!statistics.length) {
       throw new coda.UserVisibleError(

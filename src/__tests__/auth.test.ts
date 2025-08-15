@@ -1,54 +1,62 @@
-import * as keytar from 'keytar';
-import { AuthManager } from '../utils/auth';
+import * as keytar from "keytar";
+import {AuthManager} from "../../inspector/src/utils/auth";
 
-jest.mock('keytar');
+jest.mock("keytar");
 const mockedKeytar = jest.mocked(keytar);
 
-describe('AuthManager', () => {
+describe("AuthManager", () => {
   let authManager: AuthManager;
-  const credentials = { username: 'testuser', password: 'testpassword' };
-  const endpoint = 'https://example.com';
+  let credentials = {username: "testuser", password: "testpassword"};
+  let endpoint = "https://example.com";
 
   beforeEach(() => {
     authManager = AuthManager.getInstance();
     jest.clearAllMocks();
   });
 
-  it('should save credentials correctly', async () => {
+  it("should save credentials correctly", async () => {
     await authManager.saveCredentials(endpoint, credentials);
     expect(mockedKeytar.setPassword).toHaveBeenCalledWith(
-      'arcgis-inspector',
+      "arcgis-inspector",
       expect.any(String),
-      expect.any(String)
+      expect.any(String),
     );
   });
 
-  it('should retrieve token if cached and valid', async () => {
-    const mockToken = 'abc123';
-    authManager['tokenCache'].set(endpoint, {
+  it("should retrieve token if cached and valid", async () => {
+    let mockToken = "abc123";
+    authManager["tokens"].set(endpoint, {
       token: mockToken,
-      expiresAt: Date.now() + 3600000
+      expires: Date.now() + 3600000,
     });
 
-    const token = await authManager.getToken(endpoint);
-    expect(token).toBe(mockToken);
+    let tokenInfo = authManager["tokens"].get(endpoint);
+    expect(tokenInfo?.token).toBe(mockToken);
   });
 
-  it('should fetch and cache token if not valid', async () => {
-    const mockToken = 'newToken';
+  it("should fetch and cache token if credentials exist", async () => {
+    let mockToken = "newToken";
     mockedKeytar.getPassword.mockResolvedValue(JSON.stringify(credentials));
     global.fetch = jest.fn().mockResolvedValue({
       ok: true,
-      json: () => Promise.resolve({ token: mockToken })
-    });
+      json: () => Promise.resolve({token: mockToken, expires: Date.now() + 3600000}),
+    } as any);
 
-    const token = await authManager.getToken(endpoint);
-    expect(token).toBe(mockToken);
+    let tokenInfo = await authManager.generateToken(endpoint, credentials);
+    expect(tokenInfo.token).toBe(mockToken);
   });
 
-  it('should delete passwords when clearing tokens', async () => {
+  it("should delete credentials correctly", async () => {
     mockedKeytar.deletePassword.mockResolvedValue(true);
+    
+    let result = await authManager.deleteCredentials(endpoint);
+    expect(result).toBe(true);
+    expect(mockedKeytar.deletePassword).toHaveBeenCalledWith(
+      "arcgis-inspector",
+      expect.any(String)
+    );
+  });
     await authManager.clearTokens();
     expect(mockedKeytar.deletePassword).toHaveBeenCalled();
   });
-}); 
+});

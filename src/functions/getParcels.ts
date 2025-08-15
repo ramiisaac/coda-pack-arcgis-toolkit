@@ -6,7 +6,7 @@ export async function getParcels(
   context: coda.ExecutionContext,
 ) {
   try {
-    const response = await context.fetcher.fetch({
+    let response = await context.fetcher.fetch({
       method: "GET",
       url: "https://arcgis.com/sharing/rest/search",
       params: {
@@ -16,8 +16,8 @@ export async function getParcels(
       },
     });
 
-    const data = response.body;
-    const results = data.results || [];
+    let data = response.body;
+    let results = data.results || [];
 
     return results.map(item => ({
       name: item.title || "",

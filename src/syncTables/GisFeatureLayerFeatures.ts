@@ -23,11 +23,11 @@ async function syncGisFeatureLayerFeatures(
   params: [string, string | undefined],
   context: coda.SyncExecutionContext,
 ): Promise<{result: GisFeatureLayerFeature[]}> {
-  const [layerUrl, whereClause] = params;
-  const normalizedUrl = ArcGISHelper.validateUrl(layerUrl);
+  let [layerUrl, whereClause] = params;
+  let normalizedUrl = ArcGISHelper.validateUrl(layerUrl);
 
   try {
-    const response = await ArcGISHelper.fetchAllPages<IFeature>(
+    let response = await ArcGISHelper.fetchAllPages<IFeature>(
       context,
       `${normalizedUrl}/query`,
       {
@@ -43,40 +43,42 @@ async function syncGisFeatureLayerFeatures(
       throw new coda.UserVisibleError("No features found in this layer.");
     }
 
-    const features: GisFeatureLayerFeature[] = response
+    let features: GisFeatureLayerFeature[] = response
       .filter(isArcGISFeature)
       .map(feature => {
-        const objectId = feature.attributes?.OBJECTID;
-        const globalId = feature.attributes?.globalid;
-        const geometryType = getGeometryType(feature.geometry);
-        const attributes = JSON.stringify(feature.attributes);
-        const geometry = JSON.stringify(feature.geometry);
-        const hasAttachments = feature.attributes?.hasAttachments || false;
-        const attachmentCount = feature.attributes?.attachmentCount || 0;
-        const lastEditDate = feature.attributes?.last_edited_date
+        let objectId = feature.attributes?.OBJECTID || 0;
+        let globalId = feature.attributes?.globalid || feature.attributes?.GlobalID || '';
+        let geometryType = getGeometryType(feature.geometry);
+        let attributes = feature.attributes ? JSON.stringify(feature.attributes) : '{}';
+        let geometry = feature.geometry ? JSON.stringify(feature.geometry) : '{}';
+        let hasAttachments = Boolean(feature.attributes?.hasAttachments);
+        let attachmentCount = typeof feature.attributes?.attachmentCount === 'number' 
+          ? feature.attributes.attachmentCount 
+          : 0;
+        let lastEditDate = feature.attributes?.last_edited_date
           ? new Date(
               feature.attributes.last_edited_date as string,
             ).toISOString()
           : "";
-        const creationDate = feature.attributes?.creation_date
+        let creationDate = feature.attributes?.creation_date
           ? new Date(feature.attributes.creation_date as string).toISOString()
           : "";
-        const creator = feature.attributes?.creator || "";
-        const editor = feature.attributes?.editor || "";
+        let creator = feature.attributes?.creator || "";
+        let editor = feature.attributes?.editor || "";
 
         return {
           id: `${objectId}`,
-          objectId,
-          globalId,
-          geometryType,
-          attributes,
-          geometry,
-          hasAttachments,
-          attachmentCount,
-          lastEditDate,
-          creationDate,
-          creator,
-          editor,
+          objectId: objectId,
+          globalId: globalId,
+          geometryType: geometryType,
+          attributes: attributes,
+          geometry: geometry,
+          hasAttachments: hasAttachments,
+          attachmentCount: attachmentCount,
+          lastEditDate: lastEditDate,
+          creationDate: creationDate,
+          creator: creator,
+          editor: editor,
         };
       });
 
@@ -120,8 +122,8 @@ export const GisFeatureLayerFeatures: coda.SyncTableOptions<
       }),
     ],
     execute: async (params, context) => {
-      const layerUrl = params[0] as string;
-      const whereClause = params[1] as string | undefined;
+      let layerUrl = params[0] as string;
+      let whereClause = params[1] as string | undefined;
       return syncGisFeatureLayerFeatures([layerUrl, whereClause], context);
     },
   },

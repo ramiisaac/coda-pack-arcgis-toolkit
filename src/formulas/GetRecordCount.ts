@@ -2,7 +2,7 @@ import * as coda from "@codahq/packs-sdk";
 import {getRecordCount} from "../functions/getRecordCount";
 import {CountResponse_Schema} from "../schemas/CountResponse_Schema";
 
-export const GetRecordCount: coda.FormulaDefinition<any, any, any> = {
+export const GetRecordCount: coda.FormulaDefinition<coda.SchemaType<typeof CountResponse_Schema>, coda.PackFormulaResult, [string, string?]> = {
   name: "GetRecordCount",
   description:
     "Returns the total number of records in the specified feature layer.",
@@ -20,9 +20,9 @@ export const GetRecordCount: coda.FormulaDefinition<any, any, any> = {
       required: false,
     }),
   ],
-  resultType: coda.ValueType.Number,
+  resultType: coda.ValueType.Object,
   schema: CountResponse_Schema,
-  execute: async function (params, context) {
-    return getRecordCount(params as [string, string | undefined], context);
+  execute: async function ([layerUrl, whereClause], context) {
+    return getRecordCount([layerUrl, whereClause], context);
   },
 };

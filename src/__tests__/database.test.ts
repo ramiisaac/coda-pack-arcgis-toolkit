@@ -1,7 +1,7 @@
-import { ServiceMetadata } from '../types';
-import { DatabaseManager } from '../utils/database';
+import {ServiceMetadata} from "../types";
+import {DatabaseManager} from "../utils/database";
 
-describe('DatabaseManager', () => {
+describe("DatabaseManager", () => {
   let dbManager: DatabaseManager;
 
   beforeEach(() => {
@@ -9,44 +9,44 @@ describe('DatabaseManager', () => {
     jest.clearAllMocks();
   });
 
-  it('should be a singleton', () => {
-    const instance1 = DatabaseManager.getInstance();
-    const instance2 = DatabaseManager.getInstance();
+  it("should be a singleton", () => {
+    let instance1 = DatabaseManager.getInstance();
+    let instance2 = DatabaseManager.getInstance();
     expect(instance1).toBe(instance2);
   });
 
-  it('should save and retrieve services', async () => {
-    const service: ServiceMetadata = {
-      id: 'test-service',
-      url: 'https://test.com/service',
-      name: 'Test Service',
-      serviceType: 'FeatureServer',
-      description: 'Test description',
-      capabilities: ['Query', 'Create'],
+  it("should save and retrieve services", async () => {
+    let service: ServiceMetadata = {
+      id: "test-service",
+      url: "https://test.com/service",
+      name: "Test Service",
+      serviceType: "FeatureServer",
+      description: "Test description",
+      capabilities: ["Query", "Create"],
       lastChecked: new Date(),
-      isHealthy: true
+      isHealthy: true,
     };
 
     await dbManager.saveService(service);
-    const retrieved = await dbManager.getService(service.id);
+    let retrieved = await dbManager.getService(service.id);
     expect(retrieved).toEqual(service);
   });
 
-  it('should list all services', async () => {
-    const services = await dbManager.listServices();
+  it("should list all services", async () => {
+    let services = await dbManager.listServices();
     expect(Array.isArray(services)).toBe(true);
   });
 
-  it('should delete a service', async () => {
-    const id = 'test-service';
+  it("should delete a service", async () => {
+    let id = "test-service";
     await dbManager.deleteService(id);
-    const service = await dbManager.getService(id);
+    let service = await dbManager.getService(id);
     expect(service).toBeNull();
   });
 
-  it('should clear all services', async () => {
+  it("should clear all services", async () => {
     await dbManager.clearServices();
-    const services = await dbManager.listServices();
+    let services = await dbManager.listServices();
     expect(services).toHaveLength(0);
   });
-}); 
+});

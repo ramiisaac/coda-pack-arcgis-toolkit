@@ -1,4 +1,4 @@
-import * as coda from '@codahq/packs-sdk';
+import * as coda from "@codahq/packs-sdk";
 
 // Schema matches the return type in AnalyzeRanges.ts:
 // - rangeLabel is constructed as "start - end" string
@@ -8,18 +8,18 @@ export const RangeResult_Schema = coda.makeObjectSchema({
   properties: {
     rangeLabel: {
       type: coda.ValueType.String,
-      description: "The range interval in format 'start - end'"
+      description: "The range interval in format 'start - end'",
     },
     count: {
       type: coda.ValueType.Number,
-      description: "Number of values falling within this range"
+      description: "Number of values falling within this range",
     },
     percentage: {
       type: coda.ValueType.Number,
-      description: "Percentage of total values falling within this range"
+      description: "Percentage of total values falling within this range",
     },
   },
-  displayProperty: 'rangeLabel',
+  displayProperty: "rangeLabel",
 });
 
 export type RangeResult = coda.SchemaType<typeof RangeResult_Schema>;

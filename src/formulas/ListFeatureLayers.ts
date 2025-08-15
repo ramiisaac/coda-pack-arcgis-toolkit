@@ -8,7 +8,7 @@ export const ListFeatureLayers: coda.FormulaDefinition<any, any, any> = {
   parameters: [
     coda.makeParameter({
       type: coda.ParameterType.String,
-      name: "Service Name",
+      name: "serviceName",
       description: "Name of the ArcGIS service.",
       required: true,
     }),

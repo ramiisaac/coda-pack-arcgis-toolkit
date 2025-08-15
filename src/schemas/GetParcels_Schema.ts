@@ -12,4 +12,3 @@ export const GetParcels_Schema = coda.makeObjectSchema({
     url: {type: coda.ValueType.String},
   },
 });
-

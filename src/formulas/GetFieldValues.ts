@@ -16,7 +16,7 @@ export const GetFieldValues: coda.FormulaDefinition<any, any, any> = {
   resultType: coda.ValueType.Array,
   items: GetFieldValues_Schema,
   execute: async function (params, context) {
-    const result = await getFieldValues(params as [string], context);
+    let result = await getFieldValues(params as [string], context);
     return result || [];
   },
 };

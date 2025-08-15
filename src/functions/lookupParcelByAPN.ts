@@ -7,23 +7,23 @@ export async function lookupParcelByAPN(
   context: coda.ExecutionContext,
 ) {
   try {
-    const url =
+    let url =
       "https://arcgis.com/arcgis/rest/services/Parcels/FeatureServer/0/query";
-    const params: QueryParameters = {
+    let params: QueryParameters = {
       f: "json",
       where: `APN='${apn}'`,
       outFields: ["*"],
       returnGeometry: false,
     };
-    const response = await context.fetcher.fetch({
+    let response = await context.fetcher.fetch({
       method: "GET",
       url: coda.withQueryParams(url, params),
     });
-    const features = (response.body as LookupResponse).features || [];
+    let features = (response.body as LookupResponse).features || [];
     if (features.length === 0) {
       throw new coda.UserVisibleError("No parcel found with the provided APN.");
     }
-    const attributes = features[0].attributes;
+    let attributes = features[0].attributes;
     return {
       PARCEL_ID: attributes.PARCEL_ID,
       ADDRESS: attributes.ADDRESS,

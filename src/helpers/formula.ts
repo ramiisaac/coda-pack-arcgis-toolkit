@@ -13,9 +13,9 @@ export function makeParameter<T extends ParameterType>(
   options: Partial<coda.ParameterOptions<T>> = {},
 ): ParamDefFromOptionsUnion<T, coda.ParameterOptions<T>> {
   return coda.makeParameter({
-    type,
-    name,
-    description,
+    type: type,
+    name: name,
+    description: description,
     ...options,
   });
 }
@@ -199,7 +199,7 @@ export function makeRateLimitedFormula<
       params: coda.ParamValues<ParamDefsT>,
       context: coda.ExecutionContext,
     ): Promise<ResultT> {
-      const timeSinceLastExecution = Date.now() - lastExecutionTime;
+      let timeSinceLastExecution = Date.now() - lastExecutionTime;
       if (timeSinceLastExecution < rateLimitMs) {
         await new Promise<void>(resolve => {
           setTimeout(resolve, rateLimitMs - timeSinceLastExecution);
@@ -225,7 +225,7 @@ export function makeCachedFormula<
 ): coda.PackFormulaDef<ParamDefsT, ResultT, coda.ExecutionContext> {
   return {
     ...definition,
-    cacheTtlSecs,
+    cacheTtlSecs: cacheTtlSecs,
   };
 }
 
@@ -244,6 +244,6 @@ export function makeFormula<P extends coda.ParamDefs, R extends coda.Schema>({
 }): coda.Formula {
   return coda.makeFormula({
     ...definition,
-    connectionRequirement,
+    connectionRequirement: connectionRequirement,
   } as any);
 }

@@ -1,3 +1,17 @@
+/**
+ * ArcGIS REST Services Coda Pack
+ * 
+ * This pack provides comprehensive integration with ArcGIS REST Services,
+ * enabling users to access, visualize, and analyze geospatial data directly
+ * within Coda documents.
+ * 
+ * Features:
+ * - Sync tables for various ArcGIS service types
+ * - Formulas for data analysis and querying
+ * - Support for spatial queries and calculations
+ * - Parcel lookup and analysis tools
+ */
+
 import * as coda from "@codahq/packs-sdk";
 
 import {AllGisServices} from "./syncTables/AllGisServices";
@@ -19,7 +33,6 @@ import {CountFieldValues} from "./formulas/CountFieldValues";
 import {FindNearest} from "./formulas/FindNearest";
 import {GetFeatureLayers} from "./formulas/GetFeatureLayers";
 import {GetFieldValues} from "./formulas/GetFieldValues";
-// import {GetParcel} from "./formulas/GetParcel";
 import {GetParcels} from "./formulas/GetParcels";
 import {GetRecordCount} from "./formulas/GetRecordCount";
 import {IncrementalServiceFeatures} from "./formulas/IncrementalServiceFeatures";
@@ -34,31 +47,40 @@ import {SpatialQuery} from "./formulas/SpatialQuery";
 
 export const pack = coda.newPack();
 
+// Network domain for ArcGIS services
 pack.addNetworkDomain("arcgis.com");
 
+// Analysis and calculation formulas
 pack.addFormula(AnalyzeRanges);
 pack.addFormula(AnalyzeTimeField);
-pack.addFormula(AvailableServices);
 pack.addFormula(CalculateAverage);
 pack.addFormula(CalculateStats);
 pack.addFormula(CountFieldValues);
-pack.addFormula(FindNearest);
+
+// Service and data discovery formulas
+pack.addFormula(AvailableServices);
 pack.addFormula(GetFeatureLayers);
 pack.addFormula(GetFieldValues);
-// pack.addFormula(GetParcel);
-pack.addFormula(GetParcels);
 pack.addFormula(GetRecordCount);
-pack.addFormula(IncrementalServiceFeatures);
 pack.addFormula(InspectService);
-// pack.addFormula(ListAllArcGISServices);
 pack.addFormula(ListFeatureLayers);
+
+// Spatial and query formulas
+pack.addFormula(FindNearest);
+pack.addFormula(QueryFeatures);
+pack.addFormula(SpatialQuery);
+
+// Parcel lookup formulas
+pack.addFormula(GetParcels);
 pack.addFormula(LookupParcelByAddress);
 pack.addFormula(LookupParcelByAPN);
 pack.addFormula(LookupParcelByOwner);
-pack.addFormula(QueryFeatures);
-pack.addFormula(GetServiceFeatures);
-pack.addFormula(SpatialQuery);
 
+// Advanced service features
+pack.addFormula(GetServiceFeatures);
+pack.addFormula(IncrementalServiceFeatures);
+
+// Sync tables for data synchronization
 pack.addSyncTable(AllGisServices);
 pack.addSyncTable(GisRestServicesDirectory);
 pack.addSyncTable(GisFeatureLayerFeatureAttributes);

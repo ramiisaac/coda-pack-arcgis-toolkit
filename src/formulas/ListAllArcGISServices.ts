@@ -1,6 +1,6 @@
 import * as coda from "@codahq/packs-sdk";
-import { listAllArcGISServices } from "../functions/listAllArcGISServices";
-import { ListAllArcGISServices_Schema } from "../schemas/ListAllArcGISServices_Schema";
+import {listAllArcGISServices} from "../functions/listAllArcGISServices";
+import {ListAllArcGISServices_Schema} from "../schemas/ListAllArcGISServices_Schema";
 
 export const ListAllArcGISServices: coda.FormulaDefinition<any, any, any> = {
   name: "ListAllArcGISServices",

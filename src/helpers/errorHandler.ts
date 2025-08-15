@@ -8,7 +8,7 @@ import {ErrorHandler} from "../types/schemas";
 // Helper function to handle ArcGIS errors
 export function handleArcGISError(error: any): never {
   if (error.response?.body?.error) {
-    const arcgisError = error.response.body.error;
+    let arcgisError = error.response.body.error;
     throw new coda.UserVisibleError(
       `ArcGIS Error ${arcgisError.code}: ${arcgisError.message}`,
     );

@@ -7,12 +7,12 @@ export async function listFeatureLayers(
   context: coda.ExecutionContext,
 ): Promise<coda.SchemaType<typeof coda.makeObjectSchema>[]> {
   try {
-    const url = `https://arcgis.com/arcgis/rest/services/${serviceName}/FeatureServer?f=json`;
-    const response = await context.fetcher.fetch({
+    let url = `https://arcgis.com/arcgis/rest/services/${serviceName}/FeatureServer?f=json`;
+    let response = await context.fetcher.fetch({
       method: "GET",
-      url,
+      url: url,
     });
-    const data = response.body as ArcGISLayerResponse;
+    let data = response.body as ArcGISLayerResponse;
 
     if (data.error) {
       throw new coda.UserVisibleError(`ArcGIS Error: ${data.error.message}`);

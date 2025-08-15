@@ -8,7 +8,7 @@ export const LookupParcelByOwner: coda.FormulaDefinition<any, any, any> = {
   parameters: [
     coda.makeParameter({
       type: coda.ParameterType.String,
-      name: "Owner Name",
+      name: "ownerName",
       description: "Name of the property owner.",
       required: true,
     }),

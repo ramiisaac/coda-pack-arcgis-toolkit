@@ -1,24 +1,28 @@
-import { jest } from '@jest/globals';
+import {jest} from "@jest/globals";
 
-jest.mock('../utils/config', () => ({
+jest.mock("../utils/config", () => ({
   ConfigManager: {
     getInstance: jest.fn().mockReturnValue({
       getDefaults: jest.fn().mockReturnValue({
-        outputDir: './output',
-        format: 'json',
-        timeout: 5000
-      })
-    })
-  }
+        outputDir: "./output",
+        format: "json",
+        timeout: 5000,
+      }),
+    }),
+  },
 }));
 
-describe('CLI', () => {
+describe("CLI", () => {
   let mockExit: jest.SpyInstance;
   let mockConsoleError: jest.SpyInstance;
 
   beforeEach(() => {
-    mockExit = jest.spyOn(process, 'exit').mockImplementation((code?: number) => undefined as never);
-    mockConsoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
+    mockExit = jest
+      .spyOn(process, "exit")
+      .mockImplementation((code?: number) => undefined as never);
+    mockConsoleError = jest
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
   });
 
   afterEach(() => {
@@ -27,30 +31,26 @@ describe('CLI', () => {
     jest.clearAllMocks();
   });
 
-  it('should handle command line arguments correctly', async () => {
+  it("should handle command line arguments correctly", async () => {
     process.argv = [
-      'node',
-      'cli.js',
-      'scrape',
-      '--url',
-      'https://test.com/arcgis/rest/services'
+      "node",
+      "cli.js",
+      "scrape",
+      "--url",
+      "https://test.com/arcgis/rest/services",
     ];
 
-    await import('../cli');
+    await import("../cli");
 
     expect(mockExit).not.toHaveBeenCalled();
   });
 
-  it('should handle errors gracefully', async () => {
-    process.argv = [
-      'node',
-      'cli.js',
-      'invalid-command'
-    ];
+  it("should handle errors gracefully", async () => {
+    process.argv = ["node", "cli.js", "invalid-command"];
 
-    await import('../cli');
+    await import("../cli");
 
     expect(mockConsoleError).toHaveBeenCalled();
     expect(mockExit).toHaveBeenCalledWith(1);
   });
-}); 
+});

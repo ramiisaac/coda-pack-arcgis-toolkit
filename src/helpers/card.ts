@@ -8,7 +8,7 @@ export class CardBuilder {
     P extends coda.ParamDefs,
     S extends coda.ObjectSchema<string, string>,
   >(def: coda.ObjectFormulaDef<P, S>): coda.ObjectFormulaDef<P, S> {
-    const {parameters, ...rest} = def;
+    let {parameters, ...rest} = def;
     return {
       ...rest,
       parameters: parameters ?? ([] as P),
@@ -21,7 +21,7 @@ export class CardBuilder {
   static makeStringCard<P extends coda.ParamDefs>(
     def: coda.StringFormulaDef<P>,
   ): coda.StringFormulaDef<P> {
-    const {parameters, ...rest} = def;
+    let {parameters, ...rest} = def;
     return {
       ...rest,
       parameters: parameters ?? ([] as P),
@@ -34,7 +34,7 @@ export class CardBuilder {
   static makeNumberCard<P extends coda.ParamDefs>(
     def: coda.NumericFormulaDef<P>,
   ): coda.NumericFormulaDef<P> {
-    const {parameters, ...rest} = def;
+    let {parameters, ...rest} = def;
     return {
       ...rest,
       parameters: parameters ?? ([] as P),
@@ -47,7 +47,7 @@ export class CardBuilder {
   static makeBooleanCard<P extends coda.ParamDefs>(
     def: coda.BooleanFormulaDef<P>,
   ): coda.BooleanFormulaDef<P> {
-    const {parameters, ...rest} = def;
+    let {parameters, ...rest} = def;
     return {
       ...rest,
       parameters: parameters ?? ([] as P),

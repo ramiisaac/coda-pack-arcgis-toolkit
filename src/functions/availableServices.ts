@@ -8,19 +8,19 @@ export async function availableServices(
   context: coda.ExecutionContext,
 ): Promise<ServiceResult[]> {
   try {
-    const url = `${baseUrl}?f=json`;
-    const params: QueryParameters = {
+    let url = `${baseUrl}?f=json`;
+    let params: QueryParameters = {
       f: "json",
       where: "1=1",
       outFields: "*",
       returnGeometry: false,
     };
-    const response = await context.fetcher.fetch({
+    let response = await context.fetcher.fetch({
       method: "GET",
       url: coda.withQueryParams(url, params),
     });
 
-    const data = response.body as ArcGISServicesResponse;
+    let data = response.body as ArcGISServicesResponse;
     if (!data.services || data.services.length === 0) {
       throw new coda.UserVisibleError(
         "No services found in the specified directory.",
@@ -28,8 +28,8 @@ export async function availableServices(
     }
 
     return data.services.map(service => {
-      const serviceType = service.type || "";
-      const serviceTypeShort = serviceType.split("/").pop() || "";
+      let serviceType = service.type || "";
+      let serviceTypeShort = serviceType.split("/").pop() || "";
       return {
         SERVICE_NAME: service.name,
         SERVICE_TYPE: serviceTypeShort,

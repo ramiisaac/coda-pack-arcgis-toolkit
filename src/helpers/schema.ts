@@ -13,7 +13,7 @@ export function makeObjectSchema<
   return coda.makeObjectSchema({
     ...options,
     type: coda.ValueType.Object,
-    properties,
+    properties: properties,
   } as any);
 }
 
@@ -32,7 +32,7 @@ export function makeReferenceSchema<
     ...schema,
     codaType: coda.ValueHintType.Reference,
     identity: {
-      name,
+      name: name,
     },
   });
 }
@@ -164,7 +164,7 @@ export function makeSelectListSchema<T extends string | number>(
     throw new Error("Select list requires at least one option");
   }
 
-  const schemaType =
+  let schemaType =
     typeof options[0].value === "number"
       ? coda.ValueType.Number
       : coda.ValueType.String;
@@ -172,8 +172,8 @@ export function makeSelectListSchema<T extends string | number>(
   return {
     type: schemaType,
     codaType: coda.ValueHintType.SelectList,
-    options,
-    allowNewValues,
+    options: options,
+    allowNewValues: allowNewValues,
     ...schemaOptions,
   } as any;
 }

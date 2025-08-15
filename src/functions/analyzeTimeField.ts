@@ -8,14 +8,14 @@ export async function analyzeTimeField(
   context: coda.ExecutionContext,
 ): Promise<any> {
   try {
-    const queryParams: Record<string, any> = {
+    let queryParams: Record<string, any> = {
       f: "json",
       where: whereClause || "1=1",
       outFields: fieldName,
       returnGeometry: false,
     };
-    const url = `https://arcgis.com/arcgis/rest/services/${tableName}/FeatureServer/0/query`;
-    const response = await context.fetcher.fetch({
+    let url = `https://arcgis.com/arcgis/rest/services/${tableName}/FeatureServer/0/query`;
+    let response = await context.fetcher.fetch({
       url: url,
       method: "GET",
       qs: queryParams,
@@ -25,23 +25,23 @@ export async function analyzeTimeField(
         `Failed to fetch data: ${response.status} ${response.body}`,
       );
     }
-    const featureResponse = response.body as FeatureResponse;
+    let featureResponse = response.body as FeatureResponse;
     if (!featureResponse.features) {
       return null;
     }
-    const values = featureResponse.features.map(
+    let values = featureResponse.features.map(
       feature => feature.attributes[fieldName],
     );
-    const validDates = values.filter(
+    let validDates = values.filter(
       value => value !== null && !isNaN(new Date(value as any).getTime()),
     );
-    const minDate =
+    let minDate =
       validDates.length > 0
         ? new Date(
             Math.min(...validDates.map(d => new Date(d as any).getTime())),
           )
         : undefined;
-    const maxDate =
+    let maxDate =
       validDates.length > 0
         ? new Date(Math.max(...validDates.map(d => new Date(d).getTime())))
         : undefined;

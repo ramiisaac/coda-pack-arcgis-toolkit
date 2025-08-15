@@ -63,9 +63,8 @@ function formatDirectory(
   data: ArcGISServiceDirectory,
   baseUrl: string,
 ): GisRestServicesDirectoryModel {
-  const now = new Date().toISOString();
-  const services = data.services || [];
-  const serviceCounts = services.reduce(
+  let services = data.services || [];
+  let serviceCounts = services.reduce(
     (acc, service) => {
       acc.serviceCount++;
       switch (service.type) {
@@ -144,26 +143,26 @@ async function syncGisRestServicesDirectory(
 ): Promise<
   coda.SyncFormulaResult<string, string, typeof GisRestServicesDirectory_Schema>
 > {
-  const [baseUrl] = params;
-  const normalizedUrl = ArcGISHelper.validateUrl(baseUrl);
+  let [baseUrl] = params;
+  let normalizedUrl = ArcGISHelper.validateUrl(baseUrl);
 
   try {
-    const response = await context.fetcher.fetch({
+    let response = await context.fetcher.fetch({
       method: "GET",
       url: `${normalizedUrl}?f=json`,
     });
 
-    const data = response.body as ArcGISResponse;
+    let data = response.body as ArcGISResponse;
     if (!data) {
       throw new coda.UserVisibleError("Invalid response from ArcGIS server.");
     }
 
-    const result = [
+    let result = [
       formatDirectory(data as ArcGISServiceDirectory, normalizedUrl),
     ];
 
     return {
-      result,
+      result: result,
     };
   } catch (error) {
     if (error instanceof coda.UserVisibleError) {
@@ -199,7 +198,7 @@ export const GisRestServicesDirectory: coda.SyncTableOptions<
       params: coda.ParamValues<coda.ParamDefs>,
       context: coda.SyncExecutionContext,
     ) => {
-      const baseUrl = params[0] as string;
+      let baseUrl = params[0] as string;
       return syncGisRestServicesDirectory([baseUrl], context);
     },
   },

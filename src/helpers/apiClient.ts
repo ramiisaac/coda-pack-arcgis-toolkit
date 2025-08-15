@@ -14,7 +14,7 @@ export class CodaApiClient implements ApiClient {
 
   async fetch<T>(url: string, options: RequestInit): Promise<T> {
     try {
-      const response = await fetch(url, options);
+      let response = await fetch(url, options);
       if (!response.ok) {
         switch (response.status) {
           case 400:

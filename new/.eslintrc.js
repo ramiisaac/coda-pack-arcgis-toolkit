@@ -1,6 +1,6 @@
 module.exports = {
     root: true,
-    extends: ['./tools/eslint/base_rules.js'],
+    extends: ['eslint:recommended', 'plugin:@typescript-eslint/recommended', 'plugin:prettier/recommended'],
     env: {
       browser: true,
       commonjs: true,
@@ -14,22 +14,22 @@ module.exports = {
       project: ['./tsconfig.json'],
       sourceType: 'module',
     },
-    plugins: ['ban', 'filenames', 'local', 'prefer-let', '@typescript-eslint', 'prettier'],
+    plugins: ['ban', 'filenames', 'prefer-let', '@typescript-eslint', 'prettier'],
     settings: {},
     rules: {
       '@typescript-eslint/restrict-plus-operands': 'error',
       '@typescript-eslint/no-unused-vars': ['error', {
         varsIgnorePattern: '_.*|response|datasourceUrl|MySchema',
         argsIgnorePattern: '_.*|context|param'
-      },],
+      }],
       'object-shorthand': ['error', 'never'],
-      'max-len': ['error', { 'code': 80, 'ignoreUrls': true, ignoreRegExpLiterals: true, ignoreStrings: true, ignorePattern: '^import ' }],
+      'max-len': ['error', { 'code': 120, 'ignoreUrls': true, ignoreRegExpLiterals: true, ignoreStrings: true, ignorePattern: '^import ' }],
       'quotes': ['error', 'double', {avoidEscape: true}],
       'prefer-const': 'off',
       'prefer-let/prefer-let': 2,
       'prefer-template': 'off',
       'comma-dangle': ['error', 'always-multiline'],
-      'semi': ['error', 'always',],
+      'semi': ['error', 'always'],
       'prettier/prettier': 'error',
     },
     overrides: [

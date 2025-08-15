@@ -9,25 +9,25 @@ export const CalculateStats: coda.FormulaDefinition<any, any, any> = {
   parameters: [
     coda.makeParameter({
       type: coda.ParameterType.String,
-      name: "Table Name",
+      name: "tableName",
       description: "Name of the table to query.",
       required: true,
     }),
     coda.makeParameter({
       type: coda.ParameterType.String,
-      name: "Field to Calculate",
+      name: "fieldToCalculate",
       description: "The field to calculate statistics for.",
       required: true,
     }),
     coda.makeParameter({
       type: coda.ParameterType.String,
-      name: "Where Clause",
+      name: "whereClause",
       description: "SQL WHERE clause to filter features.",
       required: false,
     }),
     coda.makeParameter({
       type: coda.ParameterType.String,
-      name: "Group By Field",
+      name: "groupByField",
       description: "The field to group by (e.g., ZONING).",
       required: false,
     }),

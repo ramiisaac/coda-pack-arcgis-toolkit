@@ -1,10 +1,10 @@
 import {jest} from "@jest/globals";
-import {isValidArcGisUrl, validateArcGisEndpoint} from "../utils/validation";
+import {isValidArcGisUrl, validateArcGisEndpoint} from "../../inspector/src/utils/validation";
 
 jest.mock("node-fetch");
 
 describe("Validation Utilities", () => {
-  const mockedFetch = jest.fn();
+  let mockedFetch = jest.fn();
   global.fetch = mockedFetch;
 
   beforeEach(() => {
@@ -42,7 +42,7 @@ describe("Validation Utilities", () => {
         json: () => Promise.resolve({currentVersion: 10.71}),
       });
 
-      const result = await validateArcGisEndpoint(
+      let result = await validateArcGisEndpoint(
         "https://test.com/arcgis/rest/services",
       );
       expect(result).toBe(true);
@@ -54,7 +54,7 @@ describe("Validation Utilities", () => {
         status: 404,
       });
 
-      const result = await validateArcGisEndpoint(
+      let result = await validateArcGisEndpoint(
         "https://test.com/arcgis/rest/services",
       );
       expect(result).toBe(false);
@@ -66,19 +66,19 @@ describe("Validation Utilities", () => {
         json: () => Promise.resolve({error: "Invalid endpoint"}),
       });
 
-      const result = await validateArcGisEndpoint(
+      let result = await validateArcGisEndpoint(
         "https://test.com/arcgis/rest/services",
       );
       expect(result).toBe(false);
     });
 
     it("should invalidate an endpoint with an invalid URL format", async () => {
-      const result = await validateArcGisEndpoint("not-a-url");
+      let result = await validateArcGisEndpoint("not-a-url");
       expect(result).toBe(false);
     });
 
     it("should invalidate an endpoint that does not match the ArcGIS pattern", async () => {
-      const result = await validateArcGisEndpoint("https://test.com/invalid");
+      let result = await validateArcGisEndpoint("https://test.com/invalid");
       expect(result).toBe(false);
     });
 
@@ -86,7 +86,7 @@ describe("Validation Utilities", () => {
       jest.useFakeTimers();
       mockedFetch.mockImplementation(() => new Promise(() => {}));
 
-      const validatePromise = validateArcGisEndpoint(
+      let validatePromise = validateArcGisEndpoint(
         "https://test.com/arcgis/rest/services",
       );
       jest.advanceTimersByTime(5000);
@@ -98,7 +98,7 @@ describe("Validation Utilities", () => {
     it("should handle a fetch error", async () => {
       mockedFetch.mockRejectedValue(new Error("Network error"));
 
-      const result = await validateArcGisEndpoint(
+      let result = await validateArcGisEndpoint(
         "https://test.com/arcgis/rest/services",
       );
       expect(result).toBe(false);

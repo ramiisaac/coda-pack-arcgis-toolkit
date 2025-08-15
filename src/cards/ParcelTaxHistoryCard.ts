@@ -27,16 +27,16 @@ export const ParcelTaxHistoryCard = coda.makeFormula({
     [parcelId],
     context,
   ): Promise<TaxHistoryResult | coda.UserVisibleError> {
-    const errorHandler = new CodaErrorHandler();
+    let errorHandler = new CodaErrorHandler();
     try {
-      const params = {
+      let params = {
         f: "json",
         where: `PARCEL_ID=${parcelId}`,
         outFields: "*",
         orderByFields: "YEAR DESC",
       };
-      const queryParams = coda.withQueryParams(TAX_HISTORY_URL, params);
-      const response = await context.fetcher.fetch({
+      let queryParams = coda.withQueryParams(TAX_HISTORY_URL, params);
+      let response = await context.fetcher.fetch({
         method: "GET",
         url: queryParams,
       });
@@ -45,7 +45,7 @@ export const ParcelTaxHistoryCard = coda.makeFormula({
         throw new Error(`HTTP error ${response.status}`);
       }
 
-      const data = response.body;
+      let data = response.body;
       if (!data.features || data.features.length === 0) {
         throw new Error(`No tax history found for parcel ID ${parcelId}`);
       }
@@ -55,7 +55,7 @@ export const ParcelTaxHistoryCard = coda.makeFormula({
       let latestYear = "";
 
       data.features.forEach((feature: any) => {
-        const attributes = feature.attributes;
+        let attributes = feature.attributes;
         description += `Year: ${attributes.YEAR}, Tax: ${attributes.TAX_AMOUNT}`;
         if (attributes.DUE_DATE) {
           description += `, Due Date: ${formatDate(attributes.DUE_DATE)}`;
