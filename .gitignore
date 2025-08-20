@@ -23,6 +23,16 @@ _upload_build/
 *.tsbuildinfo
 .pnpm_install/
 
+# Inspector-specific generated files
+inspector/dist/
+inspector/coverage/
+inspector/docs/api/
+inspector/logs/
+inspector/output/
+inspector.db
+*.db
+*.sqlite
+
 # Logs
 
 logs/
