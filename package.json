@@ -1,7 +1,7 @@
 {
-  "name": "coda-asd-iii",
+  "name": "coda-arcgis-platform",
   "version": "1.0.0",
-  "description": "A Coda Pack for advanced ArcGIS integration with a focus on comprehensive formula support and dynamic type generation",
+  "description": "Enterprise ArcGIS platform for Coda - Comprehensive GIS operations with advanced analytics and multi-service integration",
   "author": "Rami Isaac <https://github.com/ramiisaac>",
   "license": "ISC",
   "main": "src/pack.ts",
