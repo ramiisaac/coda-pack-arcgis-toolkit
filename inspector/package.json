@@ -104,7 +104,7 @@
     "lint": "ESLINT_USE_FLAT_CONFIG=true eslint -c eslint.config.js src",
     "lint:fix": "ESLINT_USE_FLAT_CONFIG=true eslint -c eslint.config.js src --fix",
     "prepare": "husky install",
-    "prepublishOnly": "yarn clean && yarn build",
+    "prepublishOnly": "pnpm clean && pnpm build",
     "release": "node scripts/release.js",
     "scrape": "node dist/cli.js scrape",
     "start": "ts-node src/cli.ts",

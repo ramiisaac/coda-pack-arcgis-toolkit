@@ -1,28 +1,28 @@
 {
-  "name": "arcgis_formulas",
+  "name": "coda-asd-iii",
   "version": "1.0.0",
+  "description": "A Coda Pack for advanced ArcGIS integration with a focus on comprehensive formula support and dynamic type generation",
+  "author": "Rami Isaac <https://github.com/ramiisaac>",
+  "license": "ISC",
   "main": "src/pack.ts",
   "type": "commonjs",
   "scripts": {
     "clean": "rm -rf dist",
-    "build": "yarn clean && coda build ./src/pack.ts",
-    "validate": "yarn build && coda validate ./src/pack.ts",
-    "test": "yarn build && mocha --timeout 10000 --exit dist/pack/test/index.js",
+    "build": "pnpm clean && coda build ./src/pack.ts",
+    "validate": "pnpm build && coda validate ./src/pack.ts",
+    "test": "pnpm build && mocha --timeout 10000 --exit dist/pack/test/index.js",
     "upload": "coda upload ./src/pack.ts",
     "upload:beta": "coda upload ./src/pack.ts --version $(node -p \"require('./package.json').version\")-beta.$(date +%s)",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "lint:all": "yarn lint && yarn markdownlint",
+    "lint:all": "pnpm lint && pnpm markdownlint",
     "markdownlint": "markdownlint ./src",
-    "build:watch": "yarn clean && coda build --watch ./src/pack.ts",
-    "scrape": "yarn inspector scrape",
-    "generate:types": "yarn inspector generate",
+    "build:watch": "pnpm clean && coda build --watch ./src/pack.ts",
+    "scrape": "pnpm inspector scrape",
+    "generate:types": "pnpm inspector generate",
     "inspector": "ts-node inspector/cli.ts",
     "build:inspector": "tsc -p inspector/tsconfig.json"
   },
-  "author": "",
-  "license": "ISC",
-  "description": "",
   "dependencies": {
     "@codahq/packs-sdk": "^1.8.6",
     "@esri/arcgis-rest-feature-service": "4.0.6",
@@ -74,7 +74,7 @@
     "typescript-eslint": "^8.18.1",
     "typescript-json-schema": "^0.65.1"
   },
-  "packageManager": "yarn@1.22.22",
+  "packageManager": "pnpm@9.12.3",
   "bin": {
     "arcgis-inspector": "./dist/inspector/cli.js"
   }
