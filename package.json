@@ -17,6 +17,7 @@
     "lint:fix": "eslint . --fix",
     "lint:all": "pnpm lint && pnpm markdownlint",
     "markdownlint": "markdownlint ./src",
+    "format": "prettier --write 'src/**/*.{ts,tsx,js,jsx,json,md}'",
     "build:watch": "pnpm clean && coda build --watch ./src/pack.ts",
     "scrape": "pnpm inspector scrape",
     "generate:types": "pnpm inspector generate",
