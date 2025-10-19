@@ -16,9 +16,9 @@ A professional-grade Coda Pack for advanced integration with ArcGIS REST Service
 
 ### Installation
 
-1.  In your Coda document, click "Packs" in the left sidebar.
-2.  Search for "ArcGIS Services Directory III" or install this pack directly.
-3.  Click "Install". No authentication is required for public ArcGIS REST services.
+1. In your Coda document, click "Packs" in the left sidebar.
+2. Search for "ArcGIS Services Directory III" or install this pack directly.
+3. Click "Install". No authentication is required for public ArcGIS REST services.
 
 ### Network Domain Configuration
 
@@ -27,9 +27,10 @@ This pack is designed to work with multiple ArcGIS REST endpoints. For each uniq
 ## Core Component: The ArcGIS Inspector
 
 A key feature of this pack is the `inspector` tool, a command-line utility that:
-1.  **Scrapes** live ArcGIS REST Service endpoints.
-2.  **Analyzes** the JSON schemas of services, layers, and fields.
-3.  **Generates** TypeScript types and schema definitions automatically.
+
+1. **Scrapes** live ArcGIS REST Service endpoints.
+2. **Analyzes** the JSON schemas of services, layers, and fields.
+3. **Generates** TypeScript types and schema definitions automatically.
 
 This allows the pack to provide strong type safety and rich, accurate schemas for any connected ArcGIS service, significantly improving developer experience and data integrity.
 
@@ -50,6 +51,7 @@ Aggregates all discovered services from every provider in your registry into a s
 ### Feature Data Sync Tables
 
 This pack provides a full suite of sync tables to deconstruct feature services into their core components, enabling highly granular data access:
+
 - **GisFeatureLayers**: Syncs all layers within a Feature Service.
 - **GisFeatureLayerFields**: Syncs the schema (field names, types) for a specific layer.
 - **GisFeatureLayerFeatures**: Syncs the actual feature data (rows).
@@ -88,6 +90,7 @@ This pack includes a rich library of formulas for in-depth analysis.
 ### ParcelCard
 
 Provides a detailed, multi-faceted view of property parcel data, with dedicated sections for:
+
 - **Tax History**: Historical tax assessment and payment information.
 - **Sales History**: A timeline of property sales, including prices and dates.
 - **Ownership**: Current and past ownership records.
