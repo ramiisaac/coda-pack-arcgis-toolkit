@@ -3,8 +3,83 @@ import * as coda from "@codahq/packs-sdk";
 import {ArcGISHelper} from "../helpers/arcgis";
 import {GisFeatureLayerFeatureGeometry_Schema} from "../schemas/GisFeatureLayerFeatureGeometry_Schema";
 
+interface SpatialReference {
+  wkid?: number;
+  latestWkid?: number;
+}
+
+interface GeometryExtent {
+  xmin?: number;
+  ymin?: number;
+  xmax?: number;
+  ymax?: number;
+}
+
+interface ArcGISGeometryRecord {
+  objectId?: number;
+  geometryType?: string;
+  hasZ?: boolean;
+  hasM?: boolean;
+  spatialReference?: SpatialReference;
+  x?: number;
+  y?: number;
+  z?: number;
+  m?: number;
+  rings?: number[][][];
+  paths?: number[][][];
+  points?: number[][];
+  extent?: GeometryExtent;
+  maxAllowableOffset?: number;
+}
+
+interface FeatureGeometryResponse {
+  geometry?: ArcGISGeometryRecord | ArcGISGeometryRecord[];
+  features?: Array<{
+    geometry?: ArcGISGeometryRecord;
+  }>;
+}
+
+function getGeometryType(geometry: ArcGISGeometryRecord): string {
+  if (geometry.geometryType) {
+    return geometry.geometryType;
+  }
+  if (Array.isArray(geometry.rings)) {
+    return "esriGeometryPolygon";
+  }
+  if (Array.isArray(geometry.paths)) {
+    return "esriGeometryPolyline";
+  }
+  if (Array.isArray(geometry.points)) {
+    return "esriGeometryMultipoint";
+  }
+  if (typeof geometry.x === "number" && typeof geometry.y === "number") {
+    return "esriGeometryPoint";
+  }
+  return "unknown";
+}
+
+function getGeometryRecords(
+  data: FeatureGeometryResponse,
+): ArcGISGeometryRecord[] {
+  if (Array.isArray(data.geometry)) {
+    return data.geometry;
+  }
+  if (data.geometry) {
+    return [data.geometry];
+  }
+  return (data.features ?? []).reduce<ArcGISGeometryRecord[]>(
+    (records, feature) => {
+      if (feature.geometry) {
+        records.push(feature.geometry);
+      }
+      return records;
+    },
+    [],
+  );
+}
+
 async function syncGisFeatureLayerFeatureGeometry(
-  params: [string],
+  [layerUrl]: [string],
   context: coda.SyncExecutionContext,
 ): Promise<
   coda.SyncFormulaResult<
@@ -13,61 +88,56 @@ async function syncGisFeatureLayerFeatureGeometry(
     typeof GisFeatureLayerFeatureGeometry_Schema
   >
 > {
-  let [layerUrl] = params;
-  let normalizedUrl = ArcGISHelper.validateUrl(layerUrl);
+  const normalizedUrl = ArcGISHelper.validateUrl(layerUrl);
 
   try {
-    let response = await context.fetcher.fetch({
+    const response = await context.fetcher.fetch({
       method: "GET",
       url: `${normalizedUrl}?f=json`,
     });
 
-    let data = response.body;
-    if (!data || typeof data !== 'object') {
-      throw new coda.UserVisibleError("Invalid response from layer service.");
-    }
-    
-    // Check if this is a feature layer response with geometry
-    if (!data.geometry && !data.features) {
-      throw new coda.UserVisibleError("No geometry or features found in this layer.");
-    }
+    const data = response.body as FeatureGeometryResponse;
+    const geometryData = getGeometryRecords(data);
 
-    // Handle geometry array or features with geometry
-    let geometryData = data.geometry || (data.features || []).map((f: any) => f.geometry).filter(Boolean);
-    if (!Array.isArray(geometryData) || geometryData.length === 0) {
+    if (geometryData.length === 0) {
       throw new coda.UserVisibleError("No geometry found in this layer.");
     }
 
-    let geometries: SchemaType<typeof GisFeatureLayerFeatureGeometry_Schema>[] =
-      geometryData.map((geom: any, index: number) => ({
-        id: `${index}_${layerUrl}`,
-        featureId: index,
-        objectId: geom.objectId || index,
-        geometryType: geom.geometryType || 'unknown',
-        hasZ: geom.hasZ || false,
-        hasM: geom.hasM || false,
-        spatialReference: geom.spatialReference ? {
-          wkid: geom.spatialReference.wkid || 0,
-          latestWkid: geom.spatialReference.latestWkid || 0,
-        } : { wkid: 0, latestWkid: 0 },
-        x: typeof geom.x === 'number' ? geom.x : 0,
-        y: typeof geom.y === 'number' ? geom.y : 0,
-        z: typeof geom.z === 'number' ? geom.z : 0,
-        m: typeof geom.m === 'number' ? geom.m : 0,
-        maxAllowableOffset: typeof geom.maxAllowableOffset === 'number' ? geom.maxAllowableOffset : 0,
-        geometry: geom.geometry ? JSON.stringify(geom.geometry) : null,
-        geometryLength: typeof geom.geometryLength === 'number' ? geom.geometryLength : 0,
-        geometryArea: typeof geom.geometryArea === 'number' ? geom.geometryArea : 0,
-        geometryLengthUnit: geom.geometryLengthUnit || null,
-        geometryAreaUnit: geom.geometryAreaUnit || null,
-        geometryUnit: geom.geometryUnit || null,
-        geometryUnits: geom.geometryUnits || null,
-        geometryUnitsPerPixel: geom.geometryUnitsPerPixel || 0,
-        geometryUnitsPerPixelY: geom.geometryUnitsPerPixelY || 0,
-        geometryUnitsPerPixelX: geom.geometryUnitsPerPixelX || 0,
-        geometryUnitsPerPixelZ: geom.geometryUnitsPerPixelZ || 0,
-        geometryUnitsPerPixelM: geom.geometryUnitsPerPixelM || 0,
-      }));
+    const geometries: SchemaType<
+      typeof GisFeatureLayerFeatureGeometry_Schema
+    >[] = geometryData.map((geom: ArcGISGeometryRecord, index: number) => ({
+      id: `${index}_${layerUrl}`,
+      featureId: index,
+      objectId: typeof geom.objectId === "number" ? geom.objectId : index,
+      geometryType: getGeometryType(geom),
+      hasZ: Boolean(geom.hasZ),
+      hasM: Boolean(geom.hasM),
+      spatialReference: {
+        wkid: geom.spatialReference?.wkid ?? 0,
+        latestWkid: geom.spatialReference?.latestWkid ?? 0,
+      },
+      x: typeof geom.x === "number" ? geom.x : 0,
+      y: typeof geom.y === "number" ? geom.y : 0,
+      z: typeof geom.z === "number" ? geom.z : 0,
+      m: typeof geom.m === "number" ? geom.m : 0,
+      ...(Array.isArray(geom.rings) ? {rings: geom.rings} : {}),
+      ...(Array.isArray(geom.paths) ? {paths: geom.paths} : {}),
+      ...(Array.isArray(geom.points) ? {points: geom.points} : {}),
+      ...(geom.extent
+        ? {
+            extent: {
+              xmin: geom.extent.xmin ?? 0,
+              ymin: geom.extent.ymin ?? 0,
+              xmax: geom.extent.xmax ?? 0,
+              ymax: geom.extent.ymax ?? 0,
+            },
+          }
+        : {}),
+      maxAllowableOffset:
+        typeof geom.maxAllowableOffset === "number"
+          ? geom.maxAllowableOffset
+          : 0,
+    }));
 
     return {
       result: geometries,
@@ -80,13 +150,7 @@ async function syncGisFeatureLayerFeatureGeometry(
   }
 }
 
-export const GisFeatureLayerFeatureGeometry: coda.SyncTableOptions<
-  string,
-  string,
-  coda.ParamDefs,
-  typeof GisFeatureLayerFeatureGeometry_Schema,
-  coda.SyncExecutionContext
-> = {
+export const GisFeatureLayerFeatureGeometry = {
   name: "GisFeatureLayerFeatureGeometry",
   description:
     "Lists all geometries of features in the specified feature layer.",
@@ -103,8 +167,10 @@ export const GisFeatureLayerFeatureGeometry: coda.SyncTableOptions<
         required: true,
       }),
     ],
-    execute: async (params, context) => {
-      let layerUrl = params[0] as string;
+    execute: async (
+      [layerUrl]: [string],
+      context: coda.SyncExecutionContext,
+    ) => {
       return syncGisFeatureLayerFeatureGeometry([layerUrl], context);
     },
   },

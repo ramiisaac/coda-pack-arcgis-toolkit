@@ -1,118 +1,126 @@
-# @inspector
+# @ramiisaac/inspector
 
-CLI utility for ArcGIS REST service inspection and TypeScript type generation.
+Powerful CLI tool for inspecting and working with ArcGIS services
 
-## Install
+## Status
 
-```bash
-git clone <repo> && cd inspector && yarn && yarn build
-```
+This repository should be treated as an implementation under active maintenance.
 
-## Core Functions
+Validate the current formulas, outputs, and integrations before relying on the pack for operational or production-facing workflows.
 
-- **Service Scraping**: Recursive traversal of ArcGIS REST endpoints
-- **Type Generation**: JSON schema → TypeScript interfaces via quicktype
-- **Config Management**: YAML-based endpoint registry
+## Requirements
 
-## Usage
+- A Coda account with permission to install and use packs
+- Any credentials required by the specific formulas or integrations you use
+- Review of formula behavior before using outputs in production or customer-facing workflows
 
-### CLI
+## What this pack does
 
-```bash
-# Interactive Mode
-yarn dev
+This pack is intended to support tasks such as:
 
-# Direct Scraping
-yarn scrape <url> -c <concurrent> -t <timeout> -o <outdir>
-yarn scrape --endpoint counties:king_county --config custom.yml
+- domain-specific calculations and transformations
+- structured workflows inside Coda
+- automation or integration tasks related to the pack's data sources
+- analysis and operational support relevant to the pack's scope
 
-# Type Generation
-yarn generate:types <json-file> -o <outdir>
-```
+## What this pack does not do
 
-### Config Spec (`inspector.config.yml`)
+This pack does not:
 
-```yaml
-defaults:
-  concurrent: number  # Default: 25
-  timeout: number    # Default: 15000
-  output: string     # Default: "./output"
+- replace a full production system for the broader domain
+- provide legal, tax, compliance, or policy advice
+- guarantee correctness for every external rule set or edge case
+- eliminate the need to independently validate important outputs
+- guarantee production readiness without testing the current code and formulas
 
-endpoints:
-  [category]:
-    [endpoint_id]:
-      name: string         # Display name
-      url: string         # REST endpoint
-      open_data?: string  # Open data portal URL
-      data_portal?: string # Data portal URL
-```
+## Architecture
 
-### API
+The repository should keep pack-facing code and supporting domain logic separated when the pack is large enough to justify it.
 
-```typescript
-// Service Scraping
-scrapeServices(url: string, options: ScrapeOptions): Promise<void>
-interface ScrapeOptions {
-  concurrent: string
-  timeout: string
-  output: string
-}
+### Library layer
 
-// Type Generation
-generateTypes(inputFile: string, options: GenerateOptions): Promise<void>
-interface GenerateOptions {
-  output: string
-}
+The library layer contains shared domain logic, utilities, calculations, or adapters.
 
-// Config Management
-ConfigManager.getInstance(): ConfigManager
-ConfigManager.loadConfig(path?: string): Promise<Config>
-ConfigManager.getEndpoint(category: string, id: string): EndpointConfig
-ConfigManager.listEndpoints(): EndpointInfo[]
-```
+### Pack layer
 
-## Implementation
+The pack layer contains the Coda-facing implementation, including pack registration, schemas, formulas, sync tables, actions, and helper code used by the pack surface.
 
-### Directory Structure
+## Typical use cases
 
-```
-src/
-  commands/
-    scrape.ts     # Service scraping logic
-    generate.ts   # Type generation logic
-  utils/
-    progress.ts   # Progress tracking
-    config.ts     # Config management
-```
+Examples of intended use include:
 
-### Dependencies
+- internal operational workflows in Coda
+- domain-specific calculations or analysis
+- document automation and data enrichment
+- structured use of external APIs or datasets inside Coda
 
-- `commander`: CLI framework
-- `inquirer@8.2.5`: Interactive prompts
-- `quicktype-core`: JSON → TS conversion
-- `p-limit`: Request concurrency
-- `cross-fetch`: HTTP client
-- `js-yaml`: Config parsing
-- `ora@5.4.1`: Progress spinners
-- `fs-extra`: File operations
-- `chalk`: Terminal output
+## Limitations
 
-### Output
-
-- **Services**: `output/services_tree_<hostname>_<timestamp>.json`
-- **Types**: `output/arcgis.ts`
-
-### Endpoints Registry
-
-Currently supports:
-
-- Counties: King, Snohomish, Pierce, Thurston, Kitsap, Washington
-- Cities: Redmond, Everett, Kirkland, Seattle, Bellevue, Tacoma
+- Outputs depend on the correctness and completeness of the inputs
+- External APIs, schemas, or source systems may change over time
+- Some scenarios may require assumptions that are not enforced by the pack
+- Results should be reviewed before they are used in high-stakes workflows
 
 ## Development
 
+Install dependencies:
+
 ```bash
-yarn dev    # Run with ts-node
-yarn build  # Compile TypeScript
-yarn lint   # Run ESLint
+pnpm install
 ```
+
+Build the project:
+
+```bash
+pnpm run build
+```
+
+Run tests:
+
+```bash
+pnpm run test
+```
+
+Run linting:
+
+```bash
+pnpm run lint
+```
+
+Run type checking:
+
+```bash
+pnpm run typecheck
+```
+
+Format files:
+
+```bash
+pnpm run format
+```
+
+Upload the pack:
+
+```bash
+pnpm run upload
+```
+
+## Development notes
+
+- Entry point: `pack.ts`
+- Build: `pnpm run build`
+- Lint: `pnpm run lint`
+- Typecheck: Not configured.
+- Test: `pnpm run test` (jest --coverage)
+- Upload: Not configured.
+
+## Repository
+
+- Source: git+https://github.com/ramiisaac/inspector.git
+- Issue tracking: https://github.com/ramiisaac/inspector/issues
+
+## Author
+
+Rami Isaac <https://github.com/ramiisaac>
+
+Last Edited: 2026-03-26

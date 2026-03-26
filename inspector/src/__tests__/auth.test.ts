@@ -2,15 +2,19 @@ import { jest } from '@jest/globals';
 import keytar from 'keytar';
 import { AuthCredentials, AuthManager, TokenInfo } from '../utils/auth';
 
+type AuthManagerWithTokens = AuthManager & {
+  tokens: Map<string, TokenInfo>;
+};
+
 // Mock keytar module
 jest.mock('keytar');
 const mockedKeytar = keytar as jest.Mocked<typeof keytar>;
 
 describe('AuthManager', () => {
-  let authManager: AuthManager;
+  let authManager: AuthManagerWithTokens;
 
   beforeEach(() => {
-    authManager = AuthManager.getInstance();
+    authManager = AuthManager.getInstance() as AuthManagerWithTokens;
     jest.clearAllMocks();
   });
 
@@ -25,7 +29,7 @@ describe('AuthManager', () => {
   it('should retrieve token if cached and valid', async () => {
     const endpoint = 'https://example.com/arcgis';
     const tokenInfo: TokenInfo = { token: 'abc123', expires: Date.now() + 10000 };
-    (authManager as any).tokens.set(endpoint, tokenInfo);
+    authManager.tokens.set(endpoint, tokenInfo);
 
     const token = await authManager.getToken(endpoint);
     expect(token).toBe('abc123');
@@ -55,6 +59,6 @@ describe('AuthManager', () => {
 
     await authManager.clearTokens();
     expect(mockedKeytar.deletePassword).toHaveBeenCalledTimes(2);
-    expect((authManager as any).tokens.size).toBe(0);
+    expect(authManager.tokens.size).toBe(0);
   });
-}); 
+});

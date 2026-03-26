@@ -114,21 +114,33 @@ export class ArcGISHelper {
         portal: "https://www.arcgis.com/sharing/rest",
       } as IAuthenticationManager;
 
+      let {
+        geometry,
+        outFields,
+        returnGeometry,
+        where,
+        units: _units,
+        ...restParams
+      } = params;
+
+      let parsedGeometry = geometry
+        ? ArcGISHelper.parseGeometry(geometry)
+        : undefined;
+
       let queryOptions: IQueryFeaturesOptions = {
+        ...(restParams as Partial<IQueryFeaturesOptions>),
         url: url,
-        where: params.where,
-        outFields: Array.isArray(params.outFields)
-          ? params.outFields
-          : params.outFields || "*",
-        returnGeometry: params.returnGeometry,
-        geometry: params.geometry
-          ? (ArcGISHelper.parseGeometry(params.geometry) as IGeometry)
-          : undefined,
+        where: where,
+        outFields: Array.isArray(outFields)
+          ? outFields
+          : outFields === undefined || outFields === "*"
+            ? outFields || "*"
+            : [outFields],
+        returnGeometry: returnGeometry,
+        geometry: parsedGeometry ? (parsedGeometry as IGeometry) : undefined,
         authentication: authentication,
         maxAllowableOffset: pageSize,
-        outSpatialReference: params.outSpatialReference,
         f: "json" as const,
-        ...params,
       };
 
       let response = await queryFeatures(queryOptions);
@@ -177,15 +189,59 @@ export class ArcGISHelper {
       let parsed = JSON.parse(geometry);
       if (!parsed || typeof parsed !== "object") return null;
 
-      if (parsed.x !== undefined && parsed.y !== undefined) {
-        return {type: "Point", coordinates: [parsed.x, parsed.y]};
+      if (typeof parsed.x === "number" && typeof parsed.y === "number") {
+        return {
+          x: parsed.x,
+          y: parsed.y,
+          ...(typeof parsed.z === "number" ? {z: parsed.z} : {}),
+          ...(typeof parsed.m === "number" ? {m: parsed.m} : {}),
+          ...(parsed.spatialReference
+            ? {spatialReference: parsed.spatialReference}
+            : {}),
+        };
       }
+
       if (Array.isArray(parsed.rings)) {
-        return {type: "Polygon", coordinates: parsed.rings};
+        return {
+          rings: parsed.rings,
+          ...(parsed.spatialReference
+            ? {spatialReference: parsed.spatialReference}
+            : {}),
+        };
       }
+
       if (Array.isArray(parsed.paths)) {
-        return {type: "Polyline", coordinates: parsed.paths};
+        return {
+          paths: parsed.paths,
+          ...(parsed.spatialReference
+            ? {spatialReference: parsed.spatialReference}
+            : {}),
+        };
       }
+
+      if (
+        parsed.type === "Point" &&
+        Array.isArray(parsed.coordinates) &&
+        parsed.coordinates.length >= 2
+      ) {
+        return {
+          x: parsed.coordinates[0],
+          y: parsed.coordinates[1],
+        };
+      }
+
+      if (parsed.type === "Polygon" && Array.isArray(parsed.coordinates)) {
+        return {
+          rings: parsed.coordinates,
+        };
+      }
+
+      if (parsed.type === "Polyline" && Array.isArray(parsed.coordinates)) {
+        return {
+          paths: parsed.coordinates,
+        };
+      }
+
       return null;
     } catch {
       return null;

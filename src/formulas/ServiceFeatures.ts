@@ -1,8 +1,25 @@
 import * as coda from "@codahq/packs-sdk";
 import {getServiceFeatures} from "../functions/getServiceFeatures";
-import {ServiceFeature_Schema} from "../schemas/ServiceFeature_Schema";
 
-export const GetServiceFeatures: coda.FormulaDefinition<any, any, any> = {
+const ServiceFeatureItemSchema = coda.makeObjectSchema({
+  properties: {
+    OBJECTID: {type: coda.ValueType.Number},
+    ATTRIBUTES: coda.makeObjectSchema({
+      properties: {},
+    }),
+    GEOMETRY: {type: coda.ValueType.String},
+  },
+});
+
+type ServiceFeatureItem = coda.SchemaType<typeof ServiceFeatureItemSchema>;
+
+interface RawServiceFeature {
+  OBJECTID?: number;
+  ATTRIBUTES?: Record<string, unknown>;
+  GEOMETRY?: unknown;
+}
+
+export const GetServiceFeatures = {
   name: "GetServiceFeatures",
   description: "Retrieves features from an ArcGIS service.",
   parameters: [
@@ -26,11 +43,27 @@ export const GetServiceFeatures: coda.FormulaDefinition<any, any, any> = {
     }),
   ],
   resultType: coda.ValueType.Array,
-  items: ServiceFeature_Schema,
-  execute: async function (params, context) {
-    return getServiceFeatures(
-      params as [string, string | undefined, string[] | undefined],
+  items: ServiceFeatureItemSchema,
+  execute: async (
+    [layerUrl, whereClause, outFields]: [
+      string,
+      string | undefined,
+      string[] | undefined,
+    ],
+    context: coda.ExecutionContext,
+  ): Promise<ServiceFeatureItem[]> => {
+    const results = (await getServiceFeatures(
+      [layerUrl, whereClause, outFields],
       context,
-    );
+    )) as RawServiceFeature[];
+
+    return results.map(feature => ({
+      OBJECTID: typeof feature.OBJECTID === "number" ? feature.OBJECTID : 0,
+      ATTRIBUTES: feature.ATTRIBUTES ?? {},
+      GEOMETRY:
+        typeof feature.GEOMETRY === "string"
+          ? feature.GEOMETRY
+          : JSON.stringify(feature.GEOMETRY ?? null),
+    }));
   },
 };

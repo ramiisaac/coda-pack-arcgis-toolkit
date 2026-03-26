@@ -20,10 +20,9 @@ interface GisFeatureLayerFeature {
 }
 
 async function syncGisFeatureLayerFeatures(
-  params: [string, string | undefined],
+  [layerUrl, whereClause]: [string, string | undefined],
   context: coda.SyncExecutionContext,
 ): Promise<{result: GisFeatureLayerFeature[]}> {
-  let [layerUrl, whereClause] = params;
   let normalizedUrl = ArcGISHelper.validateUrl(layerUrl);
 
   try {
@@ -47,14 +46,20 @@ async function syncGisFeatureLayerFeatures(
       .filter(isArcGISFeature)
       .map(feature => {
         let objectId = feature.attributes?.OBJECTID || 0;
-        let globalId = feature.attributes?.globalid || feature.attributes?.GlobalID || '';
+        let globalId =
+          feature.attributes?.globalid || feature.attributes?.GlobalID || "";
         let geometryType = getGeometryType(feature.geometry);
-        let attributes = feature.attributes ? JSON.stringify(feature.attributes) : '{}';
-        let geometry = feature.geometry ? JSON.stringify(feature.geometry) : '{}';
+        let attributes = feature.attributes
+          ? JSON.stringify(feature.attributes)
+          : "{}";
+        let geometry = feature.geometry
+          ? JSON.stringify(feature.geometry)
+          : "{}";
         let hasAttachments = Boolean(feature.attributes?.hasAttachments);
-        let attachmentCount = typeof feature.attributes?.attachmentCount === 'number' 
-          ? feature.attributes.attachmentCount 
-          : 0;
+        let attachmentCount =
+          typeof feature.attributes?.attachmentCount === "number"
+            ? feature.attributes.attachmentCount
+            : 0;
         let lastEditDate = feature.attributes?.last_edited_date
           ? new Date(
               feature.attributes.last_edited_date as string,
@@ -93,13 +98,7 @@ async function syncGisFeatureLayerFeatures(
   }
 }
 
-export const GisFeatureLayerFeatures: coda.SyncTableOptions<
-  string,
-  string,
-  coda.ParamDefs,
-  typeof GisFeatureLayerFeatures_Schema,
-  coda.SyncExecutionContext
-> = {
+export const GisFeatureLayerFeatures = {
   name: "GisFeatureLayerFeatures",
   description: "Lists all features in the specified feature layer.",
   identityName: "featureIdentifier",
@@ -121,9 +120,10 @@ export const GisFeatureLayerFeatures: coda.SyncTableOptions<
         required: false,
       }),
     ],
-    execute: async (params, context) => {
-      let layerUrl = params[0] as string;
-      let whereClause = params[1] as string | undefined;
+    execute: async (
+      [layerUrl, whereClause]: [string, string?],
+      context: coda.SyncExecutionContext,
+    ) => {
       return syncGisFeatureLayerFeatures([layerUrl, whereClause], context);
     },
   },

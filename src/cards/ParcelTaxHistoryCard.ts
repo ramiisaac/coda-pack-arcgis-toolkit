@@ -41,7 +41,7 @@ export const ParcelTaxHistoryCard = coda.makeFormula({
         url: queryParams,
       });
 
-      if (!response.ok) {
+      if (response.status >= 400) {
         throw new Error(`HTTP error ${response.status}`);
       }
 
@@ -52,7 +52,7 @@ export const ParcelTaxHistoryCard = coda.makeFormula({
 
       let description = "";
       let totalTax = 0;
-      let latestYear = "";
+      let latestYear = Number(data.features[0].attributes.YEAR || 0);
 
       data.features.forEach((feature: any) => {
         let attributes = feature.attributes;
@@ -65,7 +65,7 @@ export const ParcelTaxHistoryCard = coda.makeFormula({
         }
         description += "\n";
         totalTax += attributes.TAX_AMOUNT;
-        latestYear = latestYear || attributes.YEAR;
+        latestYear = latestYear || Number(attributes.YEAR || 0);
       });
 
       return {

@@ -186,7 +186,6 @@ export function makeDateArrayParameter(
 export function makeRateLimitedFormula<
   ParamDefsT extends coda.ParamDefs,
   ResultT extends coda.ValueType,
-  SchemaT extends coda.Schema = coda.Schema,
 >(
   definition: coda.PackFormulaDef<ParamDefsT, ResultT, coda.ExecutionContext>,
   rateLimitMs: number,
@@ -218,7 +217,6 @@ export function makeRateLimitedFormula<
 export function makeCachedFormula<
   ParamDefsT extends coda.ParamDefs,
   ResultT extends coda.ValueType,
-  SchemaT extends coda.Schema = coda.Schema,
 >(
   definition: coda.PackFormulaDef<ParamDefsT, ResultT, coda.ExecutionContext>,
   cacheTtlSecs: number,

@@ -27,20 +27,36 @@ jest.mock('../utils/errors', () => ({
 const mockedDatabase = Database as jest.MockedClass<typeof Database>;
 const mockedErrorHandler = errorHandler as jest.Mocked<typeof errorHandler>;
 
+type MockStatement = {
+  run: jest.Mock;
+  get: jest.Mock;
+  all: jest.Mock;
+};
+
+type MockDatabase = {
+  prepare: jest.Mock<MockStatement, [string]>;
+  exec: jest.Mock;
+  close: jest.Mock;
+};
+
+type DatabaseManagerWithState = DatabaseManagerClass & {
+  initialized: boolean;
+};
+
 describe('DatabaseManager', () => {
-  let dbManager: DatabaseManagerClass;
-  let mockDb: any;
-  let mockPrepare: any;
+  let dbManager: DatabaseManagerWithState;
+  let mockDb: MockDatabase;
+  let mockPrepare: jest.Mock<MockStatement, [string]>;
 
   beforeEach(() => {
-    dbManager = DatabaseManager.getInstance();
-    mockDb = mockedDatabase.mock.results[0].value;
+    dbManager = DatabaseManager.getInstance() as DatabaseManagerWithState;
+    mockDb = mockedDatabase.mock.results[0].value as MockDatabase;
     mockPrepare = mockDb.prepare;
     mockPrepare.mockClear();
     mockDb.exec.mockClear();
     mockDb.close.mockClear();
     mockedErrorHandler.handleError.mockClear();
-    (dbManager as any).initialized = false;
+    dbManager.initialized = false;
   });
 
   it('should be a singleton', () => {
@@ -52,11 +68,11 @@ describe('DatabaseManager', () => {
   it('should initialize the database', async () => {
     await dbManager.initialize();
     expect(mockDb.prepare).toHaveBeenCalled();
-    expect((dbManager as any).initialized).toBe(true);
+    expect(dbManager.initialized).toBe(true);
   });
 
   it('should not re-initialize if already initialized', async () => {
-    (dbManager as any).initialized = true;
+    dbManager.initialized = true;
     await dbManager.initialize();
     expect(mockDb.prepare).not.toHaveBeenCalled();
   });

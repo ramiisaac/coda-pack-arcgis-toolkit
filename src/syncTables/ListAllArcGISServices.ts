@@ -12,21 +12,20 @@ interface ArcGISServiceResponse {
 }
 
 async function syncListAllArcGISServices(
-  params: [string, string | undefined],
+  [baseUrl, serviceType]: [string, string | undefined],
   context: coda.SyncExecutionContext,
 ): Promise<
   coda.SyncFormulaResult<string, string, typeof ListAllArcGISServices_Schema>
 > {
-  let [baseUrl, serviceType] = params;
-  let normalizedUrl = ArcGISHelper.validateUrl(baseUrl);
+  const normalizedUrl = ArcGISHelper.validateUrl(baseUrl);
 
   try {
-    let response = await context.fetcher.fetch({
+    const response = await context.fetcher.fetch({
       method: "GET",
-      url: `${normalizedUrl}/rest/services?f=json`,
+      url: `${normalizedUrl}?f=json`,
     });
 
-    let data = response.body as ArcGISResponse;
+    const data = response.body as ArcGISResponse;
     if (!data.services || !Array.isArray(data.services)) {
       throw new coda.UserVisibleError(
         "No services found or invalid response from ArcGIS server.",
@@ -51,17 +50,15 @@ async function syncListAllArcGISServices(
       );
     }
 
-    let result = services.map((service, index) => ({
-      id: `${index}_${service.name}`,
-      SERVICE_NAME: service.name,
-      SERVICE_TYPE: service.type,
-      SERVICE_URL: service.url,
-      DESCRIPTION: service.description || "",
-      VERSION: String(service.currentVersion || ""),
-    }));
-
     return {
-      result: result,
+      result: services.map((service, index) => ({
+        id: `${index}_${service.name}`,
+        SERVICE_NAME: service.name,
+        SERVICE_TYPE: service.type,
+        SERVICE_URL: service.url,
+        DESCRIPTION: service.description || "",
+        VERSION: String(service.currentVersion || ""),
+      })),
     };
   } catch (error) {
     if (error instanceof coda.UserVisibleError) {
@@ -71,13 +68,7 @@ async function syncListAllArcGISServices(
   }
 }
 
-export const ListAllArcGISServices: coda.SyncTableOptions<
-  string,
-  string,
-  coda.ParamDefs,
-  typeof ListAllArcGISServices_Schema,
-  coda.SyncExecutionContext
-> = {
+export const ListAllArcGISServices = {
   name: "ListAllArcGISServices",
   description: "Lists all available ArcGIS services.",
   identityName: "serviceIdentifier",
@@ -100,11 +91,11 @@ export const ListAllArcGISServices: coda.SyncTableOptions<
         required: false,
       }),
     ],
-    execute: async (params, context) => {
-      let baseUrl = params[0] as string;
-      let serviceType = params[1] as string | undefined;
-      let serviceTypeParam = serviceType || "";
-      return syncListAllArcGISServices([baseUrl, serviceTypeParam], context);
+    execute: async (
+      [baseUrl, serviceType]: [string, string?],
+      context: coda.SyncExecutionContext,
+    ) => {
+      return syncListAllArcGISServices([baseUrl, serviceType], context);
     },
   },
 };

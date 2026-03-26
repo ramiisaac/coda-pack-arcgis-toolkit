@@ -2,7 +2,7 @@ import * as coda from "@codahq/packs-sdk";
 import {lookupParcelByOwner} from "../functions/lookupParcelByOwner";
 import {LookupParcels_Schema} from "../schemas/LookupParcels_Schema";
 
-export const LookupParcelByOwner: coda.FormulaDefinition<any, any, any> = {
+export const LookupParcelByOwner = {
   name: "LookupParcelByOwner",
   description: "Looks up parcels by owner name.",
   parameters: [
@@ -13,9 +13,12 @@ export const LookupParcelByOwner: coda.FormulaDefinition<any, any, any> = {
       required: true,
     }),
   ],
-  resultType: coda.ValueType.Object,
-  schema: LookupParcels_Schema,
-  execute: async function (params, context) {
-    return lookupParcelByOwner(params as [string], context);
+  resultType: coda.ValueType.Array,
+  items: LookupParcels_Schema.items,
+  execute: async (
+    [ownerName]: [string],
+    context: coda.ExecutionContext,
+  ): Promise<coda.SchemaType<typeof LookupParcels_Schema>> => {
+    return lookupParcelByOwner([ownerName], context);
   },
 };

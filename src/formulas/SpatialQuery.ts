@@ -1,8 +1,9 @@
 import * as coda from "@codahq/packs-sdk";
 import {spatialQuery} from "../functions/spatialQuery";
 import {SpatialFeature_Schema} from "../schemas/SpatialFeature_Schema";
+import type {SpatialFeature} from "../schemas/SpatialFeature_Schema";
 
-export const SpatialQuery: coda.FormulaDefinition<any, any, any> = {
+export const SpatialQuery = {
   name: "SpatialQuery",
   description: "Performs a spatial query on an ArcGIS feature layer.",
   parameters: [
@@ -21,40 +22,44 @@ export const SpatialQuery: coda.FormulaDefinition<any, any, any> = {
     coda.makeParameter({
       type: coda.ParameterType.String,
       name: "spatialRel",
-      description: "Spatial relationship (e.g., esriSpatialRelIntersects).",
+      description:
+        "Spatial relationship, for example esriSpatialRelIntersects.",
       required: true,
     }),
     coda.makeParameter({
       type: coda.ParameterType.Number,
       name: "distance",
       description: "Distance for the spatial relationship.",
-      required: false,
+      optional: true,
     }),
     coda.makeParameter({
       type: coda.ParameterType.String,
       name: "units",
-      description: "Units for the distance (e.g., meters).",
-      required: false,
+      description: "Units for the distance, for example meters.",
+      optional: true,
     }),
     coda.makeParameter({
       type: coda.ParameterType.String,
       name: "outFields",
       description: "Comma-separated list of fields to include in the output.",
-      required: false,
+      optional: true,
     }),
   ],
   resultType: coda.ValueType.Array,
   items: SpatialFeature_Schema,
-  execute: async function (params, context) {
+  execute: async (
+    [layerUrl, geometry, spatialRel, distance, units, outFields]: [
+      string,
+      string,
+      string,
+      number | undefined,
+      string | undefined,
+      string | undefined,
+    ],
+    context: coda.ExecutionContext,
+  ): Promise<SpatialFeature[]> => {
     return spatialQuery(
-      params as [
-        string,
-        string,
-        string,
-        number | undefined,
-        string | undefined,
-        string | undefined,
-      ],
+      [layerUrl, geometry, spatialRel, distance, units, outFields],
       context,
     );
   },

@@ -87,7 +87,7 @@ function formatAggregator(
 }
 
 async function syncGisRestServicesAggregator(
-  params: [string],
+  [baseUrl]: [string],
   context: coda.SyncExecutionContext,
 ): Promise<
   coda.SyncFormulaResult<
@@ -96,7 +96,6 @@ async function syncGisRestServicesAggregator(
     typeof GisRestServicesAggregator_Schema
   >
 > {
-  let [baseUrl] = params;
   let normalizedUrl = ArcGISHelper.validateUrl(baseUrl);
 
   try {
@@ -125,13 +124,7 @@ async function syncGisRestServicesAggregator(
   }
 }
 
-export const GisRestServicesAggregator: coda.SyncTableOptions<
-  string,
-  string,
-  coda.ParamDefs,
-  typeof GisRestServicesAggregator_Schema,
-  coda.SyncExecutionContext
-> = {
+export const GisRestServicesAggregator = {
   name: "GisRestServicesAggregator",
   description:
     "Aggregates information about all ArcGIS REST services in a directory.",
@@ -148,8 +141,10 @@ export const GisRestServicesAggregator: coda.SyncTableOptions<
         required: true,
       }),
     ],
-    execute: async (params, context) => {
-      let baseUrl = params[0] as string;
+    execute: async (
+      [baseUrl]: [string],
+      context: coda.SyncExecutionContext,
+    ) => {
       return syncGisRestServicesAggregator([baseUrl], context);
     },
   },

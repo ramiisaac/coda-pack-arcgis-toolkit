@@ -112,7 +112,7 @@ function formatFieldAttribute(
 }
 
 async function syncGisFeatureLayerFeatureAttributes(
-  params: [string, string | undefined],
+  [layerUrl, whereClause]: [string, string | undefined],
   context: coda.SyncExecutionContext,
 ): Promise<
   coda.SyncFormulaResult<
@@ -121,7 +121,6 @@ async function syncGisFeatureLayerFeatureAttributes(
     typeof GisFeatureLayerFeatureAttributes_Schema
   >
 > {
-  let [layerUrl, whereClause] = params;
   let normalizedUrl = ArcGISHelper.validateUrl(layerUrl);
 
   try {
@@ -177,13 +176,7 @@ async function syncGisFeatureLayerFeatureAttributes(
   }
 }
 
-export const GisFeatureLayerFeatureAttributes: coda.SyncTableOptions<
-  string,
-  string,
-  coda.ParamDefs,
-  typeof GisFeatureLayerFeatureAttributes_Schema,
-  coda.SyncExecutionContext
-> = {
+export const GisFeatureLayerFeatureAttributes = {
   name: "GisFeatureLayerFeatureAttributes",
   description:
     "Lists all attributes of features in the specified feature layer.",
@@ -206,9 +199,10 @@ export const GisFeatureLayerFeatureAttributes: coda.SyncTableOptions<
         required: false,
       }),
     ],
-    execute: async (params, context) => {
-      let layerUrl = params[0] as string;
-      let whereClause = params[1] as string | undefined;
+    execute: async (
+      [layerUrl, whereClause]: [string, string?],
+      context: coda.SyncExecutionContext,
+    ) => {
       return syncGisFeatureLayerFeatureAttributes(
         [layerUrl, whereClause],
         context,

@@ -112,6 +112,7 @@ export const SalesHistoryCard = coda.makeFormula({
       });
 
       return {
+        id: String(parcelId),
         name: `Sales History for Parcel ${parcelId}`,
         description: description.trim(),
         saleCount: data.features.length,

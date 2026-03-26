@@ -2,7 +2,7 @@ import * as coda from "@codahq/packs-sdk";
 import {calculateStats} from "../functions/calculateStats";
 import {CalculateStats_Schema} from "../schemas/CalculateStats_Schema";
 
-export const CalculateStats: coda.FormulaDefinition<any, any, any> = {
+export const CalculateStats = {
   name: "CalculateStats",
   description:
     "Calculates statistics for a field with optional filtering and grouping.",
@@ -11,32 +11,38 @@ export const CalculateStats: coda.FormulaDefinition<any, any, any> = {
       type: coda.ParameterType.String,
       name: "tableName",
       description: "Name of the table to query.",
-      required: true,
     }),
     coda.makeParameter({
       type: coda.ParameterType.String,
       name: "fieldToCalculate",
       description: "The field to calculate statistics for.",
-      required: true,
     }),
     coda.makeParameter({
       type: coda.ParameterType.String,
       name: "whereClause",
       description: "SQL WHERE clause to filter features.",
-      required: false,
+      optional: true,
     }),
     coda.makeParameter({
       type: coda.ParameterType.String,
       name: "groupByField",
-      description: "The field to group by (e.g., ZONING).",
-      required: false,
+      description: "The field to group by (for example, ZONING).",
+      optional: true,
     }),
   ],
   resultType: coda.ValueType.Object,
   schema: CalculateStats_Schema,
-  execute: async function (params, context) {
+  execute: async (
+    [tableName, fieldToCalculate, whereClause, groupByField]: [
+      string,
+      string,
+      string | undefined,
+      string | undefined,
+    ],
+    context: coda.ExecutionContext,
+  ) => {
     return calculateStats(
-      params as [string, string, string | undefined, string | undefined],
+      [tableName, fieldToCalculate, whereClause, groupByField],
       context,
     );
   },

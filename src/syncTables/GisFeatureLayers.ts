@@ -38,12 +38,11 @@ function formatLayer(layer: ArcGISLayer, _index: number): GisFeatureLayer {
 }
 
 async function syncGisFeatureLayers(
-  params: [string],
+  [serviceUrl]: [string],
   context: coda.SyncExecutionContext,
 ): Promise<
   coda.SyncFormulaResult<string, string, typeof GisFeatureLayers_Schema>
 > {
-  let [serviceUrl] = params;
   let normalizedUrl = ArcGISHelper.validateUrl(serviceUrl);
 
   try {
@@ -72,13 +71,7 @@ async function syncGisFeatureLayers(
   }
 }
 
-export const GisFeatureLayers: coda.SyncTableOptions<
-  string,
-  string,
-  coda.ParamDefs,
-  typeof GisFeatureLayers_Schema,
-  coda.SyncExecutionContext
-> = {
+export const GisFeatureLayers = {
   name: "GisFeatureLayers",
   description: "Lists all feature layers in the specified service.",
   identityName: "layerIdentifier",
@@ -94,8 +87,10 @@ export const GisFeatureLayers: coda.SyncTableOptions<
         required: true,
       }),
     ],
-    execute: async (params, context) => {
-      let serviceUrl = params[0] as string;
+    execute: async (
+      [serviceUrl]: [string],
+      context: coda.SyncExecutionContext,
+    ) => {
       return syncGisFeatureLayers([serviceUrl], context);
     },
   },

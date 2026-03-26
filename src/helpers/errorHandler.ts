@@ -17,9 +17,7 @@ export function handleArcGISError(error: any): never {
 }
 
 export class CodaErrorHandler implements ErrorHandler {
-  handleError(error: unknown): never;
-  handleError(error: unknown): never;
-  handleError(error: unknown): never {
+  handleError(_error: unknown): never {
     throw new Error("Method not implemented.");
   }
   handle(error: unknown): never {

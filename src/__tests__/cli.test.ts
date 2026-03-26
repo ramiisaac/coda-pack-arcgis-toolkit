@@ -19,7 +19,7 @@ describe("CLI", () => {
   beforeEach(() => {
     mockExit = jest
       .spyOn(process, "exit")
-      .mockImplementation((code?: number) => undefined as never);
+      .mockImplementation((_code?: number) => undefined as never);
     mockConsoleError = jest
       .spyOn(console, "error")
       .mockImplementation(() => {});

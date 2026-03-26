@@ -1,38 +1,50 @@
 import * as coda from "@codahq/packs-sdk";
 import {handleArcGISError} from "../helpers/arcgis";
+import {ListFeatureLayers_Schema} from "../schemas/ListFeatureLayers_Schema";
 import {ArcGISLayer, ArcGISLayerResponse} from "../types/schemas";
 
 export async function listFeatureLayers(
   [serviceName]: [string],
   context: coda.ExecutionContext,
-): Promise<coda.SchemaType<typeof coda.makeObjectSchema>[]> {
+): Promise<Array<coda.SchemaType<typeof ListFeatureLayers_Schema>>> {
   try {
-    let url = `https://arcgis.com/arcgis/rest/services/${serviceName}/FeatureServer?f=json`;
-    let response = await context.fetcher.fetch({
+    const url = `https://arcgis.com/arcgis/rest/services/${serviceName}/FeatureServer?f=json`;
+    const response = await context.fetcher.fetch({
       method: "GET",
-      url: url,
+      url,
     });
-    let data = response.body as ArcGISLayerResponse;
+
+    const data = response.body as ArcGISLayerResponse;
 
     if (data.error) {
       throw new coda.UserVisibleError(`ArcGIS Error: ${data.error.message}`);
     }
 
-    if (!data.layers || !Array.isArray(data.layers)) {
+    if (!Array.isArray(data.layers)) {
       throw new coda.UserVisibleError(
         "No feature layers found or invalid response from ArcGIS server.",
       );
     }
 
-    return data.layers.map((layer: ArcGISLayer) => ({
-      LAYER_ID: layer.id,
-      LAYER_NAME: layer.name,
-      DESCRIPTION: layer.description || "",
-      GEOMETRY_TYPE: layer.geometryType || "",
-      HAS_Z: layer.hasZ || false,
-      HAS_M: layer.hasM || false,
-    }));
+    return data.layers.map(
+      (
+        layer: ArcGISLayer,
+        index: number,
+      ): coda.SchemaType<typeof ListFeatureLayers_Schema> => ({
+        id: String(layer.id ?? index),
+        LAYER_ID: typeof layer.id === "number" ? layer.id : index,
+        LAYER_NAME: layer.name ?? "",
+        DESCRIPTION: layer.description ?? "",
+        GEOMETRY_TYPE: layer.geometryType ?? "",
+        HAS_Z: Boolean(layer.hasZ),
+        HAS_M: Boolean(layer.hasM),
+      }),
+    );
   } catch (error) {
-    throw handleArcGISError(error);
+    if (error instanceof coda.UserVisibleError) {
+      throw error;
+    }
+    handleArcGISError(error);
+    throw new coda.UserVisibleError("Failed to list feature layers.");
   }
 }

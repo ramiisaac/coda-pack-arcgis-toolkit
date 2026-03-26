@@ -1,11 +1,25 @@
+import { inspect } from 'util';
+
 interface MapServerResponse {
   features: Array<{
-    attributes: Record<string, any>;
+    attributes: Record<string, unknown>;
     geometry: {
       x: number;
       y: number;
     };
   }>;
+}
+
+function formatValue(value: unknown): string {
+  return typeof value === 'string' ? value : inspect(value, { depth: null, colors: false });
+}
+
+function logInfo(...values: unknown[]): void {
+  process.stdout.write(`${values.map(formatValue).join(' ')}\n`);
+}
+
+function logError(...values: unknown[]): void {
+  process.stderr.write(`${values.map(formatValue).join(' ')}\n`);
 }
 
 async function queryKingCountyMapServer(layerId: number = 0) {
@@ -32,8 +46,8 @@ async function queryKingCountyMapServer(layerId: number = 0) {
     const data: MapServerResponse = await response.json();
     return data;
 
-  } catch (error) {
-    console.error('Error fetching data:', error);
+  } catch (error: unknown) {
+    logError('Error fetching data:', error);
     throw error;
   }
 }
@@ -46,14 +60,14 @@ async function main() {
     
     // Log the first feature if available
     if (result.features && result.features.length > 0) {
-      console.log('First feature:', result.features[0]);
-      console.log(`Total features retrieved: ${result.features.length}`);
+      logInfo('First feature:', result.features[0]);
+      logInfo(`Total features retrieved: ${result.features.length}`);
     } else {
-      console.log('No features found');
+      logInfo('No features found');
     }
 
-  } catch (error) {
-    console.error('Main error:', error);
+  } catch (error: unknown) {
+    logError('Main error:', error);
   }
 }
 

@@ -12,7 +12,6 @@ import { SchemaInference } from '../utils/schema';
 import { validateArcGisEndpoint, isValidArcGisUrl } from '../utils/validation';
 import { scrapeServices } from '../commands/scrape';
 import { generateTypes } from '../commands/generate';
-import { jest } from '@jest/globals';
 
 describe('Index Exports', () => {
   it('should export all expected modules', () => {

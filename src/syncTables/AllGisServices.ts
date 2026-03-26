@@ -4,44 +4,51 @@ import {generateResultType} from "../helpers/schemaHelper";
 import {AllGisServices_Schema} from "../schemas/AllGisServices_Schema";
 import {ArcGISResponse} from "../types/schemas";
 
+interface ArcGISServiceEntry {
+  name: string;
+  type: string;
+  description?: string;
+}
+
 async function syncAllGisServices(
-  params: [string],
+  [url]: [string],
   context: coda.SyncExecutionContext,
 ): Promise<
   coda.SyncFormulaResult<string, string, typeof AllGisServices_Schema>
 > {
-  let [url] = params;
-  let normalizedUrl = ArcGISHelper.validateUrl(url);
+  const normalizedUrl = ArcGISHelper.validateUrl(url);
 
   try {
-    let response = await context.fetcher.fetch({
+    const response = await context.fetcher.fetch({
       method: "GET",
       url: `${normalizedUrl}?f=json`,
     });
 
-    let arcgisResponse = response.body as ArcGISResponse;
+    const arcgisResponse = response.body as ArcGISResponse;
 
-    if (!arcgisResponse || !arcgisResponse.services) {
+    if (!arcgisResponse?.services || !Array.isArray(arcgisResponse.services)) {
       throw new coda.UserVisibleError("No services found at this URL.");
     }
 
-    let services: coda.SchemaType<typeof AllGisServices_Schema>[] =
-      arcgisResponse.services.map((service, index) => {
-        return {
-          id: `${index}_${service.name}`,
-          name: service.name,
-          type: service.type,
-          url: `${normalizedUrl}/${service.name}`,
-          description: service.description || "",
-          status: "",
-          lastUpdated: "",
-          capabilities: [],
-          metadata: "",
-          authentication: "",
-        };
-      });
+    const services = arcgisResponse.services as ArcGISServiceEntry[];
+
     return {
-      result: services,
+      result: services.map((service, index) => ({
+        id: `${index}_${service.name}`,
+        name: service.name,
+        type: service.type,
+        url: `${normalizedUrl}/${service.name}`,
+        description: service.description || "",
+        status: "",
+        lastUpdated: "",
+        capabilities: [],
+        metadata: "",
+        authentication: {
+          type: "",
+          required: false,
+          methods: [],
+        },
+      })),
     };
   } catch (error) {
     if (error instanceof coda.UserVisibleError) {
@@ -51,13 +58,7 @@ async function syncAllGisServices(
   }
 }
 
-export const AllGisServices: coda.SyncTableOptions<
-  string,
-  string,
-  coda.ParamDefs,
-  typeof AllGisServices_Schema,
-  coda.SyncExecutionContext
-> = {
+export const AllGisServices = {
   name: "AllGisServices",
   description: "Lists all services from the specified ArcGIS REST endpoint.",
   identityName: "gisServiceIdentifier",
@@ -73,8 +74,7 @@ export const AllGisServices: coda.SyncTableOptions<
         required: true,
       }),
     ],
-    execute: async (params, context) => {
-      let url = params[0] as string;
+    execute: async ([url]: [string], context: coda.SyncExecutionContext) => {
       return syncAllGisServices([url], context);
     },
   },

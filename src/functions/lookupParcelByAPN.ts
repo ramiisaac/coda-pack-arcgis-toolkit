@@ -1,38 +1,64 @@
 import * as coda from "@codahq/packs-sdk";
 import {handleArcGISError} from "../helpers/arcgis";
+import {LookupParcel_Schema} from "../schemas/LookupParcel_Schema";
 import {LookupResponse, QueryParameters} from "../types/schemas";
+
+type LookupParcelResult = coda.SchemaType<typeof LookupParcel_Schema>;
+
+function toLookupParcelResult(
+  attributes: LookupResponse["features"][number]["attributes"],
+): LookupParcelResult {
+  return {
+    PARCEL_ID: String(attributes.PARCEL_ID ?? ""),
+    ADDRESS: String(attributes.ADDRESS ?? ""),
+    OWNER: String(attributes.OWNER_NAME ?? ""),
+    VALUE: typeof attributes.VALUE === "number" ? attributes.VALUE : 0,
+    ACRES: typeof attributes.ACRES === "number" ? attributes.ACRES : 0,
+    ZONING: String(attributes.ZONING ?? ""),
+  };
+}
 
 export async function lookupParcelByAPN(
   [apn]: [string],
   context: coda.ExecutionContext,
-) {
+): Promise<LookupParcelResult> {
+  const normalizedApn = apn.trim();
+
+  if (!normalizedApn) {
+    throw new coda.UserVisibleError("APN is required.");
+  }
+
   try {
-    let url =
+    const url =
       "https://arcgis.com/arcgis/rest/services/Parcels/FeatureServer/0/query";
-    let params: QueryParameters = {
+
+    const params: QueryParameters = {
       f: "json",
-      where: `APN='${apn}'`,
-      outFields: ["*"],
+      where: `APN='${normalizedApn.replace(/'/g, "''")}'`,
+      outFields: "*",
       returnGeometry: false,
     };
-    let response = await context.fetcher.fetch({
+
+    const response = await context.fetcher.fetch({
       method: "GET",
       url: coda.withQueryParams(url, params),
     });
-    let features = (response.body as LookupResponse).features || [];
-    if (features.length === 0) {
+
+    if (response.status >= 400) {
+      throw new coda.UserVisibleError(
+        `Failed to fetch parcel data: ${response.status}`,
+      );
+    }
+
+    const body = response.body as LookupResponse;
+    const feature = body.features?.[0];
+
+    if (!feature) {
       throw new coda.UserVisibleError("No parcel found with the provided APN.");
     }
-    let attributes = features[0].attributes;
-    return {
-      PARCEL_ID: attributes.PARCEL_ID,
-      ADDRESS: attributes.ADDRESS,
-      OWNER: attributes.OWNER_NAME,
-      VALUE: attributes.VALUE,
-      ACRES: attributes.ACRES,
-      ZONING: attributes.ZONING,
-    };
+
+    return toLookupParcelResult(feature.attributes);
   } catch (error) {
-    handleArcGISError(error);
+    throw handleArcGISError(error);
   }
 }

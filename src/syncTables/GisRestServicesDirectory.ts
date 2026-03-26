@@ -138,12 +138,11 @@ function formatDirectory(
 }
 
 async function syncGisRestServicesDirectory(
-  params: [string],
+  [baseUrl]: [string],
   context: coda.SyncExecutionContext,
 ): Promise<
   coda.SyncFormulaResult<string, string, typeof GisRestServicesDirectory_Schema>
 > {
-  let [baseUrl] = params;
   let normalizedUrl = ArcGISHelper.validateUrl(baseUrl);
 
   try {
@@ -172,13 +171,7 @@ async function syncGisRestServicesDirectory(
   }
 }
 
-export const GisRestServicesDirectory: coda.SyncTableOptions<
-  string,
-  string,
-  coda.ParamDefs,
-  typeof GisRestServicesDirectory_Schema,
-  coda.SyncExecutionContext
-> = {
+export const GisRestServicesDirectory = {
   name: "GisRestServicesDirectory",
   description: "Lists information about an ArcGIS REST services directory.",
   identityName: "directoryIdentifier",
@@ -195,10 +188,9 @@ export const GisRestServicesDirectory: coda.SyncTableOptions<
       }),
     ],
     execute: async (
-      params: coda.ParamValues<coda.ParamDefs>,
+      [baseUrl]: [string],
       context: coda.SyncExecutionContext,
     ) => {
-      let baseUrl = params[0] as string;
       return syncGisRestServicesDirectory([baseUrl], context);
     },
   },

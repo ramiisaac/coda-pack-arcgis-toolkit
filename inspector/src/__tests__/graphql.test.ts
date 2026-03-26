@@ -1,5 +1,5 @@
 import { GraphQLManager, GraphQLEndpoint, GraphQLSchemaOptions } from '../utils/graphql';
-import { GraphQLSchema, buildSchema, printSchema } from 'graphql';
+import { GraphQLObjectType, GraphQLSchema, buildSchema, printSchema } from 'graphql';
 import fetch from 'cross-fetch';
 import { errorHandler } from '../utils/errors';
 import { jest } from '@jest/globals';
@@ -17,6 +17,11 @@ jest.mock('../utils/errors', () => ({
 const mockedFetch = fetch as jest.MockedFunction<typeof fetch>;
 const mockedErrorHandler = errorHandler as jest.Mocked<typeof errorHandler>;
 
+type GraphQLManagerHarness = GraphQLManager & {
+  schemas: Map<string, GraphQLSchema>;
+  typeToInterface(type: GraphQLObjectType, name: string): string;
+};
+
 describe('GraphQLManager', () => {
   let graphqlManager: GraphQLManager;
 
@@ -24,7 +29,7 @@ describe('GraphQLManager', () => {
     graphqlManager = GraphQLManager.getInstance();
     mockedFetch.mockClear();
     mockedErrorHandler.handleError.mockClear();
-    (graphqlManager as any).schemas = new Map();
+    (graphqlManager as unknown as GraphQLManagerHarness).schemas = new Map();
   });
 
   it('should be a singleton', () => {
@@ -42,7 +47,7 @@ describe('GraphQLManager', () => {
     mockedFetch.mockResolvedValue({
       ok: true,
       text: async () => printSchema(mockSchema)
-    } as any);
+    } as Response);
     const endpoint: GraphQLEndpoint = { url: 'https://test.com/graphql' };
     const schema = await graphqlManager.loadSchema(endpoint);
     expect(schema).toBeInstanceOf(GraphQLSchema);
@@ -55,7 +60,7 @@ describe('GraphQLManager', () => {
       }
     `);
     const endpoint: GraphQLEndpoint = { url: 'https://test.com/graphql' };
-    (graphqlManager as any).schemas.set(endpoint.url, mockSchema);
+    (graphqlManager as unknown as GraphQLManagerHarness).schemas.set(endpoint.url, mockSchema);
     const schema = await graphqlManager.loadSchema(endpoint);
     expect(schema).toBe(mockSchema);
   });
@@ -65,7 +70,7 @@ describe('GraphQLManager', () => {
       ok: false,
       status: 404,
       statusText: 'Not Found'
-    } as any);
+    } as Response);
     const endpoint: GraphQLEndpoint = { url: 'https://test.com/graphql' };
     await expect(graphqlManager.loadSchema(endpoint)).rejects.toThrow();
     expect(mockedErrorHandler.handleError).toHaveBeenCalled();
@@ -85,7 +90,7 @@ describe('GraphQLManager', () => {
     mockedFetch.mockResolvedValue({
       ok: true,
       json: async () => mockIntrospection
-    } as any);
+    } as Response);
     const endpoint: GraphQLEndpoint = { url: 'https://test.com/graphql' };
     const introspection = await graphqlManager.introspectSchema(endpoint);
     expect(introspection).toEqual(mockIntrospection.data);
@@ -96,7 +101,7 @@ describe('GraphQLManager', () => {
       ok: false,
       status: 404,
       statusText: 'Not Found'
-    } as any);
+    } as Response);
     const endpoint: GraphQLEndpoint = { url: 'https://test.com/graphql' };
     await expect(graphqlManager.introspectSchema(endpoint)).rejects.toThrow();
     expect(mockedErrorHandler.handleError).toHaveBeenCalled();
@@ -109,7 +114,7 @@ describe('GraphQLManager', () => {
       }
     `);
     const endpoint: GraphQLEndpoint = { url: 'https://test.com/graphql' };
-    (graphqlManager as any).schemas.set(endpoint.url, mockSchema);
+    (graphqlManager as unknown as GraphQLManagerHarness).schemas.set(endpoint.url, mockSchema);
     const options: GraphQLSchemaOptions = { format: 'sdl' };
     const output = await graphqlManager.exportSchema(endpoint, options);
     expect(output).toBeDefined();
@@ -122,7 +127,7 @@ describe('GraphQLManager', () => {
       }
     `);
     const endpoint: GraphQLEndpoint = { url: 'https://test.com/graphql' };
-    (graphqlManager as any).schemas.set(endpoint.url, mockSchema);
+    (graphqlManager as unknown as GraphQLManagerHarness).schemas.set(endpoint.url, mockSchema);
     const options: GraphQLSchemaOptions = { format: 'json' };
     const output = await graphqlManager.exportSchema(endpoint, options);
     expect(output).toBeDefined();
@@ -135,7 +140,7 @@ describe('GraphQLManager', () => {
       }
     `);
     const endpoint: GraphQLEndpoint = { url: 'https://test.com/graphql' };
-    (graphqlManager as any).schemas.set(endpoint.url, mockSchema);
+    (graphqlManager as unknown as GraphQLManagerHarness).schemas.set(endpoint.url, mockSchema);
     const options: GraphQLSchemaOptions = { format: 'ts', typeName: 'TestAPI' };
     const output = await graphqlManager.exportSchema(endpoint, options);
     expect(output).toContain('export interface TestAPIQuery');
@@ -163,7 +168,7 @@ describe('GraphQLManager', () => {
       }
     `);
     const queryType = mockSchema.getQueryType();
-    const tsInterface = (graphqlManager as any).typeToInterface(queryType, 'TestQuery');
+    const tsInterface = (graphqlManager as unknown as GraphQLManagerHarness).typeToInterface(queryType as GraphQLObjectType, 'TestQuery');
     expect(tsInterface).toContain('export interface TestQuery');
     expect(tsInterface).toContain('hello?: string;');
     expect(tsInterface).toContain('count?: number;');
@@ -188,7 +193,7 @@ describe('GraphQLManager', () => {
       }
     `);
     const queryType = mockSchema.getQueryType();
-    const tsInterface = (graphqlManager as any).typeToInterface(queryType, 'TestQuery');
+    const tsInterface = (graphqlManager as unknown as GraphQLManagerHarness).typeToInterface(queryType as GraphQLObjectType, 'TestQuery');
     expect(tsInterface).toContain('hello: string;');
     expect(tsInterface).toContain('count: number;');
     expect(tsInterface).toContain('isTrue: boolean;');

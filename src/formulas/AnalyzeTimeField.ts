@@ -1,32 +1,37 @@
 import * as coda from "@codahq/packs-sdk";
 import {analyzeTimeField} from "../functions/analyzeTimeField";
-import {makeStringParameter} from "../helpers/formula";
 import {AnalyzeTimeField_Schema} from "../schemas/AnalyzeTimeField_Schema";
 
-export const AnalyzeTimeField: coda.FormulaDefinition<any, any, any> = {
+export const AnalyzeTimeField = {
   name: "AnalyzeTimeField",
   description:
     "Analyzes a time field in an ArcGIS Feature Layer to find the minimum and maximum time values.",
   parameters: [
-    makeStringParameter("tableName", "The name of the ArcGIS Feature Layer."),
-    makeStringParameter(
-      "timeFieldName",
-      "The name of the time field to analyze.",
-    ),
-    makeStringParameter(
-      "whereClause",
-      "A where clause to filter the features. Optional.",
-      {optional: true},
-    ),
+    coda.makeParameter({
+      type: coda.ParameterType.String,
+      name: "tableName",
+      description: "The name of the ArcGIS Feature Layer.",
+      required: true,
+    }),
+    coda.makeParameter({
+      type: coda.ParameterType.String,
+      name: "timeFieldName",
+      description: "The name of the time field to analyze.",
+      required: true,
+    }),
+    coda.makeParameter({
+      type: coda.ParameterType.String,
+      name: "whereClause",
+      description: "A where clause to filter the features.",
+      required: false,
+    }),
   ],
   resultType: coda.ValueType.Object,
   schema: AnalyzeTimeField_Schema,
-  execute: async function (params, context) {
-    let [tableName, timeFieldName, whereClause] = params as [
-      string,
-      string,
-      string | undefined,
-    ];
+  execute: async (
+    [tableName, timeFieldName, whereClause]: [string, string, string?],
+    context: coda.ExecutionContext,
+  ): Promise<coda.SchemaType<typeof AnalyzeTimeField_Schema> | null> => {
     return analyzeTimeField(tableName, timeFieldName, whereClause, context);
   },
 };

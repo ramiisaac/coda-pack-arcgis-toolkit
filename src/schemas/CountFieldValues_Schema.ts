@@ -5,10 +5,9 @@ export const CountFieldValues_Schema = coda.makeObjectSchema({
     FIELD_VALUE: {type: coda.ValueType.String},
     COUNT: {type: coda.ValueType.Number},
   },
-  items: coda.makeObjectSchema({
-    properties: {
-      FIELD_VALUE: {type: coda.ValueType.String},
-      COUNT: {type: coda.ValueType.Number},
-    },
-  }),
+  displayProperty: "FIELD_VALUE",
 });
+
+export type CountFieldValuesResult = coda.SchemaType<
+  typeof CountFieldValues_Schema
+>;

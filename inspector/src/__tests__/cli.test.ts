@@ -64,10 +64,10 @@ const mockedEndpointDiscovery = EndpointDiscovery as jest.Mocked<typeof Endpoint
 const mockedConfigManager = configManager as jest.Mocked<typeof configManager>;
 
 describe('CLI', () => {
-  let mockCommand: any;
+  let mockCommand: jest.Mocked<Command>;
 
   beforeEach(() => {
-    mockCommand = new mockedCommand();
+    mockCommand = new mockedCommand() as jest.Mocked<Command>;
     mockedInquirer.prompt.mockClear();
     mockedScrapeServices.mockClear();
     mockedGenerateTypes.mockClear();

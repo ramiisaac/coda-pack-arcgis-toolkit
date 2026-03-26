@@ -1,6 +1,28 @@
 import * as coda from "@codahq/packs-sdk";
-import {fetchAllPages, handleArcGISError} from "../helpers/arcgis";
 import {QueryParameters} from "../types/schemas";
+
+interface ArcGISQueryFeature {
+  attributes?: Record<string, unknown>;
+  geometry?: unknown;
+}
+
+interface ArcGISQueryResponse {
+  features?: ArcGISQueryFeature[];
+  error?: {
+    code?: number;
+    message?: string;
+  };
+}
+
+export interface ServiceFeatureResult {
+  OBJECTID: number;
+  ATTRIBUTES: Record<string, unknown>;
+  GEOMETRY: unknown;
+}
+
+function getArcGISErrorMessage(data: ArcGISQueryResponse): string | undefined {
+  return data.error?.message;
+}
 
 export async function getServiceFeatures(
   [layerUrl, whereClause, outFields]: [
@@ -9,31 +31,53 @@ export async function getServiceFeatures(
     string[] | undefined,
   ],
   context: coda.ExecutionContext,
-): Promise<any[]> {
+): Promise<ServiceFeatureResult[]> {
   try {
-    let params: QueryParameters = {
+    const params: QueryParameters = {
       f: "json",
       where: whereClause || "1=1",
-      outFields: outFields?.join(",") || "*",
+      outFields: outFields && outFields.length > 0 ? outFields : "*",
       returnGeometry: true,
     };
 
-    let features = await fetchAllPages<any>(
-      context,
-      `${layerUrl}/query`,
-      params,
-    );
+    const response = await context.fetcher.fetch({
+      method: "GET",
+      url: coda.withQueryParams(`${layerUrl}/query`, params),
+    });
 
-    if (!features.features) {
-      throw new coda.UserVisibleError("No features found in this layer.");
+    if (response.status >= 400) {
+      throw new coda.UserVisibleError(
+        `Failed to fetch service features: ${response.status}`,
+      );
     }
 
-    return features.features.map((feature: any) => ({
-      OBJECTID: feature.attributes.OBJECTID,
-      ATTRIBUTES: feature.attributes,
-      GEOMETRY: feature.geometry,
-    }));
+    const data = response.body as ArcGISQueryResponse;
+    const arcgisErrorMessage = getArcGISErrorMessage(data);
+
+    if (arcgisErrorMessage) {
+      throw new coda.UserVisibleError(arcgisErrorMessage);
+    }
+
+    const features = data.features ?? [];
+
+    return features.map((feature, index) => {
+      const attributes = feature.attributes ?? {};
+      const objectIdValue = attributes.OBJECTID;
+
+      return {
+        OBJECTID: typeof objectIdValue === "number" ? objectIdValue : index,
+        ATTRIBUTES: attributes,
+        GEOMETRY: feature.geometry ?? null,
+      };
+    });
   } catch (error) {
-    throw handleArcGISError(error);
+    if (error instanceof coda.UserVisibleError) {
+      throw error;
+    }
+
+    const message = error instanceof Error ? error.message : String(error);
+    throw new coda.UserVisibleError(
+      `Failed to fetch service features: ${message}`,
+    );
   }
 }

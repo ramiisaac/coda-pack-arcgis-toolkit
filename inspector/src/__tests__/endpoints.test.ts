@@ -48,7 +48,7 @@ describe('EndpointManager', () => {
         description: 'Test Description',
         name: 'Test Service Name'
       })
-    } as any);
+    } as Response);
     const metadata = await endpointManager.getFeatureLayerInfo('https://test.com/service');
     expect(metadata).toBeDefined();
     expect(metadata.type).toBe(EndpointType.FeatureLayer);
@@ -67,7 +67,7 @@ describe('EndpointManager', () => {
         description: 'Test Description',
         name: 'Test Service Name'
       })
-    } as any);
+    } as Response);
     await expect(endpointManager.getFeatureLayerInfo('https://test.com/service')).rejects.toThrow('Endpoint is not a Feature Layer');
   });
 
@@ -84,7 +84,7 @@ describe('EndpointManager', () => {
         description: 'Test Description',
         name: 'Test Service Name'
       })
-    } as any);
+    } as Response);
     const metadata = await endpointManager.getMapServiceInfo('https://test.com/service');
     expect(metadata).toBeDefined();
     expect(metadata.type).toBe(EndpointType.MapService);
@@ -103,7 +103,7 @@ describe('EndpointManager', () => {
         description: 'Test Description',
         name: 'Test Service Name'
       })
-    } as any);
+    } as Response);
     await expect(endpointManager.getMapServiceInfo('https://test.com/service')).rejects.toThrow('Endpoint is not a Map Service');
   });
 
@@ -115,7 +115,7 @@ describe('EndpointManager', () => {
         description: 'Test Description',
         name: 'Test Service Name'
       })
-    } as any);
+    } as Response);
     const metadata = await endpointManager.getPortalItemInfo('https://test.com/service');
     expect(metadata).toBeDefined();
     expect(metadata.type).toBe(EndpointType.PortalItem);
@@ -134,7 +134,7 @@ describe('EndpointManager', () => {
         description: 'Test Description',
         name: 'Test Service Name'
       })
-    } as any);
+    } as Response);
     await expect(endpointManager.getPortalItemInfo('https://test.com/service')).rejects.toThrow('Endpoint is not a Portal Item');
   });
 
@@ -142,7 +142,7 @@ describe('EndpointManager', () => {
     mockedFetch.mockResolvedValue({
       ok: true,
       text: async () => '<WMS_Capabilities></WMS_Capabilities>'
-    } as any);
+    } as Response);
     const capabilities = await endpointManager.getWMSCapabilities('https://test.com/service');
     expect(capabilities).toBe('<WMS_Capabilities></WMS_Capabilities>');
   });
@@ -152,7 +152,7 @@ describe('EndpointManager', () => {
       ok: false,
       status: 404,
       statusText: 'Not Found'
-    } as any);
+    } as Response);
     await expect(endpointManager.getWMSCapabilities('https://test.com/service')).rejects.toThrow('Failed to fetch WMS capabilities: Not Found');
   });
 
@@ -160,7 +160,7 @@ describe('EndpointManager', () => {
     mockedFetch.mockResolvedValue({
       ok: true,
       text: async () => '<WFS_Capabilities></WFS_Capabilities>'
-    } as any);
+    } as Response);
     const capabilities = await endpointManager.getWFSCapabilities('https://test.com/service');
     expect(capabilities).toBe('<WFS_Capabilities></WFS_Capabilities>');
   });
@@ -170,7 +170,7 @@ describe('EndpointManager', () => {
       ok: false,
       status: 404,
       statusText: 'Not Found'
-    } as any);
+    } as Response);
     await expect(endpointManager.getWFSCapabilities('https://test.com/service')).rejects.toThrow('Failed to fetch WFS capabilities: Not Found');
   });
 }); 

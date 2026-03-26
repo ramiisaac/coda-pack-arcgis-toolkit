@@ -1,107 +1,34 @@
 {
-  "files.exclude": {
-    "**/.git": true,
-    "**/.svn": true,
-    "**/.hg": true,
-    "**/CVS": true,
-    "**/.DS_Store": true,
-    "**/Thumbs.db": true,
-    "**/.retool_types/**": true,
-    ".cache": true,
-    "retool.config.json": true,
-    "renovate.json": true,
-    "yarn.lock": true,
-    "inspector/yarn.lock": true,
-    "new": true,
-    "node_modules": true,
-    "inspector": true
-  },
-
   "editor.tabCompletion": "on",
   "editor.formatOnSave": true,
-  "editor.formatOnPaste": false,
-  "editor.formatOnType": true,
-  "editor.formatOnSaveMode": "file",
   "editor.codeActionsOnSave": {
-    "source.fixAll.eslint": "always",
-    "source.organizeImports": "always",
-    "source.addMissingImports.ts": "always",
-    "source.fixAll": "always",
-    "source.fixAll.markdownlint": "always",
-    "source.fixAll.prettier": "always",
-    "source.organizeLinkDefinitions": "always"
+    "source.fixAll.eslint": "explicit",
+    "source.organizeImports": "explicit"
   },
-  
-  "editor.defaultFormatter": "dbaeumer.vscode-eslint",
-
-  "eslint.enable": true,
-  "eslint.lintTask.enable": true,
-  "eslint.options": {
-    "eslint.alwaysShowStatus": true,
-    "overrideConfigFile": "eslintrc.js"
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "files.exclude": {
+    "**/.git": true,
+    "**/.DS_Store": true,
+    "**/Thumbs.db": true,
+    "node_modules": true,
+    "dist": true,
+    "build": true,
+    "coverage": true
   },
-
-  "eslint.validate": [
-    "javascript",
-    "typescript",
-    "javascriptreact",
-    "typescriptreact"
-  ],
-  "eslint.run": "onType",
-  "eslint.format.enable": true,
-
-  "typescript.tsdk": "node_modules/typescript/lib",
-  "typescript.enablePromptUseWorkspaceTsdk": true,
-  "typescript.validate.enable": true,
-  
-  "typescript.updateImportsOnFileMove.enabled": "always",
-  "typescript.format.enable": true,
-
-  "prettier.requireConfig": true,
-  "prettier.useEditorConfig": true,
-  "prettier.enable": true,
-  
-  "breadcrumbs.enabled": true,
-  "workbench.colorCustomizations": {
-    "warningForeground": "#ffa500",
-    "infoForeground": "#0000ff",
-    "editor.fontSize": 15,
-    "editor.lineHeight": 1.3,
-    "problems.fontSize": 15,
-    "problems.lineHeight": 1.3,
-    "problems.wordWrap": false,
-    "problems.fontFamily": "system-ui",
-    "problems.fontWeight": "medium",
-    "problems.fontStyle": "normal"
+  "search.exclude": {
+    "**/.git": true,
+    "**/node_modules": true,
+    "**/dist": true,
+    "**/build": true,
+    "**/coverage": true
   },
-  "hide-files.files.exclude": [
-    "tsconfig.tsbuildinfo"
-  ],
-
-  "fileGroup.scripts": {
-    "updateFileGroups": {
-      "label": "Update File Groups",
-      "description": "Regenerate file groups based on current file structure",
-      "script": [
-        {
-          "command": "tasks.runTask",
-          "args": ["Find File Groups"]
-        }
-      ]
-    }
-  },
-
-  "[markdown]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
-  },
-
   "[typescript]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
-
-  "files.associations": {
-    "*.ts": "typescript",
-    "*.json": "jsonc"
+  "[json]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
-  
+  "[markdown]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  }
 }

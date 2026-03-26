@@ -9,71 +9,83 @@ import {
   ParcelCardResult,
   ParcelCard_Schema,
 } from "../schemas/ParcelCard_Schema";
-import {ApiClient, CardExecutor, QueryParameters} from "../types/schemas";
+import {QueryParameters} from "../types/schemas";
 
-class ParcelCardExecutor
-  implements
-    CardExecutor<
-      ParcelCardResult,
-      typeof ParcelCard_Schema,
-      [number, number | undefined]
-    >
-{
-  private readonly apiClient: ApiClient;
-  private readonly errorHandler: CodaErrorHandler;
+interface ParcelFeatureAttributes {
+  PARCEL_ID?: string | number;
+  ADDRESS?: string;
+  VALUE?: number;
+  ACRES?: number;
+  ZONING?: string;
+  SALE_DATE?: string | number;
+}
+
+interface ParcelQueryResponse {
+  features?: Array<{
+    attributes?: ParcelFeatureAttributes;
+  }>;
+}
+
+class ParcelCardExecutor {
+  private readonly apiClient: CodaApiClient;
 
   constructor(context: coda.ExecutionContext) {
     this.apiClient = new CodaApiClient(context);
-    this.errorHandler = new CodaErrorHandler();
   }
 
-  async execute([parcelId, value]: [number, number | undefined]): Promise<
-    ParcelCardResult | coda.UserVisibleError
-  > {
+  async execute([parcelId, _value]: [
+    number,
+    number | undefined,
+  ]): Promise<ParcelCardResult> {
     try {
-      let parcelUrl =
+      const parcelUrl =
         "https://arcgis.com/arcgis/rest/services/Parcels/FeatureServer/0/query";
-      let queryParams: QueryParameters = {
+      const queryParams: QueryParameters = {
         f: "json",
         where: `OBJECTID=${parcelId}`,
         outFields: "*",
       };
-      let urlWithParams = coda.withQueryParams(parcelUrl, queryParams);
-      let response = await this.apiClient.fetch<{features: any[]}>(
+
+      const urlWithParams = coda.withQueryParams(parcelUrl, queryParams);
+      const response = await this.apiClient.fetch<ParcelQueryResponse>(
         urlWithParams,
         {
           method: "GET",
           url: urlWithParams,
         },
       );
-      let feature = response.features[0];
-      let attributes = feature.attributes;
+
+      const attributes = response.features?.[0]?.attributes;
+      if (!attributes) {
+        throw new coda.UserVisibleError(`No parcel found for ID ${parcelId}.`);
+      }
+
+      const parcelDisplayId = String(attributes.PARCEL_ID ?? parcelId);
 
       return {
-        name: `Parcel ${attributes.PARCEL_ID}`,
-        description: `Parcel details for ${attributes.PARCEL_ID}`,
-        address: attributes.ADDRESS,
-        value: attributes.VALUE,
-        acres: attributes.ACRES,
-        zoning: attributes.ZONING,
-        saleDate: formatDate(attributes.SALE_DATE),
+        name: `Parcel ${parcelDisplayId}`,
+        description: `Parcel details for ${parcelDisplayId}`,
+        address: attributes.ADDRESS ?? "",
+        value: typeof attributes.VALUE === "number" ? attributes.VALUE : 0,
+        acres: typeof attributes.ACRES === "number" ? attributes.ACRES : 0,
+        zoning: attributes.ZONING ?? "",
+        saleDate:
+          attributes.SALE_DATE !== undefined
+            ? formatDate(attributes.SALE_DATE)
+            : "N/A",
         url: parcelUrl,
       };
-    } catch (error) {
-      return this.errorHandler.handle(error);
+    } catch (error: unknown) {
+      return new CodaErrorHandler().handle(error);
     }
   }
 }
 
-// Export the parcel card formula
 export const ParcelCard = CardBuilder.makeObjectCard({
   name: "Parcel",
   description: "Displays detailed information about a parcel.",
+  resultType: coda.ValueType.Object,
   schema: ParcelCard_Schema,
-  execute: async ([parcelId, value]: [number, number | undefined], context) => {
-    let executor = new ParcelCardExecutor(context);
-    return executor.execute([parcelId, value], context);
-  },
   parameters: [
     coda.makeParameter({
       type: coda.ParameterType.Number,
@@ -88,5 +100,12 @@ export const ParcelCard = CardBuilder.makeObjectCard({
       optional: true,
     }),
   ],
+  execute: async (
+    [parcelId, value]: [number, number | undefined],
+    context: coda.ExecutionContext,
+  ): Promise<ParcelCardResult> => {
+    const executor = new ParcelCardExecutor(context);
+    return executor.execute([parcelId, value]);
+  },
   cacheTtlSecs: 300,
 });

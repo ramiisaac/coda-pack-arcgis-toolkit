@@ -7,24 +7,26 @@ export async function getRecordCount(
   context: coda.ExecutionContext,
 ): Promise<number> {
   try {
-    let queryParams: QueryParameters = {
+    const queryParams: QueryParameters = {
       f: "json",
       where: whereClause || "1=1",
       returnCountOnly: true,
     };
-    let url = `${layerUrl}/query?${buildQueryParams(queryParams)}`;
-    let response = await context.fetcher.fetch({
-      url: url,
+
+    const response = await context.fetcher.fetch({
       method: "GET",
+      url: `${layerUrl}/query?${buildQueryParams(queryParams)}`,
     });
-    if (response.status !== 200) {
+
+    if (response.status >= 400) {
       throw new coda.UserVisibleError(
-        `Failed to fetch record count: ${response.status} ${response.statusText}`,
+        `Failed to fetch record count: ${response.status}`,
       );
     }
-    let data = response.body as {count: number};
-    return data.count;
-  } catch (error: any) {
+
+    const data = response.body as {count?: number};
+    return typeof data.count === "number" ? data.count : 0;
+  } catch (error) {
     throw handleArcGISError(error);
   }
 }

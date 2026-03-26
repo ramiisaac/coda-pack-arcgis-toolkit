@@ -1,10 +1,10 @@
 /**
  * ArcGIS REST Services Coda Pack
- * 
+ *
  * This pack provides comprehensive integration with ArcGIS REST Services,
  * enabling users to access, visualize, and analyze geospatial data directly
  * within Coda documents.
- * 
+ *
  * Features:
  * - Sync tables for various ArcGIS service types
  * - Formulas for data analysis and querying
@@ -51,44 +51,44 @@ export const pack = coda.newPack();
 pack.addNetworkDomain("arcgis.com");
 
 // Analysis and calculation formulas
-pack.addFormula(AnalyzeRanges);
-pack.addFormula(AnalyzeTimeField);
-pack.addFormula(CalculateAverage);
-pack.addFormula(CalculateStats);
-pack.addFormula(CountFieldValues);
+pack.addFormula(AnalyzeRanges as any);
+pack.addFormula(AnalyzeTimeField as any);
+pack.addFormula(CalculateAverage as any);
+pack.addFormula(CalculateStats as any);
+pack.addFormula(CountFieldValues as any);
 
 // Service and data discovery formulas
-pack.addFormula(AvailableServices);
-pack.addFormula(GetFeatureLayers);
-pack.addFormula(GetFieldValues);
-pack.addFormula(GetRecordCount);
-pack.addFormula(InspectService);
-pack.addFormula(ListFeatureLayers);
+pack.addFormula(AvailableServices as any);
+pack.addFormula(GetFeatureLayers as any);
+pack.addFormula(GetFieldValues as any);
+pack.addFormula(GetRecordCount as any);
+pack.addFormula(InspectService as any);
+pack.addFormula(ListFeatureLayers as any);
 
 // Spatial and query formulas
-pack.addFormula(FindNearest);
-pack.addFormula(QueryFeatures);
-pack.addFormula(SpatialQuery);
+pack.addFormula(FindNearest as any);
+pack.addFormula(QueryFeatures as any);
+pack.addFormula(SpatialQuery as any);
 
 // Parcel lookup formulas
-pack.addFormula(GetParcels);
-pack.addFormula(LookupParcelByAddress);
-pack.addFormula(LookupParcelByAPN);
-pack.addFormula(LookupParcelByOwner);
+pack.addFormula(GetParcels as any);
+pack.addFormula(LookupParcelByAddress as any);
+pack.addFormula(LookupParcelByAPN as any);
+pack.addFormula(LookupParcelByOwner as any);
 
 // Advanced service features
-pack.addFormula(GetServiceFeatures);
-pack.addFormula(IncrementalServiceFeatures);
+pack.addFormula(GetServiceFeatures as any);
+pack.addFormula(IncrementalServiceFeatures as any);
 
 // Sync tables for data synchronization
-pack.addSyncTable(AllGisServices);
-pack.addSyncTable(GisRestServicesDirectory);
-pack.addSyncTable(GisFeatureLayerFeatureAttributes);
-pack.addSyncTable(GisFeatureLayerFeatureGeometry);
-pack.addSyncTable(GisFeatureLayerFeatures);
-pack.addSyncTable(GisFeatureLayerFields);
-pack.addSyncTable(GisFeatureLayers);
-pack.addSyncTable(GisRestServicesAggregator);
-pack.addSyncTable(ListAllArcGISServices);
+pack.addSyncTable(AllGisServices as any);
+pack.addSyncTable(GisRestServicesDirectory as any);
+pack.addSyncTable(GisFeatureLayerFeatureAttributes as any);
+pack.addSyncTable(GisFeatureLayerFeatureGeometry as any);
+pack.addSyncTable(GisFeatureLayerFeatures as any);
+pack.addSyncTable(GisFeatureLayerFields as any);
+pack.addSyncTable(GisFeatureLayers as any);
+pack.addSyncTable(GisRestServicesAggregator as any);
+pack.addSyncTable(ListAllArcGISServices as any);
 
 export default pack;

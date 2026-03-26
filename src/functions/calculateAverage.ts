@@ -16,7 +16,7 @@ export async function calculateAverage(
 
     let response = await context.fetcher.fetch({
       method: "GET",
-      url: `${serviceName}/query?${params}`,
+      url: `${url}?${params}`,
     });
 
     let data = response.body as ArcGISResponse;

@@ -1,113 +1,126 @@
-# Coda ArcGIS Services Directory Pack III
+# ArcGIS Platform
 
-A professional-grade Coda Pack for advanced integration with ArcGIS REST Services, featuring a comprehensive formula library, dynamic type generation, and a powerful service inspector tool. This pack is designed for GIS professionals, data analysts, and developers who require deep, flexible access to geospatial data directly within Coda.
+Enterprise ArcGIS platform for Coda - Comprehensive GIS operations with advanced analytics and multi-service integration
 
-## Features
+## Status
 
-- **Comprehensive Formula Library**: An extensive set of formulas for spatial, statistical, temporal, and query-based analysis of GIS data.
-- **Dynamic Service Discovery**: Automatically discover and sync services, folders, and layers from any number of ArcGIS REST endpoints.
-- **Full Data Hierarchy Sync**: Sync tables for every level of the ArcGIS service hierarchy, from directories down to individual feature attributes and geometry.
-- **ArcGIS Inspector Tool**: A powerful command-line tool to scrape services and dynamically generate TypeScript types, ensuring your pack stays aligned with the source data schemas.
-- **Rich Data Visualization**: Utilize custom cards for detailed, user-friendly views of complex data like property parcels, including tax, sales, and ownership history.
-- **Advanced Performance Features**: Includes built-in support for API request caching, rate limiting, and robust error handling.
-- **Centralized Provider Management**: Manage all your ArcGIS data sources from a single, static registry table.
+This repository should be treated as an implementation under active maintenance.
 
-## Setup
+Validate the current formulas, outputs, and integrations before relying on the pack for operational or production-facing workflows.
 
-### Installation
+## Requirements
 
-1. In your Coda document, click "Packs" in the left sidebar.
-2. Search for "ArcGIS Services Directory III" or install this pack directly.
-3. Click "Install". No authentication is required for public ArcGIS REST services.
+- A Coda account with permission to install and use packs
+- Any credentials required by the specific formulas or integrations you use
+- Review of formula behavior before using outputs in production or customer-facing workflows
 
-### Network Domain Configuration
+## What this pack does
 
-This pack is designed to work with multiple ArcGIS REST endpoints. For each unique host (e.g., `gis.kingcounty.gov`), you must add it to the pack's network domain list. The pack includes `arcgis.com` by default.
+This pack is intended to support tasks such as:
 
-## Core Component: The ArcGIS Inspector
+- domain-specific calculations and transformations
+- structured workflows inside Coda
+- automation or integration tasks related to the pack's data sources
+- analysis and operational support relevant to the pack's scope
 
-A key feature of this pack is the `inspector` tool, a command-line utility that:
+## What this pack does not do
 
-1. **Scrapes** live ArcGIS REST Service endpoints.
-2. **Analyzes** the JSON schemas of services, layers, and fields.
-3. **Generates** TypeScript types and schema definitions automatically.
+This pack does not:
 
-This allows the pack to provide strong type safety and rich, accurate schemas for any connected ArcGIS service, significantly improving developer experience and data integrity.
+- replace a full production system for the broader domain
+- provide legal, tax, compliance, or policy advice
+- guarantee correctness for every external rule set or edge case
+- eliminate the need to independently validate important outputs
+- guarantee production readiness without testing the current code and formulas
 
-## Sync Tables
+## Architecture
 
-### GisRestServicesProvider
+The repository should keep pack-facing code and supporting domain logic separated when the pack is large enough to justify it.
 
-This static table is the central registry for all your ArcGIS data sources. You populate this table with the names, URLs, and contact information for the municipal, county, or other GIS providers you wish to connect to.
+### Library layer
 
-### GisRestServicesDirectory
+The library layer contains shared domain logic, utilities, calculations, or adapters.
 
-Dynamically syncs the contents of an ArcGIS REST Services Directory, allowing you to browse available folders and services.
+### Pack layer
 
-### AllGisServices
+The pack layer contains the Coda-facing implementation, including pack registration, schemas, formulas, sync tables, actions, and helper code used by the pack surface.
 
-Aggregates all discovered services from every provider in your registry into a single, hierarchical table for a complete overview of your available data.
+## Typical use cases
 
-### Feature Data Sync Tables
+Examples of intended use include:
 
-This pack provides a full suite of sync tables to deconstruct feature services into their core components, enabling highly granular data access:
+- internal operational workflows in Coda
+- domain-specific calculations or analysis
+- document automation and data enrichment
+- structured use of external APIs or datasets inside Coda
 
-- **GisFeatureLayers**: Syncs all layers within a Feature Service.
-- **GisFeatureLayerFields**: Syncs the schema (field names, types) for a specific layer.
-- **GisFeatureLayerFeatures**: Syncs the actual feature data (rows).
-- **GisFeatureLayerFeatureAttributes**: Syncs only the non-spatial attributes of features.
-- **GisFeatureLayerFeatureGeometry**: Syncs only the geometric data (points, lines, polygons) of features.
+## Limitations
 
-## Formulas
+- Outputs depend on the correctness and completeness of the inputs
+- External APIs, schemas, or source systems may change over time
+- Some scenarios may require assumptions that are not enforced by the pack
+- Results should be reviewed before they are used in high-stakes workflows
 
-This pack includes a rich library of formulas for in-depth analysis.
+## Development
 
-### Query & Inspection
+Install dependencies:
 
-- `QueryFeatures(service, fields, where, maxResults)`: Query specific features from a service with an SQL-like filter.
-- `InspectService(service)`: Get all fields and their types for a given service.
-- `ListFeatureLayers(service)`: List all layers within a Feature Service.
-- `ListAllArcGISServices(baseUrl)`: List all discovered services from a base URL.
+```bash
+pnpm install
+```
 
-### Statistical Analysis
+Build the project:
 
-- `CalculateAverage(service, valueField, groupByField)`: Calculate average values, grouped by a category.
-- `CountFieldValues(service, field)`: Analyze the distribution of values in a field.
-- `AnalyzeRanges(service, field, numRanges)`: Analyze the distribution of numeric values across a set of ranges.
-- `CalculateStats(service, valueField, where, groupByField)`: Calculate comprehensive statistics (min, max, mean, stddev) for a field.
+```bash
+pnpm run build
+```
 
-### Spatial Analysis
+Run tests:
 
-- `SpatialQuery(service, lat, long, distance, fields)`: Find features within a specific radius of a point.
-- `FindNearest(fromService, toService, lat, long, count)`: Find the nearest features from one service to a point.
+```bash
+pnpm run test
+```
 
-### Temporal Analysis
+Run linting:
 
-- `AnalyzeTimeField(service, dateField, timeUnit)`: Analyze temporal patterns in your data by "YEAR", "MONTH", or "DOW" (Day of Week).
+```bash
+pnpm run lint
+```
 
-## Custom Cards
+Run type checking:
 
-### ParcelCard
+```bash
+pnpm run typecheck
+```
 
-Provides a detailed, multi-faceted view of property parcel data, with dedicated sections for:
+Format files:
 
-- **Tax History**: Historical tax assessment and payment information.
-- **Sales History**: A timeline of property sales, including prices and dates.
-- **Ownership**: Current and past ownership records.
-- **Zoning**: Current zoning designation and links to relevant ordinances.
+```bash
+pnpm run format
+```
 
-## Use Cases
+Upload the pack:
 
-- **Advanced Real Estate Analysis**: Correlate property sales data with zoning changes and tax history.
-- **Municipal Asset Management**: Create a comprehensive, queryable database of all city or county GIS assets.
-- **Automated Data Reporting**: Use formulas to generate dynamic reports on property value distribution, demographic trends, or environmental data.
-- **Developer & GIS Prototyping**: Use the `inspector` to quickly scaffold Coda pack integrations for new ArcGIS endpoints.
+```bash
+pnpm run upload
+```
+
+## Development notes
+
+- Entry point: `src/pack.ts`
+- Build: `pnpm run build`
+- Lint: `pnpm run lint`
+- Typecheck: `pnpm run typecheck`
+- Test: `pnpm run test` (mocha)
+- Upload: `pnpm run upload`
+
+## Repository
+
+- Source: https://github.com/ramiisaac/coda_arcgis-platform
+- Issue tracking: https://github.com/ramiisaac/coda_arcgis-platform/issues
 
 ## Author
 
-Created by **Rami Isaac**  
-GitHub: [github.com/ramiisaac](https://github.com/ramiisaac)
+Rami Isaac <https://github.com/ramiisaac>
 
-## License
-
-ISC License
+Last Edited: 2026-03-26

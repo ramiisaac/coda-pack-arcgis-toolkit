@@ -1,60 +1,103 @@
-// src/helpers/syncTable.ts
-
 import * as coda from "@codahq/packs-sdk";
-import {
-  ObjectSchema,
-  ParamDefs,
-  SyncExecutionContext,
-  SyncTableOptions,
-} from "@codahq/packs-sdk";
 import {IFeature} from "@esri/arcgis-rest-request";
+
 import {ValidationError} from "../errors/ValidationError";
+import {QueryParameters} from "../types/schemas";
 import {ArcGISHelper} from "./arcgis";
 import {CodaErrorHandler} from "./errorHandler";
 
-export abstract class BaseSyncTable<T extends Record<string, any>> {
-  public static tableName: string;
-  public static description: string;
-  public static identityName: string;
-  public static schema: ObjectSchema<string, string>;
-  public static formula: {
-    name: string;
-    description: string;
-    parameters: ParamDefs;
-    execute: (
-      params: any,
-      context: coda.SyncExecutionContext,
-    ) => Promise<{result: any[]}>;
+type LooseSyncResult = {
+  result: Array<Record<string, unknown>>;
+};
+
+type LooseSyncFormula = {
+  name: string;
+  description: string;
+  parameters: coda.ParamDefs;
+  execute: (
+    params: unknown[],
+    context: coda.SyncExecutionContext,
+  ) => Promise<LooseSyncResult>;
+};
+
+type LooseSyncTableStatic = {
+  tableName: string;
+  description: string;
+  identityName: string;
+  schema: coda.ObjectSchemaDefinition<string, string>;
+  formula: LooseSyncFormula;
+  connectionRequirement: coda.ConnectionRequirement;
+};
+
+export abstract class BaseSyncTable {
+  public static tableName = "";
+  public static description = "";
+  public static identityName = "";
+  public static schema = coda.makeObjectSchema({
+    properties: {
+      id: {type: coda.ValueType.String, required: true},
+    },
+    idProperty: "id",
+    displayProperty: "id",
+  });
+  public static formula: LooseSyncFormula = {
+    name: "",
+    description: "",
+    parameters: [],
+    execute: async () => ({result: []}),
   };
+  public static connectionRequirement = coda.ConnectionRequirement.Optional;
 
   protected constructor(
-    options: SyncTableOptions<
-      string,
-      string,
-      ParamDefs,
-      ObjectSchema<string, string>,
-      SyncExecutionContext
-    >,
+    options?: Partial<coda.SyncTableOptions<any, any, any, any, any, any>>,
   ) {
-    let cls = this.constructor as any;
-    cls.tableName = options.name;
-    cls.identityName = options.identityName;
-    cls.description = options.description || "";
-    cls.schema = options.schema;
-    cls.formula = {
-      ...options.formula,
-      execute: async (
-        params: coda.ParamValues<ParamDefs>,
-        context: coda.SyncExecutionContext,
-      ) => {
-        try {
-          let {result} = await options.formula.execute(params, context);
-          return {result: result as T[]};
-        } catch (error) {
-          this.handleError(error);
-        }
-      },
-    };
+    if (!options) {
+      return;
+    }
+
+    const ctor = this.constructor as unknown as LooseSyncTableStatic;
+
+    if (options.name) {
+      ctor.tableName = options.name;
+    }
+    if (options.description !== undefined) {
+      ctor.description = options.description;
+    }
+    if (options.identityName) {
+      ctor.identityName = options.identityName;
+    }
+    if (options.schema) {
+      ctor.schema = options.schema as coda.ObjectSchemaDefinition<
+        string,
+        string
+      >;
+    }
+    if (options.formula) {
+      const formula = options.formula as unknown as {
+        name?: string;
+        description?: string;
+        parameters?: coda.ParamDefs;
+        execute?: (
+          params: unknown[],
+          context: coda.SyncExecutionContext,
+        ) => Promise<LooseSyncResult> | LooseSyncResult;
+      };
+
+      ctor.formula = {
+        name: formula.name ?? "",
+        description: formula.description ?? "",
+        parameters: formula.parameters ?? [],
+        execute: async (params, context) => {
+          if (!formula.execute) {
+            return {result: []};
+          }
+          return await formula.execute(params, context);
+        },
+      };
+    }
+    if (options.connectionRequirement) {
+      ctor.connectionRequirement = options.connectionRequirement;
+    }
   }
 
   public validateUrl(url: string): string {
@@ -68,16 +111,14 @@ export abstract class BaseSyncTable<T extends Record<string, any>> {
     }
   }
 
-  public handleError(error: any): never {
-    let errorHandler = new CodaErrorHandler();
-    errorHandler.handle(error);
-    throw new coda.UserVisibleError(error.message);
+  public handleError(error: unknown): never {
+    return new CodaErrorHandler().handle(error);
   }
 
   public async fetchWithPagination<R extends IFeature>(
-    context: SyncExecutionContext,
+    context: coda.SyncExecutionContext,
     url: string,
-    params: any,
+    params: QueryParameters,
     pageSize: number = 1000,
   ): Promise<R[]> {
     try {
@@ -88,30 +129,35 @@ export abstract class BaseSyncTable<T extends Record<string, any>> {
         pageSize,
       );
     } catch (error) {
-      this.handleError(error);
+      return this.handleError(error);
     }
   }
 
-  public static getSyncTable(): coda.SyncTable {
+  public static getSyncTable(this: LooseSyncTableStatic): coda.SyncTable {
     return coda.makeSyncTable({
       name: this.tableName,
       description: this.description,
       identityName: this.identityName,
       schema: this.schema,
-      formula: this.formula,
-      connectionRequirement: coda.ConnectionRequirement.Optional,
+      formula: this.formula as unknown as coda.SyncTableOptions<
+        any,
+        any,
+        any,
+        any,
+        any,
+        any
+      >["formula"],
+      connectionRequirement: this.connectionRequirement,
     });
   }
 }
 
-declare function setTimeout(callback: () => void, ms: number): number;
-
-export function SyncTable<T extends new (...args: any[]) => BaseSyncTable<any>>(
+export function SyncTable<T extends new (...args: any[]) => BaseSyncTable>(
   target: T,
-) {
+): T {
   return class extends target {
     static [Symbol.toPrimitive](): coda.SyncTable {
-      return (this as any).getSyncTable();
+      return (this as unknown as typeof BaseSyncTable).getSyncTable();
     }
   };
 }

@@ -1,5 +1,12 @@
 import * as coda from "@codahq/packs-sdk";
-import {TokenResponse, ValidateResponse} from "../types/schemas";
+
+interface TokenResponse {
+  token: string;
+}
+
+interface ValidateResponse {
+  valid: boolean;
+}
 
 export const GetToken = coda.makeFormula({
   name: "GetToken",
@@ -32,7 +39,7 @@ export const GetToken = coda.makeFormula({
 
       let data = response.body as TokenResponse;
       return data.token;
-    } catch (error) {
+    } catch (_error) {
       throw new coda.UserVisibleError("Failed to get authentication token.");
     }
   },
@@ -63,7 +70,7 @@ export const RefreshToken = coda.makeFormula({
 
       let data = response.body as TokenResponse;
       return data.token;
-    } catch (error) {
+    } catch (_error) {
       throw new coda.UserVisibleError(
         "Failed to refresh authentication token.",
       );
@@ -96,7 +103,7 @@ export const ValidateToken = coda.makeFormula({
 
       let data = response.body as ValidateResponse;
       return data.valid;
-    } catch (error) {
+    } catch (_error) {
       return false;
     }
   },

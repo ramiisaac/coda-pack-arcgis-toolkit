@@ -2,7 +2,7 @@ import * as coda from "@codahq/packs-sdk";
 import {findNearest} from "../functions/findNearest";
 import {FindNearest_Schema} from "../schemas/FindNearest_Schema";
 
-export const FindNearest: coda.FormulaDefinition<any, any, any> = {
+export const FindNearest = {
   name: "FindNearest",
   description: "Finds the nearest parcel to a given location.",
   parameters: [
@@ -21,7 +21,10 @@ export const FindNearest: coda.FormulaDefinition<any, any, any> = {
   ],
   resultType: coda.ValueType.Object,
   schema: FindNearest_Schema,
-  execute: async function (params, context) {
-    return findNearest(params as [number, number], context);
+  execute: async (
+    [latitude, longitude]: [number, number],
+    context: coda.ExecutionContext,
+  ) => {
+    return findNearest([latitude, longitude], context);
   },
 };

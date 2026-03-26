@@ -186,7 +186,7 @@ export const TimeAnalysisSchema = makeObjectSchema({
   nullCount: makeNumberSchema({description: "Number of null values"}),
   values: makeStringSchema({description: "All values"}),
 });
-interface ArcGISService {
+export interface ArcGISService {
   name: string;
   type: string;
   url: string;
@@ -268,25 +268,49 @@ export interface ArcGISFeatureResponse {
     };
   }>;
 }
+
+export interface TokenResponse {
+  token: string;
+  access_token?: string;
+  token_type?: string;
+  expires_in?: number;
+}
+
+export interface ValidateResponse {
+  valid: boolean;
+}
+
+export interface MunicipalityConfig {
+  name: string;
+  baseUrl: string;
+  parcelLayer: string;
+  parcelIdField: string;
+  addressField: string;
+  ownerField: string;
+  valueField: string;
+  acresField: string;
+  zoningField: string;
+  saleDateField: string;
+}
 /**
  * Interface for query parameters used in ArcGIS REST API requests.
  */
 
 export interface QueryParameters {
   where?: string;
-  outFields?: string[];
+  outFields?: string[] | string;
   returnGeometry?: boolean;
   returnCountOnly?: boolean;
   resultOffset?: number;
   resultRecordCount?: number;
   geometry?: string;
   geometryType?: string;
-  inSR?: string;
-  outSR?: string;
+  inSR?: string | number;
+  outSR?: string | number;
   spatialRel?: string;
   f?: "json" | "geojson" | "pbf";
   distance?: number;
-  units?: Units;
+  units?: Units | string;
   [key: string]:
     | string
     | string[]
@@ -401,22 +425,43 @@ export interface SyncTableResult<T> {
 }
 // Define a generic interface for formula executors
 
-export interface FormulaExecutor<P extends coda.ParamDefs, R> {
+export interface FormulaExecutor<P, R> {
   execute(
-    params: coda.ParamValues<P>,
+    params: P,
     context: coda.ExecutionContext,
-  ): Promise<R>;
+  ): Promise<R | coda.UserVisibleError>;
 }
 // Define a generic interface for card executors
 
-export interface CardExecutor<P extends coda.ParamDefs, R> {
+export interface CardExecutor<R, _S = unknown, P = unknown> {
   execute(
-    params: coda.ParamValues<P>,
+    params: P,
     context: coda.ExecutionContext,
-  ): Promise<R>;
+  ): Promise<R | coda.UserVisibleError>;
 }
 
-export type ArcGISGeometry = IPoint | IPolygon | IPolyline;
+export interface ArcGISPointGeometry {
+  type: "Point";
+  coordinates: [number, number];
+}
+
+export interface ArcGISPolygonGeometry {
+  type: "Polygon";
+  coordinates: number[][][];
+}
+
+export interface ArcGISPolylineGeometry {
+  type: "Polyline";
+  coordinates: number[][][];
+}
+
+export type ArcGISGeometry =
+  | IPoint
+  | IPolygon
+  | IPolyline
+  | ArcGISPointGeometry
+  | ArcGISPolygonGeometry
+  | ArcGISPolylineGeometry;
 
 export interface ArcGISFeatureAttributes {
   OBJECTID: number;
@@ -425,10 +470,13 @@ export interface ArcGISFeatureAttributes {
 
 export function isArcGISGeometry(geometry: any): geometry is ArcGISGeometry {
   return (
-    geometry &&
+    Boolean(geometry) &&
+    typeof geometry === "object" &&
     (("x" in geometry && "y" in geometry) ||
       ("rings" in geometry && Array.isArray(geometry.rings)) ||
-      ("paths" in geometry && Array.isArray(geometry.paths)))
+      ("paths" in geometry && Array.isArray(geometry.paths)) ||
+      (typeof geometry.type === "string" &&
+        Array.isArray(geometry.coordinates)))
   );
 }
 
@@ -455,6 +503,9 @@ export function isArcGISFeature(feature: any): feature is ArcGISFeature {
 }
 
 export function getGeometryType(geometry: ArcGISGeometry): string {
+  if ("type" in geometry && typeof geometry.type === "string") {
+    return geometry.type;
+  }
   if ("x" in geometry && "y" in geometry) {
     return "Point";
   }
@@ -468,6 +519,9 @@ export function getGeometryType(geometry: ArcGISGeometry): string {
 }
 
 export function getGeometryCoordinates(geometry: ArcGISGeometry): any[] {
+  if ("coordinates" in geometry && Array.isArray(geometry.coordinates)) {
+    return geometry.coordinates as any[];
+  }
   if ("x" in geometry && "y" in geometry) {
     return [geometry.x, geometry.y];
   }

@@ -3,8 +3,6 @@ import {expect} from "chai";
 import {
   buildSchema,
   GraphQLEnumType,
-  GraphQLObjectType,
-  GraphQLString,
 } from "graphql";
 import {ErrorHandler} from "../../inspector/src/utils/errors";
 import {GraphQLManager} from "../../inspector/src/utils/graphql";

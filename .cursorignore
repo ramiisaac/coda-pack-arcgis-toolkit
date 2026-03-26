@@ -1,8 +1,0 @@
-ignore/
-node_modules/
-inspector/
-src/__tests__/
-.tmp/
-__tests__/
-new/
-    

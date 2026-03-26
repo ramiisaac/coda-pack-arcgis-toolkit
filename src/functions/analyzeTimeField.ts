@@ -1,62 +1,82 @@
 import * as coda from "@codahq/packs-sdk";
 import {FeatureResponse} from "../types/schemas";
 
+type AnalyzeTimeFieldResult = {
+  totalCount: number;
+  validDateCount: number;
+  invalidDateCount: number;
+  minDate?: string;
+  maxDate?: string;
+};
+
+function isValidDateValue(value: unknown): value is string | number {
+  if (typeof value !== "string" && typeof value !== "number") {
+    return false;
+  }
+
+  return !Number.isNaN(new Date(value).getTime());
+}
+
 export async function analyzeTimeField(
   tableName: string,
   fieldName: string,
   whereClause: string | undefined,
   context: coda.ExecutionContext,
-): Promise<any> {
+): Promise<AnalyzeTimeFieldResult | null> {
   try {
-    let queryParams: Record<string, any> = {
+    const baseUrl = `https://arcgis.com/arcgis/rest/services/${tableName}/FeatureServer/0/query`;
+    const url = coda.withQueryParams(baseUrl, {
       f: "json",
       where: whereClause || "1=1",
       outFields: fieldName,
       returnGeometry: false,
-    };
-    let url = `https://arcgis.com/arcgis/rest/services/${tableName}/FeatureServer/0/query`;
-    let response = await context.fetcher.fetch({
-      url: url,
-      method: "GET",
-      qs: queryParams,
     });
+
+    const response = await context.fetcher.fetch({
+      method: "GET",
+      url,
+    });
+
     if (response.status !== 200) {
       throw new coda.UserVisibleError(
-        `Failed to fetch data: ${response.status} ${response.body}`,
+        `Failed to fetch data: ${response.status}`,
       );
     }
-    let featureResponse = response.body as FeatureResponse;
-    if (!featureResponse.features) {
+
+    const featureResponse = response.body as FeatureResponse;
+    const features = featureResponse.features ?? [];
+
+    if (features.length === 0) {
       return null;
     }
-    let values = featureResponse.features.map(
-      feature => feature.attributes[fieldName],
-    );
-    let validDates = values.filter(
-      value => value !== null && !isNaN(new Date(value as any).getTime()),
-    );
-    let minDate =
-      validDates.length > 0
-        ? new Date(
-            Math.min(...validDates.map(d => new Date(d as any).getTime())),
-          )
+
+    const values = features.map(feature => feature.attributes[fieldName]);
+    const validDateValues = values.filter(isValidDateValue);
+    const timestamps = validDateValues.map(value => new Date(value).getTime());
+
+    const minDate =
+      timestamps.length > 0
+        ? new Date(Math.min(...timestamps)).toISOString()
         : undefined;
-    let maxDate =
-      validDates.length > 0
-        ? new Date(Math.max(...validDates.map(d => new Date(d).getTime())))
+
+    const maxDate =
+      timestamps.length > 0
+        ? new Date(Math.max(...timestamps)).toISOString()
         : undefined;
+
     return {
       totalCount: values.length,
-      validDateCount: validDates.length,
-      invalidDateCount: values.length - validDates.length,
-      minDate: minDate?.toISOString(),
-      maxDate: maxDate?.toISOString(),
+      validDateCount: validDateValues.length,
+      invalidDateCount: values.length - validDateValues.length,
+      minDate,
+      maxDate,
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
     if (error instanceof coda.UserVisibleError) {
       throw error;
-    } else {
-      throw new coda.UserVisibleError(`Failed to analyze time field: ${error}`);
     }
+
+    const message = error instanceof Error ? error.message : String(error);
+    throw new coda.UserVisibleError(`Failed to analyze time field: ${message}`);
   }
 }

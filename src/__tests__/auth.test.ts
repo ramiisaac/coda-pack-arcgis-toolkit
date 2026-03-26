@@ -56,6 +56,8 @@ describe("AuthManager", () => {
       expect.any(String)
     );
   });
+
+  it("should clear tokens correctly", async () => {
     await authManager.clearTokens();
     expect(mockedKeytar.deletePassword).toHaveBeenCalled();
   });

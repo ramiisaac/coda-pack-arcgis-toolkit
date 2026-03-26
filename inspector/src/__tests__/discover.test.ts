@@ -18,17 +18,21 @@ const mockedDatabaseManager = DatabaseManager as jest.MockedClass<typeof Databas
 const mockedAuthManager = AuthManager as jest.MockedClass<typeof AuthManager>;
 const mockedRequest = request as jest.MockedFunction<typeof request>;
 
+type MockEndpointManager = jest.Mocked<EndpointManager>;
+type MockDatabaseManager = jest.Mocked<DatabaseManager>;
+type MockAuthManager = jest.Mocked<AuthManager>;
+
 describe('EndpointDiscovery', () => {
   let discovery: EndpointDiscovery;
-  let mockEndpointManager: any;
-  let mockDatabaseManager: any;
-  let mockAuthManager: any;
+  let mockEndpointManager: MockEndpointManager;
+  let mockDatabaseManager: MockDatabaseManager;
+  let mockAuthManager: MockAuthManager;
 
   beforeEach(() => {
     discovery = new EndpointDiscovery();
-    mockEndpointManager = new mockedEndpointManager();
-    mockDatabaseManager = new mockedDatabaseManager();
-    mockAuthManager = new mockedAuthManager();
+    mockEndpointManager = new mockedEndpointManager() as MockEndpointManager;
+    mockDatabaseManager = new mockedDatabaseManager() as MockDatabaseManager;
+    mockAuthManager = new mockedAuthManager() as MockAuthManager;
     mockedRequest.mockClear();
     mockEndpointManager.getServiceInfo.mockClear();
     mockEndpointManager.getFeatureLayerInfo.mockClear();
@@ -51,7 +55,7 @@ describe('EndpointDiscovery', () => {
           { name: 'TestService5', type: 'Portal' }
         ]
       })
-    } as any);
+    });
 
     mockEndpointManager.getServiceInfo.mockResolvedValue({
       id: 'test-service-1',
@@ -110,7 +114,7 @@ describe('EndpointDiscovery', () => {
           { name: 'TestService1', type: 'MapServer' }
         ]
       })
-    } as any);
+    });
     mockEndpointManager.getServiceInfo.mockRejectedValue(new Error('Test error'));
     const endpoints = await discovery.discoverEndpoints('https://test.com/arcgis/rest/services');
     expect(endpoints.length).toBe(0);
@@ -122,7 +126,7 @@ describe('EndpointDiscovery', () => {
         ok: false,
         status: 404,
         statusText: 'Not Found'
-      } as any);
+      });
       const endpoints = await discovery.discoverEndpoints('https://test.com/arcgis/rest/services');
       expect(endpoints.length).toBe(0);
       expect(mockDatabaseManager.saveService).not.toHaveBeenCalled();

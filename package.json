@@ -2,15 +2,15 @@
   "name": "coda-arcgis-platform",
   "version": "1.0.0",
   "description": "Enterprise ArcGIS platform for Coda - Comprehensive GIS operations with advanced analytics and multi-service integration",
-  "author": "Rami Isaac <https://github.com/ramiisaac>",
-  "license": "ISC",
+  "author": "Rami Isaac <raisaac@icloud.com>",
+  "license": "MIT",
   "main": "src/pack.ts",
   "type": "commonjs",
   "scripts": {
     "clean": "rm -rf dist",
     "build": "pnpm clean && coda build ./src/pack.ts",
     "validate": "pnpm build && coda validate ./src/pack.ts",
-    "test": "pnpm build && mocha --timeout 10000 --exit dist/pack/test/index.js",
+    "test": "mocha",
     "upload": "coda upload ./src/pack.ts",
     "upload:beta": "coda upload ./src/pack.ts --version $(node -p \"require('./package.json').version\")-beta.$(date +%s)",
     "lint": "eslint .",
@@ -18,6 +18,7 @@
     "lint:all": "pnpm lint && pnpm markdownlint",
     "markdownlint": "markdownlint ./src",
     "format": "prettier --write 'src/**/*.{ts,tsx,js,jsx,json,md}'",
+    "typecheck": "tsc --noEmit",
     "build:watch": "pnpm clean && coda build --watch ./src/pack.ts",
     "scrape": "pnpm inspector scrape",
     "generate:types": "pnpm inspector generate",
@@ -25,7 +26,7 @@
     "build:inspector": "tsc -p inspector/tsconfig.json"
   },
   "dependencies": {
-    "@codahq/packs-sdk": "^1.11.1",
+    "@codahq/packs-sdk": "^1.13.2",
     "@esri/arcgis-rest-feature-service": "4.0.6",
     "@esri/arcgis-rest-geocoding": "4.0.3",
     "@esri/arcgis-rest-portal": "4.4.1",
@@ -72,12 +73,25 @@
     "quicktype-core": "^23.0.170",
     "sinon": "^17.0.0",
     "ts-node": "^10.9.1",
+    "tsx": "^4.21.0",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.18.1",
     "typescript-json-schema": "^0.65.1"
   },
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "packageManager": "pnpm@9.12.3",
   "bin": {
     "arcgis-inspector": "./dist/inspector/cli.js"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ramiisaac/coda_arcgis-platform"
+  },
+  "homepage": "https://github.com/ramiisaac/coda_arcgis-platform#readme",
+  "bugs": {
+    "url": "https://github.com/ramiisaac/coda_arcgis-platform/issues"
+  },
+  "keywords": []
 }
