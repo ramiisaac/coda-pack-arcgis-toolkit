@@ -23,7 +23,11 @@
     "scrape": "pnpm inspector scrape",
     "generate:types": "pnpm inspector generate",
     "inspector": "ts-node inspector/cli.ts",
-    "build:inspector": "tsc -p inspector/tsconfig.json"
+    "build:inspector": "tsc -p inspector/tsconfig.json",
+    "coda:build": "coda build ./src/pack.ts",
+    "coda:upload": "coda upload ./src/pack.ts",
+    "coda:release": "coda release ./src/pack.ts",
+    "coda:validate": "coda validate ./src/pack.ts"
   },
   "dependencies": {
     "@codahq/packs-sdk": "^1.13.2",
