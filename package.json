@@ -17,7 +17,7 @@
     "coda:build": "coda build src/pack.ts",
     "coda:validate": "coda validate src/pack.ts",
     "coda:upload": "coda upload src/pack.ts",
-    "coda:release": "coda release src/pack.ts",
+    "coda:release": "coda release src/pack.ts 6 -n \"Portfolio polish and release\"",
     "build:inspector": "tsc -p inspector/tsconfig.json",
     "build:watch": "pnpm clean && coda build --watch ./src/pack.ts",
     "clean": "rm -rf dist",
