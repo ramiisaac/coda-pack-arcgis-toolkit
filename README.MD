@@ -118,8 +118,8 @@ This repository contains a supporting TypeScript project under `inspector/` (`@r
 
 ## Repository
 
-- Source: https://github.com/ramiisaac/coda_arcgis-platform
-- Issue tracking: https://github.com/ramiisaac/coda_arcgis-platform/issues
+- Source: https://github.com/ramiisaac/coda_arcgis-pro
+- Issue tracking: https://github.com/ramiisaac/coda_arcgis-pro/issues
 
 ## License
 

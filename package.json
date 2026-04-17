@@ -1,5 +1,5 @@
 {
-  "name": "coda-arcgis-platform",
+  "name": "coda-arcgis-pro",
   "version": "1.0.0",
   "description": "Enterprise ArcGIS platform for Coda - Comprehensive GIS operations with advanced analytics and multi-service integration",
   "author": "Rami Isaac <raisaac@icloud.com>",
@@ -88,11 +88,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/ramiisaac/coda_arcgis-platform"
+    "url": "https://github.com/ramiisaac/coda_arcgis-pro"
   },
-  "homepage": "https://github.com/ramiisaac/coda_arcgis-platform#readme",
+  "homepage": "https://github.com/ramiisaac/coda_arcgis-pro#readme",
   "bugs": {
-    "url": "https://github.com/ramiisaac/coda_arcgis-platform/issues"
+    "url": "https://github.com/ramiisaac/coda_arcgis-pro/issues"
   },
   "keywords": [
     "coda",
