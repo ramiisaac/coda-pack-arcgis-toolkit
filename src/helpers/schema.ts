@@ -196,11 +196,12 @@ export function makeSelectListSchema<T extends string | number>(
       ? coda.ValueType.Number
       : coda.ValueType.String;
 
-  return {
+  const schema = {
     type: schemaType,
     codaType: coda.ValueHintType.SelectList,
     options,
     allowNewValues,
     ...schemaOptions,
-  } as any;
+  } as unknown;
+  return schema as T extends number ? coda.NumberSchema : coda.StringSchema;
 }

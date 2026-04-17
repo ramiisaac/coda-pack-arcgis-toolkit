@@ -1,5 +1,5 @@
 import * as coda from "@codahq/packs-sdk";
-import {buildQueryParams, handleArcGISError} from "../helpers/arcgis";
+import {handleArcGISError} from "../helpers/arcgis";
 import {RangeResult} from "../schemas/RangeResult_Schema";
 import {StatsResponse} from "../types/schemas";
 
@@ -14,16 +14,16 @@ export async function analyzeRanges(
 ): Promise<RangeResult[]> {
   try {
     let url = `https://arcgis.com/arcgis/rest/services/${tableName}/FeatureServer/0/query`;
-    let queryParams = buildQueryParams({
+    let queryParams = {
       f: "json",
       where: whereClause || "1=1",
       outStatistics: `[{"statisticType":"min","onStatisticField":"${valueField}","outStatisticFieldName":"min_${valueField}"},{"statisticType":"max","onStatisticField":"${valueField}","outStatisticFieldName":"max_${valueField}"},{"statisticType":"count","onStatisticField":"${valueField}","outStatisticFieldName":"total_count"}]`,
       returnGeometry: false,
-    });
+    };
 
     let statsResponse = await context.fetcher.fetch({
       method: "GET",
-      url: coda.withQueryParams(url, queryParams as any),
+      url: coda.withQueryParams(url, queryParams),
     });
 
     let statsData = statsResponse.body as StatsResponse;
@@ -42,16 +42,16 @@ export async function analyzeRanges(
       let rangeStart = min + rangeSize * i;
       let rangeEnd = min + rangeSize * (i + 1);
       let where = `${valueField} >= ${rangeStart} AND ${valueField} < ${rangeEnd}`;
-      let countQueryParams = buildQueryParams({
+      let countQueryParams = {
         f: "json",
         where: where,
         returnCountOnly: true,
         returnGeometry: false,
-      });
+      };
 
       let countResponse = await context.fetcher.fetch({
         method: "GET",
-        url: coda.withQueryParams(url, countQueryParams as any),
+        url: coda.withQueryParams(url, countQueryParams),
       });
 
       let countData = countResponse.body as {count: number};

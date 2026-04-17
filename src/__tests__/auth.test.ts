@@ -37,10 +37,12 @@ describe("AuthManager", () => {
   it("should fetch and cache token if credentials exist", async () => {
     let mockToken = "newToken";
     mockedKeytar.getPassword.mockResolvedValue(JSON.stringify(credentials));
-    global.fetch = jest.fn().mockResolvedValue({
+    const fakeResponse: Pick<Response, "ok" | "json"> = {
       ok: true,
-      json: () => Promise.resolve({token: mockToken, expires: Date.now() + 3600000}),
-    } as any);
+      json: () =>
+        Promise.resolve({token: mockToken, expires: Date.now() + 3600000}),
+    };
+    global.fetch = jest.fn().mockResolvedValue(fakeResponse);
 
     let tokenInfo = await authManager.generateToken(endpoint, credentials);
     expect(tokenInfo.token).toBe(mockToken);
@@ -48,12 +50,12 @@ describe("AuthManager", () => {
 
   it("should delete credentials correctly", async () => {
     mockedKeytar.deletePassword.mockResolvedValue(true);
-    
+
     let result = await authManager.deleteCredentials(endpoint);
     expect(result).toBe(true);
     expect(mockedKeytar.deletePassword).toHaveBeenCalledWith(
       "arcgis-inspector",
-      expect.any(String)
+      expect.any(String),
     );
   });
 

@@ -38,6 +38,6 @@ export async function availableServices(
       };
     });
   } catch (error) {
-    throw handleArcGISError(error as any);
+    throw handleArcGISError(error);
   }
 }

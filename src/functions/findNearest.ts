@@ -3,10 +3,21 @@ import {formatDate, handleArcGISError} from "../helpers/arcgis";
 import {FeatureResponse, QueryParameters} from "../types/schemas";
 import {isDateValue} from "./isDateValue";
 
+export interface NearestParcelResult {
+  PARCEL_ID: string | number | null;
+  ADDRESS: string | number | null;
+  OWNER: string | number | null;
+  VALUE: string | number | null;
+  ACRES: string | number | null;
+  ZONING: string | number | null;
+  SALE_DATE: string;
+  URL: string;
+}
+
 export async function findNearest(
   params: [number, number],
   context: coda.ExecutionContext,
-): Promise<any> {
+): Promise<NearestParcelResult> {
   try {
     let [latitude, longitude] = params;
     let url =
@@ -51,5 +62,6 @@ export async function findNearest(
     };
   } catch (error) {
     handleArcGISError(error);
+    throw error;
   }
 }

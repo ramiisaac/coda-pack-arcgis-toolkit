@@ -88,7 +88,7 @@ export const ListAllArcGISServices = {
         name: "serviceType",
         description:
           "Type of service to filter by (e.g., FeatureServer, MapServer).",
-        required: false,
+        optional: true,
       }),
     ],
     execute: async (

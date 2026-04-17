@@ -117,7 +117,7 @@ export const GisFeatureLayerFeatures = {
         type: coda.ParameterType.String,
         name: "whereClause",
         description: "SQL where clause to filter features.",
-        required: false,
+        optional: true,
       }),
     ],
     execute: async (

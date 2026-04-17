@@ -3,17 +3,21 @@ import * as coda from "@codahq/packs-sdk";
 import {ApiError} from "../errors/ApiError";
 import {BaseError} from "../errors/BaseError";
 import {ValidationError} from "../errors/ValidationError";
+import {extractArcGisError, errorMessage} from "../types/arcgisRest";
 import {ErrorHandler} from "../types/schemas";
 
-// Helper function to handle ArcGIS errors
-export function handleArcGISError(error: any): never {
-  if (error.response?.body?.error) {
-    let arcgisError = error.response.body.error;
+/**
+ * Translate an unknown ArcGIS-shaped error (either a caught exception or a
+ * parsed response envelope) into a UserVisibleError.
+ */
+export function handleArcGISError(error: unknown): never {
+  const arcgisError = extractArcGisError(error);
+  if (arcgisError) {
     throw new coda.UserVisibleError(
       `ArcGIS Error ${arcgisError.code}: ${arcgisError.message}`,
     );
   }
-  throw new coda.UserVisibleError(`Error: ${error.message}`);
+  throw new coda.UserVisibleError(`Error: ${errorMessage(error)}`);
 }
 
 export class CodaErrorHandler implements ErrorHandler {

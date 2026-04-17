@@ -23,7 +23,7 @@ export const AnalyzeTimeField = {
       type: coda.ParameterType.String,
       name: "whereClause",
       description: "A where clause to filter the features.",
-      required: false,
+      optional: true,
     }),
   ],
   resultType: coda.ValueType.Object,

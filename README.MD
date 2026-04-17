@@ -114,10 +114,16 @@ pnpm run upload
 - Test: `pnpm run test` (mocha)
 - Upload: `pnpm run upload`
 
+This repository contains a supporting TypeScript project under `inspector/` (`@ramiisaac/inspector`). It is not a separate Coda pack; it is a CLI and library for ArcGIS REST service introspection that the pack consumes as a local file dependency (`"inspector": "file:./inspector"` in `package.json`). The pack's tests import from `inspector/src/utils/*`, and type generation runs via `pnpm run generate:types`, which delegates to the inspector CLI. See `inspector/README.md` for its own usage, scripts, and architecture.
+
 ## Repository
 
 - Source: https://github.com/ramiisaac/coda_arcgis-platform
 - Issue tracking: https://github.com/ramiisaac/coda_arcgis-platform/issues
+
+## License
+
+[MIT](LICENSE). Copyright (c) 2026 Rami Isaac.
 
 ## Author
 

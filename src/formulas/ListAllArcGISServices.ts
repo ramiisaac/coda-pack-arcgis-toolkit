@@ -26,7 +26,7 @@ export const ListAllArcGISServices = {
       name: "serviceType",
       description:
         "Type of service to filter by, for example FeatureServer or MapServer.",
-      required: false,
+      optional: true,
     }),
   ],
   resultType: coda.ValueType.Array,

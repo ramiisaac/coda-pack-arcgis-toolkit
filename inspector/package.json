@@ -32,7 +32,7 @@
     "winston": "^3.8.2",
     "winston-daily-rotate-file": "^4.7.1"
   },
-  "description": "Powerful CLI tool for inspecting and working with ArcGIS services",
+  "description": "CLI and TypeScript library for inspecting ArcGIS REST services: endpoint discovery, service scraping, and type generation. Used by the coda_arcgis-platform Coda Pack.",
   "devDependencies": {
     "@types/better-sqlite3": "^7.6.4",
     "@types/chalk": "^4.1.1",

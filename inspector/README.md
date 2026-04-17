@@ -1,126 +1,142 @@
 # @ramiisaac/inspector
 
-Powerful CLI tool for inspecting and working with ArcGIS services
+Command-line tool and TypeScript library for inspecting ArcGIS REST services. Used as the introspection backbone for the `coda_arcgis-platform` Coda Pack and usable standalone for ArcGIS endpoint discovery, service scraping, and TypeScript type generation.
+
+This is not a Coda Pack. It is a supporting CLI and library that lives inside the `coda_arcgis-platform` repository because the parent pack depends on its modules at test time and its CLI at code-generation time.
 
 ## Status
 
-This repository should be treated as an implementation under active maintenance.
-
-Validate the current formulas, outputs, and integrations before relying on the pack for operational or production-facing workflows.
+Maintained alongside `coda_arcgis-platform`. Public interface changes are driven by what the parent pack needs.
 
 ## Requirements
 
-- A Coda account with permission to install and use packs
-- Any credentials required by the specific formulas or integrations you use
-- Review of formula behavior before using outputs in production or customer-facing workflows
+- Node.js `>=22`
+- `pnpm@9.12.3`
+- Network access to any ArcGIS REST Services endpoints you intend to scrape or inspect
+- A valid ArcGIS token only when inspecting protected services (the tool works anonymously for public ones)
 
-## What this pack does
+## Install
 
-This pack is intended to support tasks such as:
+From within the `inspector/` directory:
 
-- domain-specific calculations and transformations
-- structured workflows inside Coda
-- automation or integration tasks related to the pack's data sources
-- analysis and operational support relevant to the pack's scope
-
-## What this pack does not do
-
-This pack does not:
-
-- replace a full production system for the broader domain
-- provide legal, tax, compliance, or policy advice
-- guarantee correctness for every external rule set or edge case
-- eliminate the need to independently validate important outputs
-- guarantee production readiness without testing the current code and formulas
-
-## Architecture
-
-The repository should keep pack-facing code and supporting domain logic separated when the pack is large enough to justify it.
-
-### Library layer
-
-The library layer contains shared domain logic, utilities, calculations, or adapters.
-
-### Pack layer
-
-The pack layer contains the Coda-facing implementation, including pack registration, schemas, formulas, sync tables, actions, and helper code used by the pack surface.
-
-## Typical use cases
-
-Examples of intended use include:
-
-- internal operational workflows in Coda
-- domain-specific calculations or analysis
-- document automation and data enrichment
-- structured use of external APIs or datasets inside Coda
-
-## Limitations
-
-- Outputs depend on the correctness and completeness of the inputs
-- External APIs, schemas, or source systems may change over time
-- Some scenarios may require assumptions that are not enforced by the pack
-- Results should be reviewed before they are used in high-stakes workflows
-
-## Development
-
-Install dependencies:
-
-```bash
-pnpm install
 ```
-
-Build the project:
-
-```bash
+pnpm install
 pnpm run build
 ```
 
-Run tests:
+The parent `coda_arcgis-platform` repository installs this package as a local file dependency (`"inspector": "file:./inspector"`) and exposes the CLI through its own scripts (`pnpm run inspector`, `pnpm run scrape`, `pnpm run generate:types`).
 
-```bash
-pnpm run test
+## Usage
+
+### Interactive CLI
+
+```
+pnpm start
 ```
 
-Run linting:
+Starts the interactive prompt (`commander` + `inquirer`) with the following actions:
 
-```bash
-pnpm run lint
+- `discover` — probe a base URL or folder for reachable ArcGIS REST service endpoints
+- `scrape` — fetch and cache metadata for one or more services
+- `generate` — emit TypeScript types from cached service metadata
+- `exit`
+
+### Non-interactive commands
+
+```
+pnpm exec arcgis-inspector discover --url https://example.com/arcgis/rest/services
+pnpm exec arcgis-inspector scrape --endpoint <endpoint-name> --output ./out
+pnpm exec arcgis-inspector generate --input ./out --output ./types
 ```
 
-Run type checking:
+Flags for each subcommand:
 
-```bash
-pnpm run typecheck
+| Flag          | Description                                      | Default        |
+| ------------- | ------------------------------------------------ | -------------- |
+| `--url`       | Base URL of an ArcGIS REST Services root         | from config    |
+| `--endpoint`  | Named endpoint from `inspector.config.yml`       | (required)     |
+| `--concurrent`| Max concurrent HTTP requests during scrape       | `5`            |
+| `--timeout`   | Per-request timeout in milliseconds              | `30000`        |
+| `--output`    | Output directory for scraped JSON or generated TS| `./out`        |
+
+### Configuration
+
+Copy `inspector.config.example.yml` to `inspector.config.yml` and edit the endpoint definitions. The example file documents every supported option and is the source of truth for defaults.
+
+## As a library
+
+The parent pack imports directly from this package's `src/`:
+
+```ts
+import { EndpointManager } from "../../inspector/src/utils/endpoints";
+import { AuthManager } from "../../inspector/src/utils/auth";
+import { ErrorHandler, NetworkError } from "../../inspector/src/utils/errors";
+import { request, handleResponse } from "../../inspector/src/utils/http";
+import { generateTypes } from "../../inspector/src/commands/generate";
+import { scrapeServices } from "../../inspector/src/commands/scrape";
 ```
 
-Format files:
+Public modules intended for external use:
 
-```bash
-pnpm run format
-```
+| Module                    | Purpose                                                |
+| ------------------------- | ------------------------------------------------------ |
+| `src/utils/auth`          | ArcGIS token and credential management                 |
+| `src/utils/endpoints`     | Endpoint registration, lookup, and validation          |
+| `src/utils/errors`        | `NetworkError`, `ErrorHandler`, and related error types|
+| `src/utils/http`          | Typed request/response helpers built on `cross-fetch`  |
+| `src/utils/discover`      | Service discovery (`EndpointDiscovery`)                |
+| `src/utils/types`         | Shared types (`ServiceInfo` and related)               |
+| `src/commands/generate`   | Programmatic TypeScript type generation                |
+| `src/commands/scrape`     | Programmatic service scraping                          |
 
-Upload the pack:
+Internal implementation details may change without notice. Consumers should pin the exact version of the parent repository's local file dependency.
 
-```bash
-pnpm run upload
-```
+## Architecture
 
-## Development notes
+The tool is split into two halves:
 
-- Entry point: `pack.ts`
-- Build: `pnpm run build`
-- Lint: `pnpm run lint`
-- Typecheck: Not configured.
-- Test: `pnpm run test` (jest --coverage)
-- Upload: Not configured.
+- `src/cli.ts` — the user-facing CLI wiring (`commander`, `inquirer`, `chalk`)
+- `src/commands/*` and `src/utils/*` — the library surface, intentionally free of CLI concerns
+
+The CLI is a thin adapter over the library. Anything the CLI can do is also callable programmatically, and the parent Coda Pack exercises only the library surface.
+
+## Scripts
+
+| Script                | Purpose                                       |
+| --------------------- | --------------------------------------------- |
+| `pnpm run build`      | Compile TypeScript to `dist/`                 |
+| `pnpm run build:watch`| Incremental compile on change                 |
+| `pnpm run clean`      | Remove `dist/` and `coverage/`                |
+| `pnpm run dev`        | Run the CLI from source via `ts-node`         |
+| `pnpm start`          | Alias for `dev`                               |
+| `pnpm test`           | Jest with coverage                            |
+| `pnpm run test:watch` | Jest in watch mode                            |
+| `pnpm run lint`       | ESLint (flat config)                          |
+| `pnpm run lint:fix`   | ESLint with autofix                           |
+| `pnpm run docs:build` | Generate API docs under `docs/api` via TypeDoc|
+| `pnpm run docs:serve` | Serve generated docs locally                  |
+| `pnpm run generate:types` | Run built CLI's `generate` subcommand     |
+| `pnpm run scrape`     | Run built CLI's `scrape` subcommand           |
+| `pnpm run release`    | Run the release script under `scripts/`       |
+
+## Limitations
+
+- Only ArcGIS REST Services endpoints are supported. ArcGIS Enterprise Portal administrative APIs are out of scope.
+- Authentication is token-based. OAuth2 flows are not implemented in this tool; callers are expected to obtain tokens externally and hand them to `AuthManager`.
+- Generated TypeScript types reflect the shape of the scraped service at the time of the scrape. Services that evolve their schema require re-scraping.
+- No built-in rate limiting beyond the `--concurrent` and `--timeout` flags. Callers running against rate-limited services are responsible for spacing their requests.
 
 ## Repository
 
-- Source: git+https://github.com/ramiisaac/inspector.git
-- Issue tracking: https://github.com/ramiisaac/inspector/issues
+- Source: part of the `coda_arcgis-platform` repository under `inspector/`
+- Issues: <https://github.com/ramiisaac/coda_arcgis-platform/issues>
+
+## License
+
+[MIT](../LICENSE). Copyright (c) 2026 Rami Isaac.
 
 ## Author
 
 Rami Isaac <https://github.com/ramiisaac>
 
-Last Edited: 2026-03-26
+Last Edited: 2026-04-17

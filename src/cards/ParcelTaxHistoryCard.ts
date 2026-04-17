@@ -6,6 +6,16 @@ import {
   TaxHistoryResult,
   TaxHistory_Schema,
 } from "../schemas/TaxHistory_Schema";
+import {ArcGisQueryResponse} from "../types/arcgisRest";
+
+interface TaxHistoryAttributes {
+  PARCEL_ID?: string | number;
+  YEAR?: string | number;
+  TAX_AMOUNT?: number;
+  DUE_DATE?: string | number;
+  STATUS?: string;
+  [key: string]: unknown;
+}
 
 const TAX_HISTORY_URL =
   "https://arcgis.com/arcgis/rest/services/ParcelTaxHistory/FeatureServer/0/query";
@@ -45,7 +55,7 @@ export const ParcelTaxHistoryCard = coda.makeFormula({
         throw new Error(`HTTP error ${response.status}`);
       }
 
-      let data = response.body;
+      let data = response.body as ArcGisQueryResponse<TaxHistoryAttributes>;
       if (!data.features || data.features.length === 0) {
         throw new Error(`No tax history found for parcel ID ${parcelId}`);
       }
@@ -54,17 +64,17 @@ export const ParcelTaxHistoryCard = coda.makeFormula({
       let totalTax = 0;
       let latestYear = Number(data.features[0].attributes.YEAR || 0);
 
-      data.features.forEach((feature: any) => {
-        let attributes = feature.attributes;
+      data.features.forEach(feature => {
+        const attributes = feature.attributes;
         description += `Year: ${attributes.YEAR}, Tax: ${attributes.TAX_AMOUNT}`;
-        if (attributes.DUE_DATE) {
+        if (attributes.DUE_DATE !== undefined) {
           description += `, Due Date: ${formatDate(attributes.DUE_DATE)}`;
         }
         if (attributes.STATUS) {
           description += `, Status: ${attributes.STATUS}`;
         }
         description += "\n";
-        totalTax += attributes.TAX_AMOUNT;
+        totalTax += attributes.TAX_AMOUNT ?? 0;
         latestYear = latestYear || Number(attributes.YEAR || 0);
       });
 
@@ -76,49 +86,8 @@ export const ParcelTaxHistoryCard = coda.makeFormula({
         latestYear: latestYear,
         url: `https://arcgis.com/apps/webappviewer/index.html?id=parcels&objectid=${parcelId}&view=tax`,
       };
-    } catch (error: any) {
+    } catch (error) {
       return errorHandler.handle(error);
     }
   },
 });
-
-// Removed the interface and use the schema instead
-// interface TaxHistoryAttributes {
-//   PARCEL_ID: string;
-//   YEAR: number;
-//   TAX_AMOUNT: number;
-//   DUE_DATE?: string;
-//   STATUS?: string;
-// }
-
-// interface TaxHistoryResponse {
-//   features: Array<{
-//     attributes: TaxHistoryAttributes;
-//   }>;
-// }
-
-// interface TaxHistoryResult {
-//   name: string;
-//   description: string;
-//   yearCount: number;
-//   totalTax: number;
-//   latestYear: number;
-//   url: string;
-// }
-
-// const TaxHistory_Schema = coda.makeObjectSchema({
-//   properties: {
-//     name: { type: coda.ValueType.String },
-//     description: { type: coda.ValueType.String },
-//     yearCount: { type: coda.ValueType.Number },
-//     totalTax: { type: coda.ValueType.Number },
-//     latestYear: { type: coda.ValueType.Number },
-//     url: {
-//       type: coda.ValueType.String,
-//       codaType: coda.ValueHintType.Url,
-//     },
-//   },
-//   displayProperty: 'name',
-//   idProperty: 'name',
-//   featuredProperties: ['yearCount', 'totalTax', 'latestYear'],
-// });

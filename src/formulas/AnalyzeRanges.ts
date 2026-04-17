@@ -28,7 +28,7 @@ export const AnalyzeRanges = {
       type: coda.ParameterType.String,
       name: "whereClause",
       description: "Optional SQL WHERE clause to filter records.",
-      required: false,
+      optional: true,
     }),
   ],
   resultType: coda.ValueType.Array,

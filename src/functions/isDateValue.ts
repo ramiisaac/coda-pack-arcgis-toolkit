@@ -1,3 +1,13 @@
-export function isDateValue(value: any): boolean {
-  return !isNaN(new Date(value).getTime());
+export function isDateValue(value: unknown): boolean {
+  if (value === null || value === undefined) {
+    return false;
+  }
+  if (
+    typeof value !== "string" &&
+    typeof value !== "number" &&
+    !(value instanceof Date)
+  ) {
+    return false;
+  }
+  return !isNaN(new Date(value as string | number | Date).getTime());
 }

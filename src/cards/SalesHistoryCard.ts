@@ -6,6 +6,18 @@ import {
   SalesHistoryResult,
   SalesHistory_Schema,
 } from "../schemas/SalesHistory_Schema";
+import {ArcGisQueryResponse} from "../types/arcgisRest";
+
+interface SalesHistoryAttributes {
+  PARCEL_ID?: string | number;
+  SALE_DATE?: string | number;
+  SALE_PRICE?: number;
+  BUYER?: string;
+  SELLER?: string;
+  SALE_TYPE?: string;
+  DEED_TYPE?: string;
+  [key: string]: unknown;
+}
 
 // Removed the interface and use the schema instead
 // interface SalesHistoryAttributes {
@@ -79,7 +91,7 @@ export const SalesHistoryCard = coda.makeFormula({
         url: queryParams,
       });
 
-      let data = response.body as {features: any[]};
+      let data = response.body as ArcGisQueryResponse<SalesHistoryAttributes>;
 
       if (!data.features || data.features.length === 0) {
         throw new coda.UserVisibleError(
@@ -97,14 +109,16 @@ export const SalesHistoryCard = coda.makeFormula({
       let latestDate = "";
 
       data.features.forEach((feature, index) => {
-        let attrs = feature.attributes;
+        const attrs = feature.attributes;
+        const salePrice = attrs.SALE_PRICE ?? 0;
+        const saleDate = attrs.SALE_DATE ?? "";
         if (index === 0) {
-          latestPrice = attrs.SALE_PRICE;
-          latestDate = formatDate(attrs.SALE_DATE) || "N/A";
+          latestPrice = salePrice;
+          latestDate = formatDate(saleDate) || "N/A";
         }
 
-        description += `### Sale on ${formatDate(attrs.SALE_DATE)}\n`;
-        description += `- **Price:** ${currencyFormatter.format(attrs.SALE_PRICE)}\n`;
+        description += `### Sale on ${formatDate(saleDate)}\n`;
+        description += `- **Price:** ${currencyFormatter.format(salePrice)}\n`;
         description += `- **Buyer:** ${attrs.BUYER || "N/A"}\n`;
         description += `- **Seller:** ${attrs.SELLER || "N/A"}\n`;
         description += `- **Sale Type:** ${attrs.SALE_TYPE || "N/A"}\n`;

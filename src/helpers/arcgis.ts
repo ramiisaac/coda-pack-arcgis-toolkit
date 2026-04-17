@@ -55,14 +55,26 @@ export class ArcGISHelper {
 
   /**
    * Handles errors from ArcGIS REST API responses.
+   *
+   * Accepts either a parsed response envelope (`{ error: {...} }`) or a caught
+   * exception whose `.response.body.error` carries the ArcGIS error payload.
    */
-  static handleArcGISError = (response: any): void => {
-    if (response?.error) {
-      throw new ApiError(
-        response.error.message || "An unknown ArcGIS error occurred",
-        response.error.code,
-        response,
-      );
+  static handleArcGISError = (response: unknown): void => {
+    if (!response || typeof response !== "object") {
+      return;
+    }
+    const envelope = response as {
+      error?: {code?: unknown; message?: unknown};
+      response?: {body?: {error?: {code?: unknown; message?: unknown}}};
+    };
+    const inner = envelope.error ?? envelope.response?.body?.error;
+    if (inner && typeof inner === "object") {
+      const message =
+        typeof inner.message === "string"
+          ? inner.message
+          : "An unknown ArcGIS error occurred";
+      const code = typeof inner.code === "number" ? inner.code : undefined;
+      throw new ApiError(message, code, response);
     }
   };
 
@@ -295,7 +307,7 @@ export class ArcGISHelper {
   static calculateRoute = async (
     stops: [number, number][],
     context: coda.ExecutionContext,
-  ): Promise<any> => {
+  ): Promise<Awaited<ReturnType<typeof solveRoute>>> => {
     let token = await context.fetcher
       .fetch({
         method: "GET",

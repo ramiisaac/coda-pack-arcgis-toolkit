@@ -1,51 +1,59 @@
-const js = require('@eslint/js');
+const js = require("@eslint/js");
 
 module.exports = [
-    {
-        ignores: ['tools/**', 'inspector/scripts/**', 'dist/**', 'node_modules/**'],
+  {
+    ignores: ["tools/**", "inspector/**", "dist/**", "node_modules/**"],
+  },
+  {
+    languageOptions: {
+      globals: {
+        require: "readonly",
+        module: "readonly",
+        exports: "readonly",
+        __dirname: "readonly",
+        __filename: "readonly",
+        console: "readonly",
+        process: "readonly",
+        Buffer: "readonly",
+        global: "readonly",
+      },
     },
-    {
-        languageOptions: {
-            globals: {
-                require: 'readonly',
-                module: 'readonly',
-                exports: 'readonly',
-                __dirname: 'readonly',
-                __filename: 'readonly',
-                console: 'readonly',
-                process: 'readonly',
-                Buffer: 'readonly',
-                global: 'readonly',
-            },
-        },
+  },
+  js.configs.recommended,
+  {
+    files: ["**/*.ts"],
+    languageOptions: {
+      parser: require("@typescript-eslint/parser"),
+      parserOptions: {
+        ecmaVersion: 2022,
+        sourceType: "module",
+      },
     },
-    js.configs.recommended,
-    {
-        files: ['**/*.ts'],
-        languageOptions: {
-            parser: require('@typescript-eslint/parser'),
-            parserOptions: {
-                ecmaVersion: 2022,
-                sourceType: 'module',
-            },
-        },
-        plugins: {
-            '@typescript-eslint': require('@typescript-eslint/eslint-plugin'),
-        },
-        rules: {
-            '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_' }],
-            '@typescript-eslint/no-explicit-any': 'warn',
-            'no-console': 'warn',
-            'no-undef': 'off',
-            'no-unused-vars': 'off',
-            'no-redeclare': 'off',
-        },
+    plugins: {
+      "@typescript-eslint": require("@typescript-eslint/eslint-plugin"),
     },
-    {
-        files: ['demos/**/*.ts', 'inspector/src/**/*.ts'],
-        rules: {
-            '@typescript-eslint/no-explicit-any': 'off',
-            'no-console': 'off',
+    rules: {
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        {
+          argsIgnorePattern: "^_",
+          varsIgnorePattern: "^_",
+          caughtErrorsIgnorePattern: "^_",
+          destructuredArrayIgnorePattern: "^_",
         },
+      ],
+      "@typescript-eslint/no-explicit-any": "warn",
+      "no-console": "warn",
+      "no-undef": "off",
+      "no-unused-vars": "off",
+      "no-redeclare": "off",
     },
+  },
+  {
+    files: ["demos/**/*.ts"],
+    rules: {
+      "@typescript-eslint/no-explicit-any": "off",
+      "no-console": "off",
+    },
+  },
 ];

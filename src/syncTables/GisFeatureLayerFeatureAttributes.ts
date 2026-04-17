@@ -2,6 +2,7 @@ import * as coda from "@codahq/packs-sdk";
 import {IFeature} from "@esri/arcgis-rest-request";
 import {ArcGISHelper} from "../helpers/arcgis";
 import {GisFeatureLayerFeatureAttributes_Schema} from "../schemas/GisFeatureLayerFeatureAttributes_Schema";
+import {ArcGisField, ArcGisServiceInfo} from "../types/arcgisRest";
 
 interface GisFeatureLayerFeatureAttribute {
   id: string;
@@ -9,14 +10,14 @@ interface GisFeatureLayerFeatureAttribute {
   fieldName: string;
   fieldAlias: string;
   fieldType: string;
-  fieldValue: any;
+  fieldValue: unknown;
   domain: string;
   isNullable: boolean;
   isEditable: boolean;
   length?: number;
   precision?: number;
   scale?: number;
-  defaultValue?: any;
+  defaultValue?: unknown;
   validationRule: string;
   validationMessage: string;
   isSystemMaintained: boolean;
@@ -31,33 +32,10 @@ interface GisFeatureLayerFeatureAttribute {
   objectId: number;
 }
 
-interface ArcGISField {
-  name: string;
-  alias?: string;
-  type: string;
-  domain?: Record<string, any>;
-  nullable?: boolean;
-  editable?: boolean;
-  length?: number;
-  precision?: number;
-  scale?: number;
-  defaultValue?: any;
-  validationRule?: string;
-  validationMessage?: string;
-  isSystemMaintained?: boolean;
-  visible?: boolean;
-  modelName?: string;
-  hasGlobalID?: boolean;
-  globalIDField?: string;
-  typeIDField?: string;
-  relationships?: any[];
-  subtypes?: any[];
-}
-
 function formatFieldAttribute(
-  field: ArcGISField,
+  field: ArcGisField,
   featureId: number,
-  value: any,
+  value: unknown,
 ): GisFeatureLayerFeatureAttribute {
   let {
     name,
@@ -129,7 +107,7 @@ async function syncGisFeatureLayerFeatureAttributes(
       url: `${normalizedUrl}?f=json`,
     });
 
-    let layerInfo = layerInfoResponse.body;
+    let layerInfo = layerInfoResponse.body as ArcGisServiceInfo;
 
     let response = await ArcGISHelper.fetchAllPages<IFeature>(
       context,
@@ -152,7 +130,7 @@ async function syncGisFeatureLayerFeatureAttributes(
     response.forEach(feature => {
       let featureId = feature.attributes?.OBJECTID;
       if (featureId) {
-        layerInfo.fields?.forEach((field: ArcGISField) => {
+        layerInfo.fields?.forEach((field: ArcGisField) => {
           attributes.push({
             ...formatFieldAttribute(
               field,
@@ -196,7 +174,7 @@ export const GisFeatureLayerFeatureAttributes = {
         type: coda.ParameterType.String,
         name: "whereClause",
         description: "SQL where clause to filter features.",
-        required: false,
+        optional: true,
       }),
     ],
     execute: async (
