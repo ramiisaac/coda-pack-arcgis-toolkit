@@ -23,6 +23,36 @@ export interface DiscoveryCache {
   expiresAt: number;
 }
 
+interface ServiceRow {
+  id: string;
+  url: string;
+  name: string;
+  category: string;
+  version: string | null;
+  serviceType: string | null;
+  description: string | null;
+  lastChecked: number;
+  isHealthy: number;
+  responseTime: number | null;
+  created_at: number;
+  updated_at: number;
+}
+
+function toServiceMetadata(row: ServiceRow): ServiceMetadata {
+  return {
+    id: row.id,
+    url: row.url,
+    name: row.name,
+    category: row.category,
+    version: row.version ?? undefined,
+    serviceType: row.serviceType ?? undefined,
+    description: row.description ?? undefined,
+    lastChecked: row.lastChecked,
+    isHealthy: Boolean(row.isHealthy),
+    responseTime: row.responseTime ?? undefined,
+  };
+}
+
 export class DatabaseManager {
   private static instance: DatabaseManager;
   private db: Database.Database;
@@ -118,14 +148,11 @@ export class DatabaseManager {
   async getService(id: string): Promise<ServiceMetadata | null> {
     try {
       const stmt = this.db.prepare("SELECT * FROM services WHERE id = ?");
-      const result = stmt.get(id) as any;
+      const result = stmt.get(id) as ServiceRow | undefined;
 
       if (!result) return null;
 
-      return {
-        ...result,
-        isHealthy: Boolean(result.isHealthy),
-      };
+      return toServiceMetadata(result);
     } catch (error) {
       errorHandler.handleError(error as Error);
       throw error;
@@ -162,12 +189,9 @@ export class DatabaseManager {
       }
 
       const stmt = this.db.prepare(query);
-      const results = stmt.all(...params) as any[];
+      const results = stmt.all(...params) as ServiceRow[];
 
-      return results.map(result => ({
-        ...result,
-        isHealthy: Boolean(result.isHealthy),
-      }));
+      return results.map(toServiceMetadata);
     } catch (error) {
       errorHandler.handleError(error as Error);
       throw error;
@@ -251,11 +275,8 @@ export class DatabaseManager {
       .join(" AND ");
     const query = `SELECT * FROM services WHERE ${whereClause}`;
     const statement = this.db.prepare(query);
-    const services = statement.all();
-    return services.map((service: unknown) => ({
-      ...service,
-      isHealthy: service.isHealthy === 1,
-    }));
+    const services = statement.all() as ServiceRow[];
+    return services.map(toServiceMetadata);
   }
 }
 
