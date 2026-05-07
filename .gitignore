@@ -90,3 +90,6 @@ repo-descriptions-status.json
 *.sqlite
 inspector.db
 output/
+Icon?
+AGENTS.md
+.github/copilot-instructions.md
