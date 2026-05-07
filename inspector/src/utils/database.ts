@@ -1,6 +1,6 @@
-import Database from 'better-sqlite3';
-import { join } from 'path';
-import { errorHandler } from './errors';
+import Database from "better-sqlite3";
+import {join} from "path";
+import {errorHandler} from "./errors";
 
 export interface ServiceMetadata {
   id: string;
@@ -29,8 +29,10 @@ export class DatabaseManager {
   private initialized: boolean = false;
 
   private constructor() {
-    this.db = new Database(join(process.cwd(), 'inspector.db'), {
-      verbose: console.log
+    this.db = new Database(join(process.cwd(), "inspector.db"), {
+      verbose: process.env.INSPECTOR_DEBUG
+        ? msg => process.stderr.write(`[sqlite] ${msg}\n`)
+        : undefined,
     });
   }
 
@@ -105,7 +107,7 @@ export class DatabaseManager {
         metadata.description,
         metadata.lastChecked,
         metadata.isHealthy ? 1 : 0,
-        metadata.responseTime
+        metadata.responseTime,
       );
     } catch (error) {
       errorHandler.handleError(error as Error);
@@ -115,14 +117,14 @@ export class DatabaseManager {
 
   async getService(id: string): Promise<ServiceMetadata | null> {
     try {
-      const stmt = this.db.prepare('SELECT * FROM services WHERE id = ?');
+      const stmt = this.db.prepare("SELECT * FROM services WHERE id = ?");
       const result = stmt.get(id) as any;
-      
+
       if (!result) return null;
-      
+
       return {
         ...result,
-        isHealthy: Boolean(result.isHealthy)
+        isHealthy: Boolean(result.isHealthy),
       };
     } catch (error) {
       errorHandler.handleError(error as Error);
@@ -136,35 +138,35 @@ export class DatabaseManager {
     updatedSince?: number;
   }): Promise<ServiceMetadata[]> {
     try {
-      let query = 'SELECT * FROM services';
-      const params: any[] = [];
+      let query = "SELECT * FROM services";
+      const params: unknown[] = [];
       const conditions: string[] = [];
 
       if (filters) {
         if (filters.category) {
-          conditions.push('category = ?');
+          conditions.push("category = ?");
           params.push(filters.category);
         }
         if (filters.isHealthy !== undefined) {
-          conditions.push('isHealthy = ?');
+          conditions.push("isHealthy = ?");
           params.push(filters.isHealthy ? 1 : 0);
         }
         if (filters.updatedSince) {
-          conditions.push('updated_at > ?');
+          conditions.push("updated_at > ?");
           params.push(filters.updatedSince);
         }
       }
 
       if (conditions.length > 0) {
-        query += ' WHERE ' + conditions.join(' AND ');
+        query += " WHERE " + conditions.join(" AND ");
       }
 
       const stmt = this.db.prepare(query);
       const results = stmt.all(...params) as any[];
-      
+
       return results.map(result => ({
         ...result,
-        isHealthy: Boolean(result.isHealthy)
+        isHealthy: Boolean(result.isHealthy),
       }));
     } catch (error) {
       errorHandler.handleError(error as Error);
@@ -186,7 +188,7 @@ export class DatabaseManager {
         cache.query,
         cache.results,
         cache.timestamp,
-        cache.expiresAt
+        cache.expiresAt,
       );
     } catch (error) {
       errorHandler.handleError(error as Error);
@@ -197,11 +199,11 @@ export class DatabaseManager {
   async getDiscoveryCache(query: string): Promise<DiscoveryCache | null> {
     try {
       const stmt = this.db.prepare(`
-        SELECT * FROM discovery_cache 
+        SELECT * FROM discovery_cache
         WHERE query = ? AND expiresAt > strftime('%s', 'now')
         ORDER BY timestamp DESC LIMIT 1
       `);
-      
+
       return stmt.get(query) as DiscoveryCache | null;
     } catch (error) {
       errorHandler.handleError(error as Error);
@@ -212,7 +214,7 @@ export class DatabaseManager {
   async clearExpiredCache(): Promise<void> {
     try {
       const stmt = this.db.prepare(
-        "DELETE FROM discovery_cache WHERE expiresAt <= strftime('%s', 'now')"
+        "DELETE FROM discovery_cache WHERE expiresAt <= strftime('%s', 'now')",
       );
       stmt.run();
     } catch (error) {
@@ -223,7 +225,7 @@ export class DatabaseManager {
 
   async vacuum(): Promise<void> {
     try {
-      this.db.exec('VACUUM');
+      this.db.exec("VACUUM");
     } catch (error) {
       errorHandler.handleError(error as Error);
       throw error;
@@ -241,18 +243,20 @@ export class DatabaseManager {
    * @param conditions The conditions to filter services.
    * @returns A promise that resolves to an array of services.
    */
-  async findServices(conditions: Partial<ServiceMetadata>): Promise<ServiceMetadata[]> {
+  async findServices(
+    conditions: Partial<ServiceMetadata>,
+  ): Promise<ServiceMetadata[]> {
     const whereClause = Object.entries(conditions)
       .map(([key, value]) => `${key} = '${value}'`)
-      .join(' AND ');
+      .join(" AND ");
     const query = `SELECT * FROM services WHERE ${whereClause}`;
     const statement = this.db.prepare(query);
     const services = statement.all();
-    return services.map((service: any) => ({
+    return services.map((service: unknown) => ({
       ...service,
       isHealthy: service.isHealthy === 1,
     }));
   }
 }
 
-export default DatabaseManager.getInstance(); 
+export default DatabaseManager.getInstance();
