@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import * as coda from "@codahq/packs-sdk";
 import {ObjectSchema} from "@codahq/packs-sdk";
 import {
@@ -14,6 +13,13 @@ import {
   makeObjectSchema,
   makeStringSchema,
 } from "../helpers/schema";
+import type {
+  ArcGisExtent,
+  ArcGisField,
+  ArcGisFieldDomain,
+  ArcGisLayerSummary,
+  ArcGisQueryGeometry,
+} from "./arcgisRest";
 
 export interface StatsResponse {
   features: Array<{
@@ -25,7 +31,7 @@ export interface SpatialFeature {
   OBJECTID: number;
   DISTANCE: number;
   ATTRIBUTES: Record<string, unknown>;
-  GEOMETRY: any;
+  GEOMETRY: ArcGisQueryGeometry;
 }
 
 export interface SpatialResponse {
@@ -35,7 +41,7 @@ export interface SpatialResponse {
       [key: string]: unknown;
     };
     distance?: number;
-    geometry?: any;
+    geometry?: ArcGisQueryGeometry;
   }>;
 }
 
@@ -145,7 +151,7 @@ export interface ArcGISField {
   alias?: string;
   nullable?: boolean;
   editable?: boolean;
-  domain?: Record<string, any>;
+  domain?: ArcGisFieldDomain | null;
 }
 export interface ArcGISMetadata {
   name?: string;
@@ -203,16 +209,16 @@ export interface ArcGISResponse {
   name?: string;
   type?: string;
   description?: string;
-  services?: any[];
+  services?: ArcGISServiceResponse[];
   serviceDescription?: string;
   capabilities?: string[];
   supportedQueryFormats?: string;
   maxRecordCount?: number;
   authenticationRequired?: boolean;
   currentVersion?: number;
-  layers?: any[];
-  tables?: any[];
-  fullExtent?: any;
+  layers?: ArcGisLayerSummary[];
+  tables?: ArcGisLayerSummary[];
+  fullExtent?: ArcGisExtent;
   minScale?: number;
   maxScale?: number;
   documentInfo?: {
@@ -230,7 +236,7 @@ export interface ArcGISResponse {
     updateFrequency?: string;
   };
   features?: ArcGISFeature[];
-  fields?: any[];
+  fields?: ArcGisField[];
   error?: {
     code: number;
     message: string;
@@ -410,10 +416,10 @@ export interface ServiceDetails {
  * Interface for sync table fetchers.
  */
 
-export interface SyncTableFetcher<T> {
+export interface SyncTableFetcher<T, P = unknown> {
   fetch(
     context: coda.ExecutionContext,
-    params?: any,
+    params?: P,
   ): Promise<SyncTableResult<T>>;
 }
 /**
@@ -465,40 +471,51 @@ export type ArcGISGeometry =
 
 export interface ArcGISFeatureAttributes {
   OBJECTID: number;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
-export function isArcGISGeometry(geometry: any): geometry is ArcGISGeometry {
-  return (
-    Boolean(geometry) &&
-    typeof geometry === "object" &&
-    (("x" in geometry && "y" in geometry) ||
-      ("rings" in geometry && Array.isArray(geometry.rings)) ||
-      ("paths" in geometry && Array.isArray(geometry.paths)) ||
-      (typeof geometry.type === "string" &&
-        Array.isArray(geometry.coordinates)))
-  );
+export function isArcGISGeometry(
+  geometry: unknown,
+): geometry is ArcGISGeometry {
+  if (!geometry || typeof geometry !== "object") {
+    return false;
+  }
+  const g = geometry as Record<string, unknown>;
+  if ("x" in g && "y" in g) {
+    return true;
+  }
+  if ("rings" in g && Array.isArray(g.rings)) {
+    return true;
+  }
+  if ("paths" in g && Array.isArray(g.paths)) {
+    return true;
+  }
+  if (typeof g.type === "string" && Array.isArray(g.coordinates)) {
+    return true;
+  }
+  return false;
 }
 
 export function isArcGISFeatureAttributes(
-  attributes: any,
+  attributes: unknown,
 ): attributes is ArcGISFeatureAttributes {
-  return (
-    attributes &&
-    typeof attributes === "object" &&
-    "OBJECTID" in attributes &&
-    typeof attributes.OBJECTID === "number"
-  );
+  if (!attributes || typeof attributes !== "object") {
+    return false;
+  }
+  const attrs = attributes as Record<string, unknown>;
+  return "OBJECTID" in attrs && typeof attrs.OBJECTID === "number";
 }
 
-export function isArcGISFeature(feature: any): feature is ArcGISFeature {
+export function isArcGISFeature(feature: unknown): feature is ArcGISFeature {
+  if (!feature || typeof feature !== "object") {
+    return false;
+  }
+  const f = feature as Record<string, unknown>;
   return (
-    feature &&
-    typeof feature === "object" &&
-    "geometry" in feature &&
-    isArcGISGeometry(feature.geometry) &&
-    "attributes" in feature &&
-    isArcGISFeatureAttributes(feature.attributes)
+    "geometry" in f &&
+    isArcGISGeometry(f.geometry) &&
+    "attributes" in f &&
+    isArcGISFeatureAttributes(f.attributes)
   );
 }
 
@@ -518,9 +535,17 @@ export function getGeometryType(geometry: ArcGISGeometry): string {
   return "";
 }
 
-export function getGeometryCoordinates(geometry: ArcGISGeometry): any[] {
+export type GeometryCoordinates =
+  | number[]
+  | number[][]
+  | number[][][]
+  | number[][][][];
+
+export function getGeometryCoordinates(
+  geometry: ArcGISGeometry,
+): GeometryCoordinates {
   if ("coordinates" in geometry && Array.isArray(geometry.coordinates)) {
-    return geometry.coordinates as any[];
+    return geometry.coordinates as GeometryCoordinates;
   }
   if ("x" in geometry && "y" in geometry) {
     return [geometry.x, geometry.y];

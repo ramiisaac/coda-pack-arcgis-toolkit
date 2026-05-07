@@ -1,10 +1,11 @@
-import chalk from 'chalk';
-import fetch from 'cross-fetch';
-import * as fs from 'fs-extra';
-import pLimit from 'p-limit';
-import * as path from 'path';
-import { ProgressTracker } from '../utils/progress';
-import { generateTypes } from './generate';
+import chalk from "chalk";
+import fetch from "cross-fetch";
+import * as fs from "fs-extra";
+import pLimit from "p-limit";
+import * as path from "path";
+import {ProgressTracker} from "../utils/progress";
+import {print} from "../utils/logger";
+import {generateTypes} from "./generate";
 
 interface ScrapeOptions {
   concurrent: string;
@@ -13,15 +14,22 @@ interface ScrapeOptions {
 }
 
 // Fetch with timeout utility
-async function fetchWithTimeout(url: string, timeout: number, progress: ProgressTracker): Promise<any> {
+async function fetchWithTimeout(
+  url: string,
+  timeout: number,
+  progress: ProgressTracker,
+): Promise<any> {
   progress.incrementTotal();
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeout);
 
   try {
-    const response = await fetch(`${url}${url.includes('?') ? '&' : '?'}f=json`, {
-      signal: controller.signal,
-    });
+    const response = await fetch(
+      `${url}${url.includes("?") ? "&" : "?"}f=json`,
+      {
+        signal: controller.signal,
+      },
+    );
     clearTimeout(timeoutId);
 
     if (!response.ok) {
@@ -31,7 +39,7 @@ async function fetchWithTimeout(url: string, timeout: number, progress: Progress
     const data = await response.json();
     progress.incrementCompleted();
     return data;
-  } catch (error: any) {
+  } catch (error: unknown) {
     clearTimeout(timeoutId);
     progress.incrementFailed();
     throw new Error(`Failed fetching ${url}: ${error.message}`);
@@ -43,12 +51,14 @@ async function fetchAllConcurrently<T>(
   urls: string[],
   limit: pLimit.Limit,
   timeout: number,
-  progress: ProgressTracker
+  progress: ProgressTracker,
 ): Promise<T[]> {
   const promises = urls.map(url =>
     limit(() =>
-      fetchWithTimeout(url, timeout, progress).catch(error => ({ error: error.message }))
-    )
+      fetchWithTimeout(url, timeout, progress).catch(error => ({
+        error: error.message,
+      })),
+    ),
   );
   return Promise.all(promises);
 }
@@ -57,16 +67,16 @@ async function fetchAllConcurrently<T>(
 async function traverseDirectory(
   baseUrl: string,
   currentPath: string,
-  options: { limit: pLimit.Limit; timeout: number; progress: ProgressTracker }
+  options: {limit: pLimit.Limit; timeout: number; progress: ProgressTracker},
 ): Promise<any> {
-  const { limit, timeout, progress } = options;
+  const {limit, timeout, progress} = options;
   const url = `${baseUrl}${currentPath}`;
 
   try {
     const response = await fetchWithTimeout(url, timeout, progress);
 
-    const node: any = {
-      name: currentPath || 'root',
+    const node: unknown = {
+      name: currentPath || "root",
       url,
       timestamp: new Date().toISOString(),
     };
@@ -75,10 +85,16 @@ async function traverseDirectory(
     if (response.services?.length) {
       progress.updateServiceStats(response.services.length);
       const serviceUrls = response.services.map(
-        (service: any) => `${baseUrl}${currentPath}/${service.name}/${service.type}`
+        (service: unknown) =>
+          `${baseUrl}${currentPath}/${service.name}/${service.type}`,
       );
 
-      const serviceDetails = await fetchAllConcurrently(serviceUrls, limit, timeout, progress);
+      const serviceDetails = await fetchAllConcurrently(
+        serviceUrls,
+        limit,
+        timeout,
+        progress,
+      );
       node.services = serviceDetails.map((details, index) => ({
         ...(response.services[index] as object),
         ...(details as object),
@@ -90,7 +106,7 @@ async function traverseDirectory(
     if (response.folders?.length) {
       progress.updateServiceStats(0, response.folders.length);
       const folderPromises = response.folders.map((folder: string) =>
-        traverseDirectory(baseUrl, `${currentPath}/${folder}`, options)
+        traverseDirectory(baseUrl, `${currentPath}/${folder}`, options),
       );
       node.folders = await Promise.all(folderPromises);
     }
@@ -98,13 +114,20 @@ async function traverseDirectory(
     // Process layers
     if (response.layers?.length) {
       progress.updateServiceStats(0, 0, response.layers.length);
-      const layerUrls = response.layers.map((layer: any) => `${url}/layers/${layer.id}`);
-      const layerDetails = await fetchAllConcurrently(layerUrls, limit, timeout, progress);
+      const layerUrls = response.layers.map(
+        (layer: unknown) => `${url}/layers/${layer.id}`,
+      );
+      const layerDetails = await fetchAllConcurrently(
+        layerUrls,
+        limit,
+        timeout,
+        progress,
+      );
       node.layers = layerDetails;
     }
 
     return node;
-  } catch (error: any) {
+  } catch (error: unknown) {
     return {
       name: currentPath,
       url,
@@ -118,48 +141,58 @@ function logSummary(progress: ProgressTracker, filename: string) {
   const stats = progress.getFinalStats();
   const duration = progress.elapsedTime / 1000;
 
-  console.log('\n' + chalk.green('✨ Scraping Summary:'));
-  console.log(chalk.gray('────────────────────'));
-  console.log(chalk.cyan(`Total Requests: ${stats.total}`));
-  console.log(chalk.green(`Successful: ${stats.completed}`));
-  console.log(chalk.red(`Failed: ${stats.failed}`));
-  console.log(chalk.yellow(`Services Found: ${stats.services}`));
-  console.log(chalk.yellow(`Folders Traversed: ${stats.folders}`));
-  console.log(chalk.yellow(`Layers Discovered: ${stats.layers}`));
-  console.log(chalk.gray(`Duration: ${duration.toFixed(2)} seconds`));
-  console.log(chalk.gray(`Output: ${filename}`));
-  console.log(chalk.gray(`Types: ${path.join(path.dirname(filename), 'arcgis.ts')}`));
+  print("\n" + chalk.green("✨ Scraping Summary:"));
+  print(chalk.gray("────────────────────"));
+  print(chalk.cyan(`Total Requests: ${stats.total}`));
+  print(chalk.green(`Successful: ${stats.completed}`));
+  print(chalk.red(`Failed: ${stats.failed}`));
+  print(chalk.yellow(`Services Found: ${stats.services}`));
+  print(chalk.yellow(`Folders Traversed: ${stats.folders}`));
+  print(chalk.yellow(`Layers Discovered: ${stats.layers}`));
+  print(chalk.gray(`Duration: ${duration.toFixed(2)} seconds`));
+  print(chalk.gray(`Output: ${filename}`));
+  print(chalk.gray(`Types: ${path.join(path.dirname(filename), "arcgis.ts")}`));
 }
 
-export async function scrapeServices(baseUrl: string, options: ScrapeOptions): Promise<void> {
+export async function scrapeServices(
+  baseUrl: string,
+  options: ScrapeOptions,
+): Promise<void> {
   const CONCURRENT_REQUESTS = parseInt(options.concurrent, 10);
   const TIMEOUT_MS = parseInt(options.timeout, 10);
   const limit = pLimit(CONCURRENT_REQUESTS);
   const progress = new ProgressTracker();
 
-  console.log(chalk.blue(`Starting to scrape services from ${baseUrl}`));
-  progress.start('Initializing...');
+  print(chalk.blue(`Starting to scrape services from ${baseUrl}`));
+  progress.start("Initializing...");
 
   try {
-    const tree = await traverseDirectory(baseUrl, '', { limit, timeout: TIMEOUT_MS, progress });
+    const tree = await traverseDirectory(baseUrl, "", {
+      limit,
+      timeout: TIMEOUT_MS,
+      progress,
+    });
     const hostname = new URL(baseUrl).hostname;
     const timestamp = Date.now();
-    const filename = path.join(options.output, `services_tree_${hostname}_${timestamp}.json`);
+    const filename = path.join(
+      options.output,
+      `services_tree_${hostname}_${timestamp}.json`,
+    );
 
     // Ensure output directory exists
-    await fs.mkdir(options.output, { recursive: true });
+    await fs.mkdir(options.output, {recursive: true});
 
-    progress.succeed('Scraping completed! Writing results...');
+    progress.succeed("Scraping completed! Writing results...");
     await fs.writeFile(filename, JSON.stringify(tree, null, 2));
 
     // Generate types automatically
-    progress.start('Generating TypeScript interfaces...');
-    await generateTypes(filename, { output: options.output });
-    progress.succeed('TypeScript interfaces generated!');
+    progress.start("Generating TypeScript interfaces...");
+    await generateTypes(filename, {output: options.output});
+    progress.succeed("TypeScript interfaces generated!");
 
     logSummary(progress, filename);
-  } catch (error: any) {
-    progress.fail(chalk.red('Error during scraping:', error.message));
+  } catch (error: unknown) {
+    progress.fail(chalk.red("Error during scraping:", error.message));
     process.exit(1);
   } finally {
     progress.stop();

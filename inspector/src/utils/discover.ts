@@ -53,7 +53,7 @@ interface ProgressCallback {
 
 interface ArcGisSearchResult {
   url: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export class EndpointDiscovery {
@@ -83,7 +83,7 @@ export class EndpointDiscovery {
     placeName: string, 
     state: string,
     progress: ProgressCallback
-  ): Promise<{ urls: string[]; metadata: { [url: string]: any } }> {
+  ): Promise<{ urls: string[]; metadata: { [url: string]: unknown } }> {
     const commonDomains = [
       'gis.{place}.{state}.us',
       'gis.{place}.gov',
@@ -95,7 +95,7 @@ export class EndpointDiscovery {
     ];
 
     const links: string[] = [];
-    const metadata: { [url: string]: any } = {};
+    const metadata: { [url: string]: unknown } = {};
     const formattedPlace = placeName.toLowerCase().replace(/\s+/g, '');
     const formattedState = state.toLowerCase();
     const limit = pLimit(this.CONCURRENT_REQUESTS);

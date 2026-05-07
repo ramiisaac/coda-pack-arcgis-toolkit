@@ -5,7 +5,7 @@ export interface RequestOptions {
   url: string;
   method: string;
   headers?: Record<string, string>;
-  body?: any;
+  body?: unknown;
   timeout?: number;
 }
 

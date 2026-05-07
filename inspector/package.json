@@ -1,5 +1,5 @@
 {
-  "author": "Rami Isaac",
+  "author": "Rami Isaac <raisaac@icloud.com>",
   "bin": {
     "arcgis-inspector": "dist/cli.js"
   },
@@ -55,7 +55,8 @@
     "ts-jest": "^29.1.0",
     "ts-node": "^10.4.0",
     "typedoc": "^0.25.7",
-    "typescript": "^4.9.5"
+    "typescript": "^4.9.5",
+    "prettier": "^3.8.3"
   },
   "engines": {
     "node": ">=16.0.0"
@@ -102,16 +103,17 @@
     "docs:build": "typedoc --out docs/api src/",
     "docs:serve": "serve docs",
     "generate:types": "node dist/cli.js generate",
-    "lint": "ESLINT_USE_FLAT_CONFIG=true eslint -c eslint.config.js src",
-    "lint:fix": "ESLINT_USE_FLAT_CONFIG=true eslint -c eslint.config.js src --fix",
-    "prepare": "husky install",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "prepare": "husky install && pnpm run build",
     "prepublishOnly": "pnpm clean && pnpm build",
     "release": "node scripts/release.js",
     "scrape": "node dist/cli.js scrape",
-    "start": "ts-node src/cli.ts",
     "test": "jest --coverage",
-    "test:coverage": "jest --coverage",
-    "test:watch": "jest --watch"
+    "test:watch": "jest --watch",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit"
   },
   "type": "commonjs",
   "types": "dist/cli.d.ts",

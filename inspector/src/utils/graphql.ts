@@ -171,7 +171,7 @@ export class GraphQLManager {
     return types.join('\n\n');
   }
 
-  private typeToInterface(type: any, name: string): string {
+  private typeToInterface(type: unknown, name: string): string {
     const fields = Object.entries(type.getFields()).map(([fieldName, field]: [string, any]) => {
       const fieldType = this.getTypeScriptType(field.type);
       const isRequired = field.type.toString().endsWith('!');
@@ -181,7 +181,7 @@ export class GraphQLManager {
     return `export interface ${name} {\n${fields.join('\n')}\n}`;
   }
 
-  private getTypeScriptType(type: any): string {
+  private getTypeScriptType(type: unknown): string {
     const typeStr = type.toString();
     
     // Handle non-null types

@@ -4,6 +4,20 @@ import {ArcGISHelper} from "../helpers/arcgis";
 import {GisFeatureLayerFeatures_Schema} from "../schemas/GisFeatureLayerFeatures_Schema";
 import {getGeometryType, isArcGISFeature} from "../types/schemas";
 
+function stringOrEmpty(value: unknown): string {
+  if (typeof value === "string") return value;
+  if (typeof value === "number" || typeof value === "boolean") {
+    return String(value);
+  }
+  return "";
+}
+
+function toIsoDate(value: unknown): string {
+  if (typeof value !== "string" && typeof value !== "number") return "";
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? "" : d.toISOString();
+}
+
 interface GisFeatureLayerFeature {
   id: string;
   objectId: number;
@@ -45,31 +59,23 @@ async function syncGisFeatureLayerFeatures(
     let features: GisFeatureLayerFeature[] = response
       .filter(isArcGISFeature)
       .map(feature => {
-        let objectId = feature.attributes?.OBJECTID || 0;
-        let globalId =
-          feature.attributes?.globalid || feature.attributes?.GlobalID || "";
+        let attrs = feature.attributes;
+        let objectId = typeof attrs?.OBJECTID === "number" ? attrs.OBJECTID : 0;
+        let globalId = stringOrEmpty(attrs?.globalid ?? attrs?.GlobalID);
         let geometryType = getGeometryType(feature.geometry);
-        let attributes = feature.attributes
-          ? JSON.stringify(feature.attributes)
-          : "{}";
+        let attributes = attrs ? JSON.stringify(attrs) : "{}";
         let geometry = feature.geometry
           ? JSON.stringify(feature.geometry)
           : "{}";
-        let hasAttachments = Boolean(feature.attributes?.hasAttachments);
+        let hasAttachments = Boolean(attrs?.hasAttachments);
         let attachmentCount =
-          typeof feature.attributes?.attachmentCount === "number"
-            ? feature.attributes.attachmentCount
+          typeof attrs?.attachmentCount === "number"
+            ? attrs.attachmentCount
             : 0;
-        let lastEditDate = feature.attributes?.last_edited_date
-          ? new Date(
-              feature.attributes.last_edited_date as string,
-            ).toISOString()
-          : "";
-        let creationDate = feature.attributes?.creation_date
-          ? new Date(feature.attributes.creation_date as string).toISOString()
-          : "";
-        let creator = feature.attributes?.creator || "";
-        let editor = feature.attributes?.editor || "";
+        let lastEditDate = toIsoDate(attrs?.last_edited_date);
+        let creationDate = toIsoDate(attrs?.creation_date);
+        let creator = stringOrEmpty(attrs?.creator);
+        let editor = stringOrEmpty(attrs?.editor);
 
         return {
           id: `${objectId}`,

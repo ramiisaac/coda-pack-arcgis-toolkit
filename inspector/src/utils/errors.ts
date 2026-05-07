@@ -19,7 +19,7 @@ export class InspectorError extends Error {
   constructor(
     public code: ErrorCode,
     message: string,
-    public details?: any
+    public details?: unknown
   ) {
     super(message);
     this.name = 'InspectorError';
@@ -29,42 +29,42 @@ export class InspectorError extends Error {
 
 // Error types
 export class NetworkError extends InspectorError {
-  constructor(message: string, details?: any) {
+  constructor(message: string, details?: unknown) {
     super(ErrorCodes.NETWORK, message, details);
     this.name = 'NetworkError';
   }
 }
 
 export class AuthError extends InspectorError {
-  constructor(message: string, details?: any) {
+  constructor(message: string, details?: unknown) {
     super(ErrorCodes.AUTH, message, details);
     this.name = 'AuthError';
   }
 }
 
 export class ValidationError extends InspectorError {
-  constructor(message: string, details?: any) {
+  constructor(message: string, details?: unknown) {
     super(ErrorCodes.VALIDATION, message, details);
     this.name = 'ValidationError';
   }
 }
 
 export class ConfigError extends InspectorError {
-  constructor(message: string, details?: any) {
+  constructor(message: string, details?: unknown) {
     super(ErrorCodes.CONFIG, message, details);
     this.name = 'ConfigError';
   }
 }
 
 export class SchemaError extends InspectorError {
-  constructor(message: string, details?: any) {
+  constructor(message: string, details?: unknown) {
     super(ErrorCodes.SCHEMA, message, details);
     this.name = 'SchemaError';
   }
 }
 
 export class TypeGenerationError extends InspectorError {
-  constructor(message: string, details?: any) {
+  constructor(message: string, details?: unknown) {
     super(ErrorCodes.SCHEMA, message, details);
     this.name = 'TypeGenerationError';
   }
@@ -135,15 +135,15 @@ class ErrorHandler {
     }
   }
 
-  logInfo(message: string, meta?: any): void {
+  logInfo(message: string, meta?: unknown): void {
     logger.info(message, meta);
   }
 
-  logWarning(message: string, meta?: any): void {
+  logWarning(message: string, meta?: unknown): void {
     logger.warn(message, meta);
   }
 
-  logDebug(message: string, meta?: any): void {
+  logDebug(message: string, meta?: unknown): void {
     logger.debug(message, meta);
   }
 }

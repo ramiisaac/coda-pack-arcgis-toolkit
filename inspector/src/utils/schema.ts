@@ -30,7 +30,7 @@ export default class SchemaInference {
     SchemaInference.instance = undefined;
   }
 
-  async inferSchema(data: any, options: SchemaOptions = {}): Promise<Schema> {
+  async inferSchema(data: unknown, options: SchemaOptions = {}): Promise<Schema> {
     this.schemas.clear();
     const schema = this.generateSchema(data, options.typeName || 'Root');
     
@@ -52,7 +52,7 @@ export default class SchemaInference {
     return schema;
   }
 
-  private generateSchema(data: any, typeName: string): Schema {
+  private generateSchema(data: unknown, typeName: string): Schema {
     if (this.schemas.has(typeName)) {
       return this.schemas.get(typeName)!;
     }
@@ -83,7 +83,7 @@ export default class SchemaInference {
     return schema;
   }
 
-  private getType(value: any): string {
+  private getType(value: unknown): string {
     if (Array.isArray(value)) return 'array';
     if (value === null) return 'null';
     if (value instanceof Date) return 'string';
@@ -94,7 +94,7 @@ export default class SchemaInference {
     return str.charAt(0).toUpperCase() + str.slice(1);
   }
 
-  validateAgainstSchema(data: any, schema: Schema): boolean {
+  validateAgainstSchema(data: unknown, schema: Schema): boolean {
     const result = validate(data, schema);
     return result.valid;
   }

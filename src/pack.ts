@@ -51,44 +51,49 @@ export const pack = coda.newPack();
 pack.addNetworkDomain("arcgis.com");
 
 // Analysis and calculation formulas
-pack.addFormula(AnalyzeRanges as any);
-pack.addFormula(AnalyzeTimeField as any);
-pack.addFormula(CalculateAverage as any);
-pack.addFormula(CalculateStats as any);
-pack.addFormula(CountFieldValues as any);
+type FormulaInput = Parameters<typeof pack.addFormula>[0];
+type SyncTableInput = Parameters<typeof pack.addSyncTable>[0];
+
+pack.addFormula(AnalyzeRanges as unknown as FormulaInput);
+pack.addFormula(AnalyzeTimeField as unknown as FormulaInput);
+pack.addFormula(CalculateAverage as unknown as FormulaInput);
+pack.addFormula(CalculateStats as unknown as FormulaInput);
+pack.addFormula(CountFieldValues as unknown as FormulaInput);
 
 // Service and data discovery formulas
-pack.addFormula(AvailableServices as any);
-pack.addFormula(GetFeatureLayers as any);
-pack.addFormula(GetFieldValues as any);
-pack.addFormula(GetRecordCount as any);
-pack.addFormula(InspectService as any);
-pack.addFormula(ListFeatureLayers as any);
+pack.addFormula(AvailableServices as unknown as FormulaInput);
+pack.addFormula(GetFeatureLayers as unknown as FormulaInput);
+pack.addFormula(GetFieldValues as unknown as FormulaInput);
+pack.addFormula(GetRecordCount as unknown as FormulaInput);
+pack.addFormula(InspectService as unknown as FormulaInput);
+pack.addFormula(ListFeatureLayers as unknown as FormulaInput);
 
 // Spatial and query formulas
-pack.addFormula(FindNearest as any);
-pack.addFormula(QueryFeatures as any);
-pack.addFormula(SpatialQuery as any);
+pack.addFormula(FindNearest as unknown as FormulaInput);
+pack.addFormula(QueryFeatures as unknown as FormulaInput);
+pack.addFormula(SpatialQuery as unknown as FormulaInput);
 
 // Parcel lookup formulas
-pack.addFormula(GetParcels as any);
-pack.addFormula(LookupParcelByAddress as any);
-pack.addFormula(LookupParcelByAPN as any);
-pack.addFormula(LookupParcelByOwner as any);
+pack.addFormula(GetParcels as unknown as FormulaInput);
+pack.addFormula(LookupParcelByAddress as unknown as FormulaInput);
+pack.addFormula(LookupParcelByAPN as unknown as FormulaInput);
+pack.addFormula(LookupParcelByOwner as unknown as FormulaInput);
 
 // Advanced service features
-pack.addFormula(GetServiceFeatures as any);
-pack.addFormula(IncrementalServiceFeatures as any);
+pack.addFormula(GetServiceFeatures as unknown as FormulaInput);
+pack.addFormula(IncrementalServiceFeatures as unknown as FormulaInput);
 
 // Sync tables for data synchronization
-pack.addSyncTable(AllGisServices as any);
-pack.addSyncTable(GisRestServicesDirectory as any);
-pack.addSyncTable(GisFeatureLayerFeatureAttributes as any);
-pack.addSyncTable(GisFeatureLayerFeatureGeometry as any);
-pack.addSyncTable(GisFeatureLayerFeatures as any);
-pack.addSyncTable(GisFeatureLayerFields as any);
-pack.addSyncTable(GisFeatureLayers as any);
-pack.addSyncTable(GisRestServicesAggregator as any);
-pack.addSyncTable(ListAllArcGISServices as any);
+pack.addSyncTable(AllGisServices as unknown as SyncTableInput);
+pack.addSyncTable(GisRestServicesDirectory as unknown as SyncTableInput);
+pack.addSyncTable(
+  GisFeatureLayerFeatureAttributes as unknown as SyncTableInput,
+);
+pack.addSyncTable(GisFeatureLayerFeatureGeometry as unknown as SyncTableInput);
+pack.addSyncTable(GisFeatureLayerFeatures as unknown as SyncTableInput);
+pack.addSyncTable(GisFeatureLayerFields as unknown as SyncTableInput);
+pack.addSyncTable(GisFeatureLayers as unknown as SyncTableInput);
+pack.addSyncTable(GisRestServicesAggregator as unknown as SyncTableInput);
+pack.addSyncTable(ListAllArcGISServices as unknown as SyncTableInput);
 
 export default pack;

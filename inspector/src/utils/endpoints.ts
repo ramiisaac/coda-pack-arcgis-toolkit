@@ -19,12 +19,12 @@ export interface EndpointMetadata {
   description?: string;
   version?: string;
   capabilities?: string[];
-  fields?: any[];
-  spatialReference?: any;
-  extent?: any;
-  drawingInfo?: any;
-  relationships?: any[];
-  timeInfo?: any;
+  fields?: unknown[];
+  spatialReference?: unknown;
+  extent?: unknown;
+  drawingInfo?: unknown;
+  relationships?: unknown[];
+  timeInfo?: unknown;
   hasAttachments?: boolean;
   hasM?: boolean;
   hasZ?: boolean;
@@ -94,7 +94,7 @@ export class EndpointManager {
     }
   }
 
-  private parseEndpointMetadata(url: string, data: any): EndpointMetadata {
+  private parseEndpointMetadata(url: string, data: unknown): EndpointMetadata {
     const type = this.determineEndpointType(data);
     const id = this.generateEndpointId(url, type);
 
@@ -122,7 +122,7 @@ export class EndpointManager {
     return metadata;
   }
 
-  private determineEndpointType(data: any): EndpointType {
+  private determineEndpointType(data: unknown): EndpointType {
     if (data.type === 'Feature Layer') {
       return EndpointType.FeatureLayer;
     }
@@ -145,7 +145,7 @@ export class EndpointManager {
     return `${type.toLowerCase()}_${Buffer.from(url).toString('base64')}`;
   }
 
-  private transformToEndpointMetadata(service: any): EndpointMetadata {
+  private transformToEndpointMetadata(service: unknown): EndpointMetadata {
     return {
       id: service.id,
       url: service.url,

@@ -1,30 +1,31 @@
 // Path: {workspace}/inspector/src/commands/generate.ts
 // Note: ../inspector/ is subdirectory of {workspace}
 
-import chalk from 'chalk';
-import * as fs from 'fs-extra';
-import * as path from 'path';
-import { InputData, jsonInputForTargetLanguage, quicktype } from 'quicktype-core';
-import { TypeGenerationError } from '../utils/errors';
+import chalk from "chalk";
+import * as fs from "fs-extra";
+import * as path from "path";
+import {InputData, jsonInputForTargetLanguage, quicktype} from "quicktype-core";
+import {TypeGenerationError} from "../utils/errors";
+import {print, printError} from "../utils/logger";
 
 export interface TypeGenerationOptions {
   // Output configuration
   output: string;
-  outputStyle?: 'single' | 'split';
-  
+  outputStyle?: "single" | "split";
+
   // Type generation options
-  acronymStyle?: 'original' | 'camel' | 'pascal';
+  acronymStyle?: "original" | "camel" | "pascal";
   indentationSpaces?: number;
   alphabetizeProperties?: boolean;
   allPropertiesOptional?: boolean;
   combineClasses?: boolean;
-  
+
   // Type inference options
   inferMaps?: boolean;
   inferEnums?: boolean;
   inferDateTimes?: boolean;
   inferIntegerStrings?: boolean;
-  
+
   // Runtime options
   runtimeChecks?: boolean;
   explicitTypes?: boolean;
@@ -33,9 +34,9 @@ export interface TypeGenerationOptions {
 }
 
 const DEFAULT_OPTIONS: Required<TypeGenerationOptions> = {
-  output: './output',
-  outputStyle: 'single',
-  acronymStyle: 'original',
+  output: "./output",
+  outputStyle: "single",
+  acronymStyle: "original",
   indentationSpaces: 2,
   alphabetizeProperties: true,
   allPropertiesOptional: false,
@@ -51,62 +52,69 @@ const DEFAULT_OPTIONS: Required<TypeGenerationOptions> = {
 };
 
 function createOutputDir(basePath: string, timestamp: string): string {
-  const outputDir = path.join(basePath, 'generate', timestamp);
+  const outputDir = path.join(basePath, "generate", timestamp);
   fs.mkdirpSync(outputDir);
   return outputDir;
 }
 
 function createLogDir(outputDir: string): string {
-  const logDir = path.join(outputDir, 'logs');
+  const logDir = path.join(outputDir, "logs");
   fs.mkdirpSync(logDir);
   return logDir;
 }
 
-async function writeLog(logDir: string, type: string, content: any): Promise<void> {
+async function writeLog(
+  logDir: string,
+  type: string,
+  content: unknown,
+): Promise<void> {
   const logFile = path.join(logDir, `${type}.log`);
   await fs.writeFile(logFile, JSON.stringify(content, null, 2));
 }
 
 export async function generateTypes(
   inputFile: string,
-  options: Partial<TypeGenerationOptions> = {}
+  options: Partial<TypeGenerationOptions> = {},
 ): Promise<void> {
   try {
-    const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-    const opts: Required<TypeGenerationOptions> = { ...DEFAULT_OPTIONS, ...options };
-    
+    const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+    const opts: Required<TypeGenerationOptions> = {
+      ...DEFAULT_OPTIONS,
+      ...options,
+    };
+
     // Create output structure
     const outputDir = createOutputDir(opts.output, timestamp);
     const logDir = createLogDir(outputDir);
-    
-    console.log(chalk.blue(`Generating types from ${inputFile}...`));
-    console.log(chalk.dim(`Output directory: ${outputDir}`));
+
+    print(chalk.blue(`Generating types from ${inputFile}...`));
+    print(chalk.dim(`Output directory: ${outputDir}`));
 
     // Read and parse input
-    const jsonString = await fs.readFile(inputFile, 'utf8');
+    const jsonString = await fs.readFile(inputFile, "utf8");
     const inputData = new InputData();
-    const source = jsonInputForTargetLanguage('typescript');
+    const source = jsonInputForTargetLanguage("typescript");
 
     await source.addSource({
-      name: 'ArcGISServices',
+      name: "ArcGISServices",
       samples: [jsonString],
     });
 
     await inputData.addInput(source);
 
     // Generate types
-    const { lines } = await quicktype({
+    const {lines} = await quicktype({
       inputData,
-      lang: 'typescript',
+      lang: "typescript",
       rendererOptions: {
-        'just-types': (!opts.runtimeChecks).toString(),
-        'runtime-typecheck': opts.runtimeChecks.toString(),
-        'explicit-unions': opts.explicitTypes.toString(),
-        'nice-property-names': 'true',
-        'prefer-unions': opts.preferUnions.toString(),
-        'prefer-types': opts.preferTypes.toString(),
-        'acronym-style': opts.acronymStyle,
-        'indentation': ' '.repeat(opts.indentationSpaces),
+        "just-types": (!opts.runtimeChecks).toString(),
+        "runtime-typecheck": opts.runtimeChecks.toString(),
+        "explicit-unions": opts.explicitTypes.toString(),
+        "nice-property-names": "true",
+        "prefer-unions": opts.preferUnions.toString(),
+        "prefer-types": opts.preferTypes.toString(),
+        "acronym-style": opts.acronymStyle,
+        indentation: " ".repeat(opts.indentationSpaces),
       },
       inferMaps: opts.inferMaps,
       inferEnums: opts.inferEnums,
@@ -119,7 +127,7 @@ export async function generateTypes(
     });
 
     if (!lines || lines.length === 0) {
-      throw new TypeGenerationError('No types were generated');
+      throw new TypeGenerationError("No types were generated");
     }
 
     // Copy input file for reference
@@ -127,32 +135,32 @@ export async function generateTypes(
 
     // Write types
     const header = [
-      '/* eslint-disable */',
-      '// Generated by @inspector',
+      "/* eslint-disable */",
+      "// Generated by @inspector",
       `// Source: ${path.basename(inputFile)}`,
       `// Generated at: ${new Date().toISOString()}`,
-      '// To regenerate, run: yarn generate:types',
-      '',
-    ].join('\n');
+      "// To regenerate, run: yarn generate:types",
+      "",
+    ].join("\n");
 
-    const outputFile = path.join(outputDir, 'arcgis.ts');
-    await fs.writeFile(outputFile, header + lines.join('\n'));
+    const outputFile = path.join(outputDir, "arcgis.ts");
+    await fs.writeFile(outputFile, header + lines.join("\n"));
 
     // Write logs
-    await writeLog(logDir, 'options', opts);
-    await writeLog(logDir, 'stats', {
+    await writeLog(logDir, "options", opts);
+    await writeLog(logDir, "stats", {
       timestamp: new Date().toISOString(),
       inputFile: path.basename(inputFile),
       inputSize: jsonString.length,
-      outputSize: lines.join('\n').length,
-      typeCount: lines.filter(line => line.startsWith('export')).length,
+      outputSize: lines.join("\n").length,
+      typeCount: lines.filter(line => line.startsWith("export")).length,
     });
 
-    console.log(chalk.green(`✨ Types generated successfully`));
-    console.log(chalk.dim(`📁 Output: ${outputFile}`));
-    console.log(chalk.dim(`📊 Logs: ${logDir}`));
-  } catch (error: any) {
-    console.error(chalk.red('Error generating types:'), error.message);
+    print(chalk.green(`✨ Types generated successfully`));
+    print(chalk.dim(`📁 Output: ${outputFile}`));
+    print(chalk.dim(`📊 Logs: ${logDir}`));
+  } catch (error: unknown) {
+    printError(chalk.red("Error generating types:"), error.message);
     throw error;
   }
-} 
+}
