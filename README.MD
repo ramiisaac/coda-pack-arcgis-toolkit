@@ -1,6 +1,6 @@
-# ArcGIS Pro
+# ArcGIS Toolkit
 
-ArcGIS Pro is the comprehensive Coda pack in this family — an enterprise-style integration with ArcGIS REST Services that covers service discovery, feature attribute and geometry sync, parcel lookups, statistical analysis (averages, ranges, time fields, value counts), spatial queries, and incremental feature ingestion.
+ArcGIS Toolkit is the comprehensive Coda pack in this family — an enterprise-style integration with ArcGIS REST Services that covers service discovery, feature attribute and geometry sync, parcel lookups, statistical analysis (averages, ranges, time fields, value counts), spatial queries, and incremental feature ingestion.
 
 ## Overview
 
@@ -18,7 +18,7 @@ ArcGIS Pro is the comprehensive Coda pack in this family — an enterprise-style
 
 ## Installation
 
-1. Install the **ArcGIS Pro** pack into your Coda doc from the Pack Gallery or by uploading from this repository's build (`pnpm build`).
+1. Install the **ArcGIS Toolkit** pack into your Coda doc from the Pack Gallery or by uploading from this repository's build (`pnpm build`).
 2. No account connection prompt appears — the pack does not configure user authentication.
 3. Add any of the sync tables (`AllGisServices`, `GisRestServicesDirectory`, `GisFeatureLayers`, `GisFeatureLayerFields`, `GisFeatureLayerFeatures`, `GisFeatureLayerFeatureAttributes`, `GisFeatureLayerFeatureGeometry`, `GisRestServicesAggregator`, `ListAllArcGISServices`) and provide the relevant URL.
 4. Call any formula directly in a column or canvas formula.

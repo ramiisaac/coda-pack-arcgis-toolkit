@@ -1,12 +1,12 @@
 # @ramiisaac/inspector
 
-Command-line tool and TypeScript library for inspecting ArcGIS REST services. Used as the introspection backbone for the `coda_arcgis-pro` Coda Pack and usable standalone for ArcGIS endpoint discovery, service scraping, and TypeScript type generation.
+Command-line tool and TypeScript library for inspecting ArcGIS REST services. Used as the introspection backbone for the `coda_arcgis-toolkit` Coda Pack and usable standalone for ArcGIS endpoint discovery, service scraping, and TypeScript type generation.
 
-This is not a Coda Pack. It is a supporting CLI and library that lives inside the `coda_arcgis-pro` repository because the parent pack depends on its modules at test time and its CLI at code-generation time.
+This is not a Coda Pack. It is a supporting CLI and library that lives inside the `coda_arcgis-toolkit` repository because the parent pack depends on its modules at test time and its CLI at code-generation time.
 
 ## Status
 
-Maintained alongside `coda_arcgis-pro`. Public interface changes are driven by what the parent pack needs.
+Maintained alongside `coda_arcgis-toolkit`. Public interface changes are driven by what the parent pack needs.
 
 ## Requirements
 
@@ -24,7 +24,7 @@ pnpm install
 pnpm run build
 ```
 
-The parent `coda_arcgis-pro` repository installs this package as a local file dependency (`"inspector": "file:./inspector"`) and exposes the CLI through its own scripts (`pnpm run inspector`, `pnpm run scrape`, `pnpm run generate:types`).
+The parent `coda_arcgis-toolkit` repository installs this package as a local file dependency (`"inspector": "file:./inspector"`) and exposes the CLI through its own scripts (`pnpm run inspector`, `pnpm run scrape`, `pnpm run generate:types`).
 
 ## Usage
 
@@ -128,8 +128,8 @@ The CLI is a thin adapter over the library. Anything the CLI can do is also call
 
 ## Repository
 
-- Source: part of the `coda_arcgis-pro` repository under `inspector/`
-- Issues: <https://github.com/ramiisaac/coda_arcgis-pro/issues>
+- Source: part of the `coda_arcgis-toolkit` repository under `inspector/`
+- Issues: <https://github.com/ramiisaac/coda_arcgis-toolkit/issues>
 
 ## License
 
