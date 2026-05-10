@@ -134,8 +134,8 @@ Sync of just the geometry portion of features (paired by feature id with the att
 
 ## Repository
 
-- Source: https://github.com/ramiisaac/coda_arcgis-toolkit
-- Issue tracking: https://github.com/ramiisaac/coda_arcgis-toolkit/issues
+- Source: https://github.com/ramiisaac/coda-pack-arcgis-toolkit
+- Issue tracking: https://github.com/ramiisaac/coda-pack-arcgis-toolkit/issues
 
 ## License
 
