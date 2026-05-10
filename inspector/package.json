@@ -4,7 +4,7 @@
     "arcgis-inspector": "dist/cli.js"
   },
   "bugs": {
-    "url": "https://github.com/ramiisaac/inspector/issues"
+    "url": "https://github.com/ramiisaac/coda-pack-arcgis-toolkit/issues"
   },
   "dependencies": {
     "@graphql-tools/graphql-file-loader": "^7.5.17",
@@ -32,7 +32,7 @@
     "winston": "^3.8.2",
     "winston-daily-rotate-file": "^4.7.1"
   },
-  "description": "CLI and TypeScript library for inspecting ArcGIS REST services: endpoint discovery, service scraping, and type generation. Used by the coda_arcgis-platform Coda Pack.",
+  "description": "CLI and TypeScript library for inspecting ArcGIS REST services: endpoint discovery, service scraping, and type generation. Used by the coda-pack-arcgis-toolkit Coda Pack.",
   "devDependencies": {
     "@types/better-sqlite3": "^7.6.4",
     "@types/chalk": "^4.1.1",
@@ -51,23 +51,15 @@
     "jest": "^29.5.0",
     "lint-staged": "^13.0.0",
     "rimraf": "^5.0.0",
-    "serve": "^14.2.1",
     "ts-jest": "^29.1.0",
     "ts-node": "^10.4.0",
-    "typedoc": "^0.25.7",
     "typescript": "^4.9.5",
     "prettier": "^3.8.3"
   },
   "engines": {
     "node": ">=16.0.0"
   },
-  "files": [
-    "dist",
-    "README.md",
-    "LICENSE",
-    "CHANGELOG.md"
-  ],
-  "homepage": "https://github.com/ramiisaac/inspector#readme",
+  "homepage": "https://github.com/ramiisaac/coda-pack-arcgis-toolkit/tree/main/inspector#readme",
   "keywords": [
     "arcgis",
     "gis",
@@ -87,27 +79,20 @@
   },
   "main": "dist/cli.js",
   "name": "@ramiisaac/inspector",
-  "publishConfig": {
-    "access": "public",
-    "registry": "https://registry.npmjs.org/"
-  },
+  "private": true,
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ramiisaac/inspector.git"
+    "url": "git+https://github.com/ramiisaac/coda-pack-arcgis-toolkit.git",
+    "directory": "inspector"
   },
   "scripts": {
     "build": "tsc",
     "build:watch": "tsc -w",
     "clean": "rimraf dist coverage",
     "dev": "ts-node src/cli.ts",
-    "docs:build": "typedoc --out docs/api src/",
-    "docs:serve": "serve docs",
     "generate:types": "node dist/cli.js generate",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "prepare": "husky install && pnpm run build",
-    "prepublishOnly": "pnpm clean && pnpm build",
-    "release": "node scripts/release.js",
     "scrape": "node dist/cli.js scrape",
     "test": "jest --coverage",
     "test:watch": "jest --watch",
