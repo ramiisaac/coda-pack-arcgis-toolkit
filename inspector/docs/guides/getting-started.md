@@ -5,7 +5,7 @@ This guide will help you get up and running with Inspector, a powerful CLI tool 
 ## Prerequisites
 
 - Node.js >= 16.0.0
-- npm or yarn
+- npm (the published binary on npm)
 - Basic understanding of ArcGIS services
 
 ## Installation

@@ -8,13 +8,13 @@ git clone <repo>
 cd inspector
 
 # Install dependencies
-yarn install
+pnpm install
 
 # Build
-yarn build
+pnpm build
 
 # Run tests
-yarn test
+pnpm test
 ```
 
 ## Project Structure
@@ -76,13 +76,13 @@ Types:
 
 ```bash
 # Run all tests
-yarn test
+pnpm test
 
 # Watch mode
-yarn test:watch
+pnpm test:watch
 
 # Coverage
-yarn test:coverage
+pnpm test:coverage
 ```
 
 ## Documentation

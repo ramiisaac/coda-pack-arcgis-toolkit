@@ -1,13 +1,13 @@
 # ArcGIS Toolkit
 
-ArcGIS Toolkit is the comprehensive Coda pack in this family — an enterprise-style integration with ArcGIS REST Services that covers service discovery, feature attribute and geometry sync, parcel lookups, statistical analysis (averages, ranges, time fields, value counts), spatial queries, and incremental feature ingestion.
+ArcGIS Toolkit is the comprehensive Coda pack in this family -- an enterprise-style integration with ArcGIS REST Services that covers service discovery, feature attribute and geometry sync, parcel lookups, statistical analysis (averages, ranges, time fields, value counts), spatial queries, and incremental feature ingestion.
 
 ## Overview
 
 - Purpose: Provide a broad, multi-service ArcGIS surface in Coda for analytics, parcel research, and large-scale feature ingestion.
 - Inputs: ArcGIS REST service URLs, layer URLs and names, parcel identifiers (APN, address, owner), latitude/longitude pairs, GeoJSON-like geometries, SQL `WHERE` clauses, and statistical field names.
 - Outputs: Service catalogs, feature layer/field/feature rows in sync tables, parcel objects, statistical summaries, range bins, time-series buckets, and spatial query results.
-- Audience: Coda makers running heavier GIS workflows — analysts, planners, and operations teams who outgrow the basic `coda_arcgis` pack.
+- Audience: Coda makers running heavier GIS workflows -- analysts, planners, and operations teams who outgrow the basic `coda-pack-arcgis` pack.
 
 ## Requirements
 
@@ -19,7 +19,7 @@ ArcGIS Toolkit is the comprehensive Coda pack in this family — an enterprise-s
 ## Installation
 
 1. Install the **ArcGIS Toolkit** pack into your Coda doc from the Pack Gallery or by uploading from this repository's build (`pnpm build`).
-2. No account connection prompt appears — the pack does not configure user authentication.
+2. No account connection prompt appears -- the pack does not configure user authentication.
 3. Add any of the sync tables (`AllGisServices`, `GisRestServicesDirectory`, `GisFeatureLayers`, `GisFeatureLayerFields`, `GisFeatureLayerFeatures`, `GisFeatureLayerFeatureAttributes`, `GisFeatureLayerFeatureGeometry`, `GisRestServicesAggregator`, `ListAllArcGISServices`) and provide the relevant URL.
 4. Call any formula directly in a column or canvas formula.
 
@@ -139,8 +139,8 @@ Sync of just the geometry portion of features (paired by feature id with the att
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT -- see [LICENSE](LICENSE).
 
 ## Author
 
-Rami Isaac <raisaac@icloud.com> — https://github.com/ramiisaac
+Rami Isaac <raisaac@icloud.com> -- https://github.com/ramiisaac

@@ -1,12 +1,12 @@
 # @ramiisaac/inspector
 
-Command-line tool and TypeScript library for inspecting ArcGIS REST services. Used as the introspection backbone for the `coda_arcgis-toolkit` Coda Pack and usable standalone for ArcGIS endpoint discovery, service scraping, and TypeScript type generation.
+Command-line tool and TypeScript library for inspecting ArcGIS REST services. Used as the introspection backbone for the `coda-pack-arcgis-toolkit` Coda Pack and usable standalone for ArcGIS endpoint discovery, service scraping, and TypeScript type generation.
 
-This is not a Coda Pack. It is a supporting CLI and library that lives inside the `coda_arcgis-toolkit` repository because the parent pack depends on its modules at test time and its CLI at code-generation time.
+This is not a Coda Pack. It is a supporting CLI and library that lives inside the `coda-pack-arcgis-toolkit` repository because the parent pack depends on its modules at test time and its CLI at code-generation time.
 
 ## Status
 
-Maintained alongside `coda_arcgis-toolkit`. Public interface changes are driven by what the parent pack needs.
+Maintained alongside `coda-pack-arcgis-toolkit`. Public interface changes are driven by what the parent pack needs.
 
 ## Requirements
 
@@ -24,7 +24,7 @@ pnpm install
 pnpm run build
 ```
 
-The parent `coda_arcgis-toolkit` repository installs this package as a local file dependency (`"inspector": "file:./inspector"`) and exposes the CLI through its own scripts (`pnpm run inspector`, `pnpm run scrape`, `pnpm run generate:types`).
+The parent `coda-pack-arcgis-toolkit` repository installs this package as a local file dependency (`"inspector": "file:./inspector"`) and exposes the CLI through its own scripts (`pnpm run inspector`, `pnpm run scrape`, `pnpm run generate:types`).
 
 ## Usage
 
@@ -36,9 +36,9 @@ pnpm start
 
 Starts the interactive prompt (`commander` + `inquirer`) with the following actions:
 
-- `discover` — probe a base URL or folder for reachable ArcGIS REST service endpoints
-- `scrape` — fetch and cache metadata for one or more services
-- `generate` — emit TypeScript types from cached service metadata
+- `discover` -- probe a base URL or folder for reachable ArcGIS REST service endpoints
+- `scrape` -- fetch and cache metadata for one or more services
+- `generate` -- emit TypeScript types from cached service metadata
 - `exit`
 
 ### Non-interactive commands
@@ -95,8 +95,8 @@ Internal implementation details may change without notice. Consumers should pin 
 
 The tool is split into two halves:
 
-- `src/cli.ts` — the user-facing CLI wiring (`commander`, `inquirer`, `chalk`)
-- `src/commands/*` and `src/utils/*` — the library surface, intentionally free of CLI concerns
+- `src/cli.ts` -- the user-facing CLI wiring (`commander`, `inquirer`, `chalk`)
+- `src/commands/*` and `src/utils/*` -- the library surface, intentionally free of CLI concerns
 
 The CLI is a thin adapter over the library. Anything the CLI can do is also callable programmatically, and the parent Coda Pack exercises only the library surface.
 
@@ -128,8 +128,8 @@ The CLI is a thin adapter over the library. Anything the CLI can do is also call
 
 ## Repository
 
-- Source: part of the `coda_arcgis-toolkit` repository under `inspector/`
-- Issues: <https://github.com/ramiisaac/coda_arcgis-toolkit/issues>
+- Source: part of the `coda-pack-arcgis-toolkit` repository under `inspector/`
+- Issues: <https://github.com/ramiisaac/coda-pack-arcgis-toolkit/issues>
 
 ## License
 
